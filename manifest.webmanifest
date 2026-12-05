@@ -1,0 +1,25 @@
+{
+  "id": "./",
+  "name": "Ishora tarjimon",
+  "short_name": "Ishora",
+  "description": "O'zbek tili va o'zbek imo-ishora tili o'rtasida tarjimon",
+  "lang": "uz",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0B0B13",
+  "theme_color": "#0B0B13",
+  "categories": ["education", "utilities"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "Ishora → O'zbekcha", "short_name": "Ishora → matn", "url": "./?m=a", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "O'zbekcha → Ishora", "short_name": "Matn → ishora", "url": "./?m=b", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

@@ -4,6 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ishora tarjimon</title>
+<meta name="description" content="O'zbek tili va o'zbek imo-ishora tili o'rtasida tarjimon">
+<meta name="theme-color" content="#0B0B13">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ishora">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -14,6 +23,7 @@
     <button id="mVoice" aria-pressed="false">Ovoz</button>
     <button id="mBoth" aria-pressed="true">Matn + ovoz</button>
   </div>
+  <button class="btn" id="inst" hidden>📲 O'rnatish</button>
   <button class="btn ghost" id="th" aria-label="Mavzuni o'zgartirish">🌓</button>
 </header>
 <main>
@@ -156,6 +166,7 @@
 <script src="js/conversation.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/text2sign.js"></script>
+<script src="js/pwa.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

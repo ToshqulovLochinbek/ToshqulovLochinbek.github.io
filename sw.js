@@ -1,0 +1,69 @@
+/* Service worker: ilovani tez ochish va telefonga o'rnatish uchun.
+   Strategiyalar:
+   - Ilova fayllari (index.html, css, js): AVVAL INTERNETDAN (network-first). Internet bo'lsa doim
+     eng yangi versiya keladi; internet sekin yoki yo'q bo'lsa, saqlangan nusxa ochiladi.
+   - MediaPipe kutubxonasi va qo'l modeli (versiyasi URL ichida, hech qachon o'zgarmaydi):
+     AVVAL KESHDAN (cache-first). ~10 MB faqat bir marta yuklanadi, keyin kamera tez yoqiladi.
+   - Qolganlari (Azure ovozi, tashqi videolar): service worker aralashmaydi.
+   Fayllar ro'yxati o'zgarsa yoki keshni tozalash kerak bo'lsa, VERSION ni oshiring. */
+const VERSION = 'v1';
+const APP = 'ishora-app-' + VERSION;
+const MODELS = 'ishora-models-v1';
+const SHELL = [
+  './', 'index.html', 'manifest.webmanifest', 'css/style.css',
+  'js/core.js', 'js/db.js', 'js/recognize.js', 'js/train.js', 'js/engine.js', 'js/camera.js',
+  'js/conversation.js', 'js/ui.js', 'js/text2sign.js', 'js/pwa.js', 'js/main.js',
+  'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'
+];
+const IMMUTABLE = [
+  /^https:\/\/cdn\.jsdelivr\.net\/npm\/@mediapipe\/[a-z-]+@[\d.]+\//,
+  /^https:\/\/storage\.googleapis\.com\/mediapipe-models\//
+];
+
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(APP).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+});
+
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys()
+    .then(keys => Promise.all(keys.filter(k => k !== APP && k !== MODELS).map(k => caches.delete(k))))
+    .then(() => self.clients.claim()));
+});
+
+self.addEventListener('fetch', e => {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+
+  if (IMMUTABLE.some(r => r.test(req.url))) { e.respondWith(cacheFirst(req)); return; }
+  if (url.origin === location.origin && !req.headers.has('range')) { e.respondWith(networkFirst(req)); return; }
+});
+
+async function cacheFirst(req) {
+  const c = await caches.open(MODELS);
+  const hit = await c.match(req);
+  if (hit) return hit;
+  const res = await fetch(req);
+  if (res.ok) c.put(req, res.clone());
+  return res;
+}
+
+async function networkFirst(req) {
+  const c = await caches.open(APP);
+  try {
+    const res = await fetchWithTimeout(req, 4000);
+    if (res.ok) c.put(req, res.clone());
+    return res;
+  } catch (err) {
+    const hit = await c.match(req, { ignoreSearch: req.mode === 'navigate' });
+    if (hit) return hit;
+    throw err;
+  }
+}
+
+function fetchWithTimeout(req, ms) {
+  return new Promise((ok, no) => {
+    const t = setTimeout(() => no(new Error('timeout')), ms);
+    fetch(req).then(r => { clearTimeout(t); ok(r); }, e => { clearTimeout(t); no(e); });
+  });
+}

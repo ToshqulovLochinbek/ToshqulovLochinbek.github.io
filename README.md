@@ -25,6 +25,9 @@ So'ng brauzerda `http://localhost:8000` ni oching.
 | `js/conversation.js` | Tez iboralar, nutq → matn |
 | `js/ui.js` | Aniqlik sinovi, sozlamalar, so'z bazasi |
 | `js/text2sign.js` | Matn → ishora, bot-tarjimon |
+| `js/pwa.js` | Service worker'ni ulash, "O'rnatish" tugmasi |
+| `sw.js` | Service worker: ilova fayllari va modelni keshlash |
+| `manifest.webmanifest`, `icons/` | Telefonga o'rnatish uchun nom, ikonka, ranglar |
 | `js/main.js` | Yo'nalishni tanlash va ishga tushirish |
 | `data/` | `signs.json`, `uz-words.txt` (ixtiyoriy) |
 
@@ -35,7 +38,7 @@ Skriptlar `index.html` dagi tartibda yuklanadi, tartibni o'zgartirmang.
 - [x] 1-bosqich: bug'lar (XSS, xotira oqishi, jim yo'qolgan saqlash, import tekshiruvi, yozib olishni bekor qilish)
 - [x] 2-bosqich: tezlik (FPS cheklovi, moslashuvchan tezlik, HandLandmarker GPU, 4x tez classify, fon rejimida pauza)
 - [x] 3-bosqich: IndexedDB (yuzlab ishora, so'zga video biriktirish, avtomatik ko'chirish)
-- [ ] 4-bosqich: PWA (o'rnatiladigan ilova)
+- [x] 4-bosqich: PWA (o'rnatish tugmasi, model keshi, internetsiz ochilish, yorliqlar)
 - [ ] 5–11: dataset, model, grammatika, server proksi, sinov, ishga tushirish
 
 ## Tezlikni tekshirish
@@ -49,3 +52,16 @@ Sozlamalar → "Tezlik ko'rsatkichi" ni yoqing. Kamera ustida `15 FPS · 40 ms �
 - **Video**: Lug'at → "So'zga ishora videosini qo'shish". "O'zbekcha → Ishora" rejimida shu video ko'rsatiladi.
 - **To'plam (JSON)**: Eksport qilingan faylni boshqa qurilmada Import qilish mumkin. Yuklangan videolar eksportga kirmaydi.
 - **Namuna ishoralar** (10 ta) rasmiy o'zbek imo-ishoralari emas. Ularni Sozlamalarda o'chirib qo'yish mumkin.
+
+## Internetga joylash (GitHub Pages, bepul)
+1. GitHub'da yangi repo oching va barcha fayllarni yuklang.
+2. **Settings → Pages → Branch: main → Save**.
+3. 1–2 daqiqadan keyin ilova `https://<login>.github.io/<repo>/` manzilida ochiladi.
+
+## Telefonga o'rnatish
+- **Android (Chrome)**: yuqoridagi "📲 O'rnatish" tugmasi yoki menyu → "Ilovani o'rnatish".
+- **iPhone (Safari)**: "Ulashish" (□↑) → "Ekranga qo'shish".
+
+## Yangi versiya chiqarish
+Ilova fayllari doim avval internetdan olinadi, shuning uchun o'zgarishlar darhol ko'rinadi.
+Yangi `.js` fayl qo'shsangiz, uni `sw.js` dagi `SHELL` ro'yxatiga ham qo'shing va `VERSION` ni oshiring (`v1` → `v2`).
