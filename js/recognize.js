@@ -28,7 +28,15 @@ function stabilize(res,now){
   if(p>=1&&locked!==cand){locked=cand;addWord(cand);$('prog').style.width='0'}}
 
 /* ---------- Yozib olish ---------- */
-let rec=null,busy2=false;const MAXS=150;
+let rec=null,busy2=false,capT=[];const MAXS=150;
+// Ishora nomini o'qish: o'zbekcha tutuq belgisini bir xil qilish va uzunlikni tekshirish
+function readLabel(){const l=uzNorm($('ph2').value).trim().replace(/\s+/g,' ');
+  if(!l){$('recmsg').textContent='Avval ishora ma\'nosini yozing.';return null}
+  if(l.length>MAXLABEL){$('recmsg').textContent='Nom juda uzun (eng ko\'pi '+MAXLABEL+' belgi).';return null}
+  return l}
+// Kamera o'chirilganda yozib olishni to'liq bekor qilish
+function cancelCapture(){const was=busy2||!!S.dr;capT.forEach(clearTimeout);capT.forEach(clearInterval);capT=[];rec=null;busy2=false;S.dr=null;
+  if(was){$('recmsg').textContent='Yozib olish bekor qilindi (kamera o\'chirildi).'}}
 const hist=[];function vote(r){hist.push(r?r.l:null);if(hist.length>7)hist.shift();
   const c={};hist.forEach(x=>{if(x)c[x]=(c[x]||0)+1});const t=Object.keys(c).sort((x,y)=>c[y]-c[x])[0];
   return t&&c[t]>=4&&r?{l:t,c:r.c}:null}
@@ -39,15 +47,15 @@ function similar(l,buf){const m=buf[0].map((_,i)=>buf.reduce((a,f)=>a+f[i],0)/bu
 function capture(l,cb){
   if(!S.running){$('recmsg').textContent='Avval kamerani yoqing.';return}
   if(busy2)return;busy2=true;let c=3;
-  const tk=setInterval(()=>{
+  const tk=setInterval(()=>{if(!S.running){cancelCapture();return}
     if(c>0){$('recmsg').textContent='Tayyorlaning: '+c--;return}
     clearInterval(tk);$('recmsg').textContent='Yozilmoqda: ishorani ushlab turing, qo\'lni sal siljiting';rec={l,n:0,buf:[]};
-    setTimeout(()=>{const r=rec;rec=null;busy2=false;
+    capT.push(setTimeout(()=>{const r=rec;rec=null;busy2=false;if(!r)return;
       if(r.n<12){$('recmsg').textContent='Qo\'l yaxshi ko\'rinmadi, qayta urinib ko\'ring.';cb&&cb(false);return}
       const w=similar(l,r.buf);S.samples=S.samples.concat(r.buf.map(f=>({l,f})));
       let k=S.samples.filter(q=>q.l===l).length;if(k>MAXS){let rm=k-MAXS;S.samples=S.samples.filter(q=>q.l!==l||rm--<=0)}
       save();const tot=S.samples.filter(q=>q.l===l).length;
       $('recmsg').textContent='"'+l+'" saqlandi ('+tot+' namuna).'+(tot<60?' Aniqlik uchun yana 1-2 marta, boshqa masofa va burchakdan yozing.':' Yetarli.')+w;
-      cb&&cb(true)},2200)},900)}
-$('rec').onclick=()=>{const l=$('ph2').value.trim();if(!l){$('recmsg').textContent='Avval ishora ma\'nosini yozing.';return}capture(l)};
+      cb&&cb(true)},2200))},900);capT.push(tk)}
+$('rec').onclick=()=>{const l=readLabel();if(l)capture(l)};
 

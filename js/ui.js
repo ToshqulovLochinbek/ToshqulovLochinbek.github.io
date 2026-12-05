@@ -6,8 +6,8 @@ $('ts').onclick=()=>{const w=[...new Set(S.samples.concat(S.dyn).map(q=>q.l))];
   w.sort(()=>Math.random()-.5);tst={w:w.slice(0,10),i:0,ok:0,res:[],t:0};tstNext()};
 function tstNext(){clearTimeout(tst.t);const el=$('tsr');
   if(tst.i>=tst.w.length){const p=Math.round(100*tst.ok/tst.w.length);
-    el.innerHTML='<div class="out" style="min-height:0">Natija: '+p+'%</div><p class="msg">'+tst.ok+' / '+tst.w.length+' to\'g\'ri<br>'+tst.res.join('<br>')+'</p>';tst=null;return}
-  el.innerHTML='<div class="out" style="min-height:0">'+tst.w[tst.i]+'</div><p class="msg">Shu ishorani ko\'rsating ('+(tst.i+1)+' / '+tst.w.length+')</p>';
+    el.innerHTML='<div class="out" style="min-height:0">Natija: '+p+'%</div><p class="msg">'+tst.ok+' / '+tst.w.length+' to\'g\'ri<br>'+tst.res.map(esc).join('<br>')+'</p>';tst=null;return}
+  el.innerHTML='<div class="out" style="min-height:0">'+esc(tst.w[tst.i])+'</div><p class="msg">Shu ishorani ko\'rsating ('+(tst.i+1)+' / '+tst.w.length+')</p>';
   tst.t=setTimeout(()=>{tst.res.push('✗ '+tst.w[tst.i]+' (topilmadi)');tst.i++;tstNext()},8000)}
 function tstCheck(w){const t=tst.w[tst.i];tst.res.push(w===t?'✓ '+t:'✗ '+t+' → '+w);if(w===t)tst.ok++;tst.i++;tstNext()}
 
@@ -18,8 +18,8 @@ document.addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target
   if(e.code==='Space'){e.preventDefault();$('say').click()}else if(e.code==='Backspace')$('undo').click();else if(e.code==='Delete')$('clr').click()});
 
 /* ---------- Sozlamalarni eslab qolish ---------- */
-function saveSet(){try{localStorage.setItem('ishora_set',JSON.stringify({mode:S.mode,hold:S.hold,thr:S.thr,auto:S.auto,skel:S.skel,rate:S.rate,mv:S.mv,spell:S.spell}))}catch(e){}}
-function loadSet(){try{const o=JSON.parse(localStorage.getItem('ishora_set')||'null');if(!o)return;Object.assign(S,o);
+function saveSet(){store('ishora_set',{mode:S.mode,hold:S.hold,thr:S.thr,auto:S.auto,skel:S.skel,rate:S.rate,mv:S.mv,spell:S.spell})}
+function loadSet(){try{const o=JSON.parse(localStorage.getItem('ishora_set')||'null');if(!o)return;['mode','hold','thr','auto','skel','rate','mv','spell'].forEach(k=>{if(k in o&&typeof o[k]===typeof S[k])S[k]=o[k]});
   $('hd').value=S.hold/1000;$('hdv').textContent=(S.hold/1000).toFixed(1);$('sn').value=S.thr;$('auto').checked=S.auto;$('sk').checked=S.skel;$('rt').value=S.rate;$('mvs').value=S.mv;$('sp').checked=S.spell;
   Object.keys(modes).forEach(k=>$(k).setAttribute('aria-pressed',modes[k]===S.mode))}catch(e){}}
 document.addEventListener('input',saveSet);document.addEventListener('change',saveSet);

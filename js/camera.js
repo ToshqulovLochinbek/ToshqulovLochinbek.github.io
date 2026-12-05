@@ -21,11 +21,14 @@ $('go').onclick=async()=>{
   try{$('st').textContent='Yuklanmoqda...';
     stream=await navigator.mediaDevices.getUserMedia({video:{width:640,height:480,facingMode:'user'},audio:false});
     v.srcObject=stream;await v.play();$('ph').hidden=true;
+    if(hands){try{hands.close()}catch(x){}hands=null}
     hands=new Hands({locateFile:f=>'https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/'+f});
     hands.setOptions({maxNumHands:2,modelComplexity:1,minDetectionConfidence:.6,minTrackingConfidence:.6});
     hands.onResults(onRes);S.running=true;$('go').hidden=true;$('stop').hidden=false;loop()
   }catch(e){$('st').textContent='Kamera xatosi';flash('Kameraga ruxsat bering (brauzer manzil satridagi qulf belgisi) va sahifani https yoki localhost orqali oching.')}};
-$('stop').onclick=()=>{S.running=false;cancelAnimationFrame(raf);if(stream)stream.getTracks().forEach(t=>t.stop());
+$('stop').onclick=()=>{S.running=false;cancelAnimationFrame(raf);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;
+  if(hands){try{hands.close()}catch(x){}hands=null}busy=false;cancelCapture();if(tst){clearTimeout(tst.t);tst=null;$('tsr').innerHTML=''}
+  M.mv=false;M.buf=[];M.last=null;M.ev=0;hist.length=0;prevL=null;stabilize(null,0);
   $('go').hidden=false;$('stop').hidden=true;$('ph').hidden=false;$('st').textContent='Kamera o\'chiq';ctx.clearRect(0,0,cv.width,cv.height)};
 /* ---------- Harakatli ishoralar ---------- */
 const M={buf:[],ev:0,mv:false,still:0,last:null};
@@ -48,7 +51,7 @@ function segment(seg){const d=desc(seg),r=S.dr;
   for(const l in sc){const a=sc[l].sort((x,y)=>x-y),m=a.slice(0,3).reduce((x,y)=>x+y,0)/Math.min(3,a.length);
     if(!b||m<b.d){sd=b;b={l,d:m}}else if(!sd||m<sd.d)sd={l,d:m}}
   if(b&&b.d<=S.thr*1.4&&!(sd&&b.d/sd.d>.9))addWord(b.l)}
-$('rdyn').onclick=()=>{const l=$('ph2').value.trim();
+$('rdyn').onclick=()=>{const l=readLabel();if(!l)return;
   if(!l){$('recmsg').textContent='Avval ishora ma\'nosini yozing.';return}
   if(!S.running){$('recmsg').textContent='Avval kamerani yoqing.';return}
   S.dr={l,n:0,max:6};$('recmsg').textContent='Ishorani to\'xtab-to\'xtab 6 marta bajaring: 0/6';

@@ -1,9 +1,34 @@
 const $=id=>document.getElementById(id);
 const S={spell:false,mode:'both',words:[],samples:[],hold:500,thr:.8,auto:true,mv:.1,dr:null,dyn:[],skel:true,rate:.9,voice:null,running:false};
-try{S.samples=JSON.parse(localStorage.getItem('ishora_samples')||'[]')}catch(e){}
-try{S.dyn=JSON.parse(localStorage.getItem('ishora_dyn')||'[]')}catch(e){}
-const save=()=>{try{localStorage.setItem('ishora_samples',JSON.stringify(S.samples))}catch(e){}};
-const saveD=()=>{try{localStorage.setItem('ishora_dyn',JSON.stringify(S.dyn))}catch(e){}};
+/* ---------- Xavfsiz matn (XSS himoyasi) ---------- */
+const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+
+/* ---------- O'zbek lotin alifbosi: tutuq belgisini bir xil qilish ---------- */
+// oʻ, o‘, o’, o` va ʼ (tutuq) -> oddiy apostrof '
+const uzNorm=t=>String(t).normalize('NFC').replace(/[\u02BB\u02BC\u2018\u2019`\u00B4]/g,"'");
+
+/* ---------- Ma'lumotni tekshirish (import va saqlangan ma'lumot uchun) ---------- */
+const MAXLABEL=60;
+const okLabel=l=>typeof l==='string'&&l.trim().length>0&&l.length<=MAXLABEL;
+const okNums=(a,lens)=>Array.isArray(a)&&lens.includes(a.length)&&a.every(Number.isFinite);
+const okSample=q=>q&&okLabel(q.l)&&okNums(q.f,[63,126]);   // 1 yoki 2 qo'l: 21 nuqta x 3
+const okDyn=q=>q&&okLabel(q.l)&&okNums(q.d,[144]);          // 12 kadr x 12 son
+const cleanS=a=>Array.isArray(a)?a.filter(okSample).map(q=>({l:uzNorm(q.l).trim(),f:q.f})):[];
+const cleanD=a=>Array.isArray(a)?a.filter(okDyn).map(q=>({l:uzNorm(q.l).trim(),d:q.d})):[];
+
+/* ---------- Saqlash: xato bo'lsa foydalanuvchiga aytiladi ---------- */
+function store(key,val){
+  try{localStorage.setItem(key,JSON.stringify(val));return true}
+  catch(e){
+    const full=e&&(e.name==='QuotaExceededError'||e.code===22);
+    flash(full?'Xotira to\'ldi! Oxirgi ishora saqlanmadi. Lug\'atdan keraksiz ishoralarni o\'chiring yoki Eksport qiling.'
+              :'Saqlashda xato yuz berdi: '+(e&&e.name||'noma\'lum'));
+    return false}}
+function loadJSON(key,def){try{return JSON.parse(localStorage.getItem(key)||'null')??def}catch(e){return def}}
+S.samples=cleanS(loadJSON('ishora_samples',[]));
+S.dyn=cleanD(loadJSON('ishora_dyn',[]));
+const save=()=>store('ishora_samples',S.samples);
+const saveD=()=>store('ishora_dyn',S.dyn);
 
 /* ---------- Menyu: chiqarish usuli ---------- */
 const modes={mText:'text',mVoice:'voice',mBoth:'both'};
@@ -41,7 +66,8 @@ function speak(t,q){if(!t)return;if(!(TTS.key&&TTS.reg)){localSpeak(t,q);return}
 /* ---------- Matn ---------- */
 function render(){sugg();const o=$('out');
   if(S.mode==='voice'){o.innerHTML='<em>Faqat ovoz rejimi: matn yashirilgan. So\'zlar: '+S.words.length+'</em>'}
-  else o.innerHTML=S.words.length?S.words.join(S.spell?'':' '):'<em>Tarjima shu yerda chiqadi</em>'}
+  else if(S.words.length)o.textContent=S.words.join(S.spell?'':' ');
+  else o.innerHTML='<em>Tarjima shu yerda chiqadi</em>'}
 function addWord(w){if(tst)tstCheck(w);if(S.spell&&/^[A-Z']{1,2}$/.test(w))w=w.toLowerCase();S.words.push(w);render();cap(w,true);
   if(S.auto&&S.mode!=='text'&&!S.spell)speak(w,true)}
 function cap(w,fin){const c=$('cap');if(S.mode==='voice'){c.className='cap off';return}c.textContent=w;c.className='cap'+(fin?' fin':'');if(fin){clearTimeout(cap.t);cap.t=setTimeout(()=>c.className='cap off',2500)}}
@@ -56,5 +82,5 @@ $('auto').onchange=e=>S.auto=e.target.checked;
 $('sk').onchange=e=>S.skel=e.target.checked;
 $('sp').onchange=e=>{S.spell=e.target.checked;render()};
 $('mvs').oninput=e=>S.mv=+e.target.value;
-const flash=t=>{$('msg').textContent=t;setTimeout(()=>{if($('msg').textContent===t)$('msg').textContent=''},4000)};
+function flash(t){$('msg').textContent=t;setTimeout(()=>{if($('msg').textContent===t)$('msg').textContent=''},6000)}
 

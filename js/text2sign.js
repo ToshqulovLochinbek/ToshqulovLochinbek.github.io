@@ -1,16 +1,17 @@
 /* ---------- Matn -> ishora ---------- */
-let VID={},tpl=null;const esc=t=>String(t).replace(/</g,'&lt;');
+let VID={},tpl=null;
+const okUrl=u=>typeof u==='string'&&/^(https:\/\/|data\/|\.\/|videos\/)/i.test(u);
 function addVid(j){const a=Array.isArray(j)?j.map(x=>[x.w||x.word||x.text,x.v||x.video||x.url]):Object.entries(j);
-  a.forEach(([w,u])=>{if(w&&u)VID[String(w).toLowerCase()]=u});$('vn').textContent='Video lug\'at: '+Object.keys(VID).length+' ta so\'z'}
+  a.forEach(([w,u])=>{if(okLabel(w)&&okUrl(u))VID[uzNorm(w).toLowerCase().trim()]=u});$('vn').textContent='Video lug\'at: '+Object.keys(VID).length+' ta so\'z'}
 try{addVid(JSON.parse(localStorage.getItem('ishora_vid')||'{}'))}catch(e){}
 fetch('data/signs.json').then(r=>r.ok?r.json():Promise.reject()).then(j=>addVid(j)).catch(()=>{});
 $('vimp').onclick=()=>$('vfile').click();
 $('vfile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
-  r.onload=()=>{try{addVid(JSON.parse(r.result));try{localStorage.setItem('ishora_vid',JSON.stringify(VID))}catch(x){}}catch(x){flash('JSON fayl noto\'g\'ri.')}};r.readAsText(f)};
+  r.onload=()=>{try{addVid(JSON.parse(r.result));store('ishora_vid',VID)}catch(x){flash('JSON fayl noto\'g\'ri.')}};r.readAsText(f)};
 function labelMap(){const m={};S.samples.forEach(q=>m[q.l.toLowerCase()]=q.l);S.dyn.forEach(q=>m[q.l.toLowerCase()]=q.l);return m}
 function meanSample(l){const A=S.samples.filter(q=>q.l===l);if(!A.length)return null;const n=A[A.length-1].f.length,B=A.filter(q=>q.f.length===n).slice(-30);
   return B[0].f.map((_,i)=>B.reduce((a,q)=>a+q.f[i],0)/B.length)}
-function plan(text){const w=text.toLowerCase().replace(/[’ʻ‘`]/g,"'").replace(/[^a-z'\s-]/g,' ').split(/\s+/).filter(Boolean),m=labelMap(),out=[];
+function plan(text){const w=uzNorm(text).toLowerCase().replace(/[^a-z'\s-]/g,' ').split(/\s+/).filter(Boolean),m=labelMap(),out=[];
   for(let i=0;i<w.length;){let ok=false;
     for(let n=Math.min(3,w.length-i);n>=1&&!ok;n--){const k=w.slice(i,i+n).join(' ');
       if(VID[k]){out.push({t:'vid',u:VID[k],label:k});ok=true}
@@ -65,5 +66,5 @@ function tgo(){const it=plan($('tx').value);if(!it.length){flash('Avval matn kir
 $('tgo').onclick=tgo;
 $('tmic').onclick=()=>{if(!SR){flash('Brauzer nutqni tanimaydi (Chrome kerak).');return}const r=new SR();r.lang=$('sl').value;r.onresult=e=>{$('tx').value=e.results[0][0].transcript;tgo()};r.start()};
 $('tk').value=TTS.key;$('tg').value=TTS.reg;$('tv').value=TTS.voice;
-['tk','tg','tv'].forEach(id=>$(id).addEventListener('change',()=>{TTS.key=$('tk').value.trim();TTS.reg=$('tg').value.trim().toLowerCase();TTS.voice=$('tv').value;try{localStorage.setItem('ishora_tts',JSON.stringify(TTS))}catch(e){}uzHint()}));
+['tk','tg','tv'].forEach(id=>$(id).addEventListener('change',()=>{TTS.key=$('tk').value.trim();TTS.reg=$('tg').value.trim().toLowerCase();TTS.voice=$('tv').value;store('ishora_tts',TTS);uzHint()}));
 $('tt').onclick=()=>speak('Assalomu alaykum. Men ishora tilini o\'zbek tilida ovoz chiqarib aytaman.');
