@@ -28,17 +28,30 @@ $('wst').onclick=()=>{const k=$('pk').value,i=PACK[k].findIndex(x=>!done(x));wz=
 
 /* ---------- Lug'at ---------- */
 function lex(){const ul=$('lex');ul.innerHTML='';const g={};
-  S.samples.forEach(q=>{(g[q.l]=g[q.l]||{s:0,d:0}).s++});S.dyn.forEach(q=>{(g[q.l]=g[q.l]||{s:0,d:0}).d++});
-  Object.keys(g).forEach(l=>{const li=document.createElement('li'),a=g[l];
-    li.innerHTML='<span>'+esc(l)+' <small>'+(a.s?a.s+' qo\'l holati ':'')+(a.d?a.d+' harakat':'')+'</small></span>';
-    const x=document.createElement('button');x.className='x';x.textContent='×';x.setAttribute('aria-label','O\'chirish');
-    x.onclick=()=>{S.samples=S.samples.filter(q=>q.l!==l);S.dyn=S.dyn.filter(q=>q.l!==l);save();saveD();lex()};li.appendChild(x);ul.appendChild(li)});
-  Object.entries(BUILTIN).forEach(([k,v])=>{const li=document.createElement('li');li.innerHTML='<span>'+v+' <small>tayyor ishora (barmoqlar: '+k+')</small></span>';ul.appendChild(li)})}
-$('exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({s:S.samples,d:S.dyn})],{type:'application/json'}));a.download='ishoralar.json';a.click()};
+  const G=l=>g[l]=g[l]||{s:0,d:0,v:false};
+  S.samples.forEach(q=>G(q.l).s++);S.dyn.forEach(q=>G(q.l).d++);
+  const lower={};Object.keys(g).forEach(l=>lower[l.toLowerCase()]=l);
+  Object.keys(VIDBLOB).forEach(w=>{G(lower[w]||w).v=true});
+  Object.keys(g).sort((x,y)=>x.localeCompare(y,'uz')).forEach(l=>{const li=document.createElement('li'),a=g[l];
+    li.innerHTML='<span>'+esc(l)+' <small>'+[a.s?a.s+' qo\'l holati':'',a.d?a.d+' harakat':'',a.v?'🎬 video':''].filter(Boolean).join(' · ')+'</small></span>';
+    const x=document.createElement('button');x.className='x';x.textContent='×';x.setAttribute('aria-label','O\'chirish: '+l);
+    x.onclick=async()=>{if(!confirm('"'+l+'" ishorasi o\'chirilsinmi?'))return;
+      const rs=S.samples.filter(q=>q.l===l),rd=S.dyn.filter(q=>q.l===l);
+      S.samples=S.samples.filter(q=>q.l!==l);S.dyn=S.dyn.filter(q=>q.l!==l);
+      await Promise.all([saveSamples([],rs),saveDyn([],rd),a.v?delVideo(l.toLowerCase()):0]);showVidCount();lex()};
+    li.appendChild(x);ul.appendChild(li)});
+  if(S.builtin)Object.entries(BUILTIN).forEach(([k,v])=>{const li=document.createElement('li');li.innerHTML='<span>'+esc(v)+' <small>namuna ishora, rasmiy emas (barmoqlar: '+k+')</small></span>';ul.appendChild(li)});
+  storageInfo().then(t=>setTxt('sinfo',(Object.keys(g).length)+' ta ishora. '+t))}
+$('exp').onclick=()=>{
+  const links={};for(const w in VID)if(!VIDBLOB[w])links[w]=VID[w];
+  const data={format:'ishora-tarjimon',version:2,s:S.samples.map(({l,f})=>({l,f})),d:S.dyn.map(({l,d})=>({l,d})),v:links};
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download='ishoralar.json';a.click();
+  if(Object.keys(VIDBLOB).length)flash('Eslatma: yuklangan video fayllar eksportga kirmaydi (faqat havolalar).')};
 $('imp').onclick=()=>$('file').click();
 $('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
-  r.onload=()=>{try{const a=JSON.parse(r.result);{const o=Array.isArray(a)?{s:a,d:[]}:a;const ns=cleanS(o.s),nd=cleanD(o.d),bad=(Array.isArray(o.s)?o.s.length:0)+(Array.isArray(o.d)?o.d.length:0)-ns.length-nd.length;
+  r.onload=()=>{try{const a=JSON.parse(r.result);{const o=Array.isArray(a)?{s:a,d:[]}:a;const ns=cleanS(o.s).map(q=>({id:uid(),...q})),nd=cleanD(o.d).map(q=>({id:uid(),...q})),bad=(Array.isArray(o.s)?o.s.length:0)+(Array.isArray(o.d)?o.d.length:0)-ns.length-nd.length;
+      if(o.v&&typeof o.v==='object'){addVid(o.v);saveVidLinks()}
       if(!ns.length&&!nd.length){flash('Faylda yaroqli ishora topilmadi.');return}
-      S.samples=S.samples.concat(ns);S.dyn=S.dyn.concat(nd);save();saveD();lex();
+      S.samples=S.samples.concat(ns);S.dyn=S.dyn.concat(nd);saveSamples(ns,[]);saveDyn(nd,[]);lex();
       flash('Import: '+(ns.length+nd.length)+' ta namuna qo\'shildi'+(bad>0?', '+bad+' ta noto\'g\'ri namuna tashlab ketildi.':'.'))}}catch(x){flash('Fayl noto\'g\'ri.')}};r.readAsText(f)};
 

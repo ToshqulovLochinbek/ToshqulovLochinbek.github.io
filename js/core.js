@@ -1,5 +1,5 @@
 const $=id=>document.getElementById(id);
-const S={spell:false,mode:'both',words:[],samples:[],hold:500,thr:.8,auto:true,mv:.1,dr:null,dyn:[],skel:true,rate:.9,voice:null,running:false,fps:false,ver:0};
+const S={spell:false,mode:'both',words:[],samples:[],hold:500,thr:.8,auto:true,mv:.1,dr:null,dyn:[],skel:true,rate:.9,voice:null,running:false,fps:false,ver:0,builtin:true};
 // DOM'ga faqat qiymat o'zgarganda yoziladi (har kadrda qayta chizish bo'lmaydi)
 const _txt={};function setTxt(id,t){if(_txt[id]!==t){_txt[id]=t;$(id).textContent=t}}
 const _w={};function setW(id,p){const w=Math.round(p*100)+'%';if(_w[id]!==w){_w[id]=w;$(id).style.width=w}}
@@ -28,10 +28,7 @@ function store(key,val){
               :'Saqlashda xato yuz berdi: '+(e&&e.name||'noma\'lum'));
     return false}}
 function loadJSON(key,def){try{return JSON.parse(localStorage.getItem(key)||'null')??def}catch(e){return def}}
-S.samples=cleanS(loadJSON('ishora_samples',[]));
-S.dyn=cleanD(loadJSON('ishora_dyn',[]));
-const save=()=>{S.ver++;return store('ishora_samples',S.samples)};
-const saveD=()=>store('ishora_dyn',S.dyn);
+// Ishoralar IndexedDB'dan yuklanadi va saqlanadi: js/db.js (dbInit, saveSamples, saveDyn)
 
 /* ---------- Menyu: chiqarish usuli ---------- */
 const modes={mText:'text',mVoice:'voice',mBoth:'both'};
@@ -83,6 +80,7 @@ $('hd').oninput=e=>{S.hold=e.target.value*1000;$('hdv').textContent=(+e.target.v
 $('sn').oninput=e=>S.thr=+e.target.value;
 $('auto').onchange=e=>S.auto=e.target.checked;
 $('sk').onchange=e=>S.skel=e.target.checked;
+$('bik').onchange=e=>{S.builtin=e.target.checked};
 $('fpsk').onchange=e=>{S.fps=e.target.checked;if(!S.fps)setTxt('fps','')};
 $('sp').onchange=e=>{S.spell=e.target.checked;render()};
 $('mvs').oninput=e=>S.mv=+e.target.value;

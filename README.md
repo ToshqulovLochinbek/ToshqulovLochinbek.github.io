@@ -16,7 +16,8 @@ So'ng brauzerda `http://localhost:8000` ni oching.
 |---|---|
 | `index.html` | Sahifa tuzilishi |
 | `css/style.css` | Ko'rinish |
-| `js/core.js` | Holat (S), saqlash, ovoz (TTS), natija matni |
+| `js/core.js` | Holat (S), tekshiruv, ovoz (TTS), natija matni |
+| `js/db.js` | IndexedDB ombori: ishoralar, harakatlar, videolar; localStorage'dan ko'chirish |
 | `js/recognize.js` | Belgilar, tanish (classify), yozib olish |
 | `js/train.js` | Tayyor so'zlar to'plami, lug'at, import/eksport |
 | `js/engine.js` | Qo'l aniqlash dvigateli: HandLandmarker (GPU → CPU) yoki eski Hands (zaxira) |
@@ -33,7 +34,7 @@ Skriptlar `index.html` dagi tartibda yuklanadi, tartibni o'zgartirmang.
 - [x] 0-bosqich: fayllarga ajratish, git
 - [x] 1-bosqich: bug'lar (XSS, xotira oqishi, jim yo'qolgan saqlash, import tekshiruvi, yozib olishni bekor qilish)
 - [x] 2-bosqich: tezlik (FPS cheklovi, moslashuvchan tezlik, HandLandmarker GPU, 4x tez classify, fon rejimida pauza)
-- [ ] 3-bosqich: IndexedDB
+- [x] 3-bosqich: IndexedDB (yuzlab ishora, so'zga video biriktirish, avtomatik ko'chirish)
 - [ ] 4-bosqich: PWA (o'rnatiladigan ilova)
 - [ ] 5–11: dataset, model, grammatika, server proksi, sinov, ishga tushirish
 
@@ -42,3 +43,9 @@ Sozlamalar → "Tezlik ko'rsatkichi" ni yoqing. Kamera ustida `15 FPS · 40 ms �
 - **FPS** – soniyasiga nechta kadr tahlil qilinyapti (telefonda maqsad ≥ 15)
 - **ms** – bitta kadrni tahlil qilish vaqti
 - **GPU / CPU / eski** – qaysi dvigatel ishlayapti
+
+## Ishoralarni qo'shish
+- **Qo'l holati / harakatli ishora**: O'rgatish bo'limida yoziladi (bitta ishora uchun eng ko'pi 150 namuna).
+- **Video**: Lug'at → "So'zga ishora videosini qo'shish". "O'zbekcha → Ishora" rejimida shu video ko'rsatiladi.
+- **To'plam (JSON)**: Eksport qilingan faylni boshqa qurilmada Import qilish mumkin. Yuklangan videolar eksportga kirmaydi.
+- **Namuna ishoralar** (10 ta) rasmiy o'zbek imo-ishoralari emas. Ularni Sozlamalarda o'chirib qo'yish mumkin.

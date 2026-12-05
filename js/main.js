@@ -6,3 +6,5 @@ function setMode(m){document.querySelector('main').classList.toggle('mb',m==='b'
 document.querySelectorAll('.modes button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
 body($('tcv').getContext('2d'),480);loadSet();setMode('a');uzHint();
 render();
+dbInit().catch(e=>{console.warn(e);flash('Ishoralar omborini ochib bo\'lmadi: '+(e&&e.message||e))})
+  .finally(()=>{showVidCount();if(!$('lex').closest('[data-p]').hidden)lex()});

@@ -2,12 +2,21 @@
 let VID={},tpl=null;
 const okUrl=u=>typeof u==='string'&&/^(https:\/\/|data\/|\.\/|videos\/)/i.test(u);
 function addVid(j){const a=Array.isArray(j)?j.map(x=>[x.w||x.word||x.text,x.v||x.video||x.url]):Object.entries(j);
-  a.forEach(([w,u])=>{if(okLabel(w)&&okUrl(u))VID[uzNorm(w).toLowerCase().trim()]=u});$('vn').textContent='Video lug\'at: '+Object.keys(VID).length+' ta so\'z'}
-try{addVid(JSON.parse(localStorage.getItem('ishora_vid')||'{}'))}catch(e){}
+  a.forEach(([w,u])=>{if(okLabel(w)&&okUrl(u))VID[uzNorm(w).toLowerCase().trim()]=u});showVidCount()}
+function showVidCount(){setTxt('vn','Video lug\'at: '+Object.keys(VID).length+' ta so\'z ('+Object.keys(VIDBLOB).length+' tasi qurilmada saqlangan)')}
+/* So'zga ishora videosini biriktirish (masalan, tarjimon yozib bergan video) */
+const MAXVID=60*1024*1024;
+$('vadd').onclick=()=>{const w=uzNorm($('vw').value).toLowerCase().trim().replace(/\s+/g,' ');
+  if(!okLabel(w)){flash('Avval so\'z yoki iborani yozing.');return}$('vf').click()};
+$('vf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  const w=uzNorm($('vw').value).toLowerCase().trim().replace(/\s+/g,' ');
+  if(!/^video\//.test(f.type)){flash('Bu video fayl emas.');return}
+  if(f.size>MAXVID){flash('Video juda katta (eng ko\'pi 60 MB). Qisqaroq yoki siqilgan video tanlang.');return}
+  if(await putVideo(w,f)){showVidCount();lex();flash('"'+w+'" uchun video saqlandi.');$('vw').value=''}};
 fetch('data/signs.json').then(r=>r.ok?r.json():Promise.reject()).then(j=>addVid(j)).catch(()=>{});
 $('vimp').onclick=()=>$('vfile').click();
 $('vfile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
-  r.onload=()=>{try{addVid(JSON.parse(r.result));store('ishora_vid',VID)}catch(x){flash('JSON fayl noto\'g\'ri.')}};r.readAsText(f)};
+  r.onload=()=>{try{addVid(JSON.parse(r.result));saveVidLinks()}catch(x){flash('JSON fayl noto\'g\'ri.')}};r.readAsText(f)};
 function labelMap(){const m={};S.samples.forEach(q=>m[q.l.toLowerCase()]=q.l);S.dyn.forEach(q=>m[q.l.toLowerCase()]=q.l);return m}
 function meanSample(l){const A=S.samples.filter(q=>q.l===l);if(!A.length)return null;const n=A[A.length-1].f.length,B=A.filter(q=>q.f.length===n).slice(-30);
   return B[0].f.map((_,i)=>B.reduce((a,q)=>a+q.f[i],0)/B.length)}

@@ -31,7 +31,7 @@ function classify(f,lm,n){
       const k=Math.min(3,e.a.length),m=(Math.sqrt(a)+(k>1?Math.sqrt(b):0)+(k>2?Math.sqrt(c):0))/k/norm;
       if(!best||m<best.d){sec=best;best={l:e.l,d:m}}else if(!sec||m<sec.d)sec={l:e.l,d:m}}
     if(best&&sec&&best.d/sec.d>.93)return null;if(best&&best.d<=S.thr)return{l:best.l,c:Math.max(0,1-best.d/S.thr),src:'o\'rgatilgan'}}
-  const bi=n===1?BUILTIN[fingers(lm)]:null;return bi?{l:bi,c:.7,src:'tayyor'}:null}
+  const bi=n===1&&S.builtin?BUILTIN[fingers(lm)]:null;return bi?{l:bi,c:.7,src:'tayyor'}:null}
 
 /* ---------- Barqarorlashtirish ---------- */
 let cand=null,since=0,locked=null;
@@ -67,9 +67,11 @@ function capture(l,cb){
     clearInterval(tk);$('recmsg').textContent='Yozilmoqda: ishorani ushlab turing, qo\'lni sal siljiting';rec={l,n:0,buf:[]};
     capT.push(setTimeout(()=>{const r=rec;rec=null;busy2=false;if(!r)return;
       if(r.n<12){$('recmsg').textContent='Qo\'l yaxshi ko\'rinmadi, qayta urinib ko\'ring.';cb&&cb(false);return}
-      const w=similar(l,r.buf);S.samples=S.samples.concat(r.buf.map(f=>({l,f})));
-      let k=S.samples.filter(q=>q.l===l).length;if(k>MAXS){let rm=k-MAXS;S.samples=S.samples.filter(q=>q.l!==l||rm--<=0)}
-      save();const tot=S.samples.filter(q=>q.l===l).length;
+      const w=similar(l,r.buf),added=r.buf.map(f=>({id:uid(),l,f}));S.samples=S.samples.concat(added);
+      // bitta ishora uchun eng ko'pi MAXS ta namuna: eng eskilari o'chiriladi
+      const mine=S.samples.filter(q=>q.l===l),removed=mine.length>MAXS?mine.slice(0,mine.length-MAXS):[];
+      if(removed.length){const rs=new Set(removed);S.samples=S.samples.filter(q=>!rs.has(q))}
+      const rs2=new Set(removed);saveSamples(added.filter(q=>!rs2.has(q)),removed);const tot=S.samples.filter(q=>q.l===l).length;
       $('recmsg').textContent='"'+l+'" saqlandi ('+tot+' namuna).'+(tot<60?' Aniqlik uchun yana 1-2 marta, boshqa masofa va burchakdan yozing.':' Yetarli.')+w;
       cb&&cb(true)},2200))},900);capT.push(tk)}
 $('rec').onclick=()=>{const l=readLabel();if(l)capture(l)};

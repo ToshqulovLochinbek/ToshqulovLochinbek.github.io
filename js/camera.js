@@ -87,7 +87,7 @@ function desc(seg){const N=12,sc=seg.reduce((a,f)=>a+f.sc,0)/seg.length,o=seg[0]
   for(let i=0;i<N;i++){const f=seg[Math.round(i*(seg.length-1)/(N-1))];d.push(f.m*(f.x-o.x)/sc,(f.y-o.y)/sc,...f.s.map(x=>x*.5))}return d}
 const distD=(a,b)=>{let t=0;for(let i=0;i<a.length;i++){const e=a[i]-b[i];t+=e*e}return Math.sqrt(t/12)};
 function segment(seg){const d=desc(seg),r=S.dr;
-  if(r){S.dyn.push({l:r.l,d});r.n++;saveD();
+  if(r){const q={id:uid(),l:r.l,d};S.dyn.push(q);r.n++;saveDyn([q]);
     if(r.n>=r.max){S.dr=null;$('recmsg').textContent='"'+r.l+'" harakatli ishorasi saqlandi.'}else $('recmsg').textContent='Yozildi '+r.n+'/'+r.max+'. To\'xtab, yana takrorlang.';return}
   const sc={};S.dyn.forEach(q=>(sc[q.l]=sc[q.l]||[]).push(distD(d,q.d)));let b=null,sd=null;
   for(const l in sc){const a=sc[l].sort((x,y)=>x-y),m=a.slice(0,3).reduce((x,y)=>x+y,0)/Math.min(3,a.length);
