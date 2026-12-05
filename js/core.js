@@ -1,6 +1,6 @@
 const $=id=>document.getElementById(id);
 const S={spell:false,mode:'both',words:[],samples:[],hold:500,thr:.8,auto:true,mv:.1,dr:null,dyn:[],skel:true,rate:.9,voice:null,running:false,fps:false,ver:0,builtin:true,signers:[],signer:'self',vibrate:true,hc:false,ts:1,server:''};
-let lastSpeakEnd=0;   // ilova ovozi tugagan vaqt: mikrofon o'z ovozimizni yozib olmasligi uchun
+let lastSpeakEnd=-Infinity;   // ilova ovozi tugagan vaqt: mikrofon o'z ovozimizni yozib olmasligi uchun
 // DOM'ga faqat qiymat o'zgarganda yoziladi (har kadrda qayta chizish bo'lmaydi)
 const _txt={};function setTxt(id,t){if(_txt[id]!==t){_txt[id]=t;$(id).textContent=t}}
 const _w={};function setW(id,p){const w=Math.round(p*100)+'%';if(_w[id]!==w){_w[id]=w;$(id).style.width=w}}
