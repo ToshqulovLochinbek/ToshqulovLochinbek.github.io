@@ -82,3 +82,9 @@ textarea{resize:vertical;font-size:16px}
 .gap .msg{font-size:12px;margin:0 0 4px}
 #gapt{font-size:24px;font-weight:700;line-height:1.3;word-break:break-word}
 #gapt[aria-busy="true"]::after{content:" …";opacity:.6}
+/* Maxfiylik xabari va xavfli tugma */
+dialog#pv{max-width:min(520px,92vw);border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);padding:18px 20px;box-shadow:0 20px 60px #0008}
+dialog#pv::backdrop{background:#000a}
+dialog#pv h2{margin:0 0 8px;font-size:20px}dialog#pv ul{padding-left:4px;list-style:none;margin:0}dialog#pv li{margin:8px 0}
+a.btn{text-decoration:none;display:inline-block}
+.btn.ghost.danger{color:#ef4444;border-color:#ef444466}

@@ -1,0 +1,15 @@
+/* Hujjat sahifalari (maxfiylik siyosati, rozilik varaqasi) */
+:root{--bg:#fff;--ink:#16162a;--mut:#5f6384;--line:#dcdcf0;--acc:#6c4cf0;--box:#f4f4fb}
+@media (prefers-color-scheme:dark){:root{--bg:#0B0B13;--ink:#f2f2fa;--mut:#9a9ab8;--line:#26263a;--acc:#9b8cff;--box:#14141f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Segoe UI",system-ui,sans-serif}
+main{max-width:760px;margin:auto;padding:20px 18px 60px}
+h1{font-size:26px;line-height:1.25;margin:10px 0 4px}h2{font-size:20px;margin:28px 0 8px}
+.mut{color:var(--mut);font-size:14px}a{color:var(--acc)}
+.box{background:var(--box);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{border:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+.fill{display:inline-block;min-width:220px;border-bottom:1px solid var(--ink);height:1.2em}
+.sign{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:28px}
+.no-print{margin:14px 0}
+.keep{break-inside:avoid}
+@media print{:root{--bg:#fff;--ink:#000;--mut:#333;--line:#999;--box:#fff}.no-print{display:none}body{font-size:13px}main{padding:0}h2{break-after:avoid}.page{break-before:page}}

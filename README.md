@@ -30,6 +30,9 @@ So'ng brauzerda `http://localhost:8000` ni oching.
 | `js/text2sign.js` | Matn → ishora, bot-tarjimon |
 | `js/server.js` | Ilova serveriga ulanish (ixtiyoriy): server ovozi, AI gap |
 | `js/grammar.js` | "Gap tuzish": ishoralar → to'g'ri o'zbekcha gap (qoidalar, server bo'lsa AI) |
+| `js/privacy.js` | Birinchi ochilishdagi maxfiylik xabari, mikrofon eslatmasi, "Barcha ma'lumotlarimni o'chirish" |
+| `privacy.html` | Maxfiylik siyosati |
+| `consent.html`, `css/doc.css` | Ishtirokchi uchun chop etiladigan rozilik varag'i |
 | `server/` | Cloudflare Worker: maxfiy kalitlarni saqlaydi (o'rnatish: `server/README.md`) |
 | `js/pwa.js` | Service worker'ni ulash, "O'rnatish" tugmasi |
 | `sw.js` | Service worker: ilova fayllari va modelni keshlash |
@@ -50,7 +53,8 @@ Skriptlar `index.html` dagi tartibda yuklanadi, tartibni o'zgartirmang.
 - [x] 8-bosqich: qulaylik (jonli subtitr, titrash, yashil ramka, yuqori kontrast, katta matn)
 - [x] 6-bosqich: gap tuzish (qoidalar bilan, bepul; server bo'lsa AI)
 - [x] 7-bosqich: server (kalitlar brauzerda emas, serverda; ruxsat etilgan sayt, so'rov chegarasi)
-- [ ] 9, 10, 11: sinov va CI, maxfiylik siyosati, ishga tushirish
+- [x] 10-bosqich: maxfiylik siyosati, rozilik varag'i, birinchi ochilishdagi xabar, hamma ma'lumotni o'chirish
+- [ ] 9, 11: avtomatik sinovlar va CI, ishga tushirish (GitHub Pages, Play Store)
 
 ## Tezlikni tekshirish
 Sozlamalar → "Tezlik ko'rsatkichi" ni yoqing. Kamera ustida `15 FPS · 40 ms · HandLandmarker (GPU)` kabi yozuv chiqadi:
@@ -114,3 +118,8 @@ Imo-ishora tilida qo'shimchalar, zamon va bog'lama odatda ko'rsatilmaydi. **✨ 
 
 Qoidalar ishlashi uchun fe'llarni **-moq** shaklida o'rgating (BORMOQ, O'QIMOQ), inkor uchun YO'Q yoki EMAS, savol uchun "?" yoki SAVOL ishorasi. Ega ko'rsatilmasa, gap "men" haqida deb olinadi.
 Server ulangan bo'lsa, AI yanada tabiiy gap tuzadi; ulanmasa, qoidalar bilan tuzilgan gap ishlatiladi. "Ovozli o'qish" tuzilgan gapni o'qiydi.
+
+## Maxfiylik (10-bosqich)
+- `privacy.html` va `consent.html` dagi bo'sh joylarni (ilova egasi, bog'lanish manzili, sana, davomiylik) ishga tushirishdan oldin to'ldiring.
+- Ilova ochilganda maxfiylik haqida qisqa xabar bir marta chiqadi. Siyosatni o'zgartirsangiz, `js/privacy.js` dagi `PRIVACY_VER` ni oshiring: xabar hammaga yana bir marta chiqadi.
+- **Bu yuridik maslahat emas.** O'zbekistonning "Shaxsga doir ma'lumotlar to'g'risida"gi Qonuni bor; ilova keng tarqatilishidan oldin matnlarni yuristga ko'rsating. Ayniqsa, qonundagi fuqarolarning shaxsiy ma'lumotlarini O'zbekistondagi serverlarda saqlash talabi va server orqali chet el xizmatlariga (Azure, Anthropic) matn yuborish haqida maslahat oling.

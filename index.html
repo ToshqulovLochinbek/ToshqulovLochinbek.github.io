@@ -89,7 +89,7 @@
         <label for="sgcode">Kod (ism yozmang)</label><input type="text" id="sgcode" maxlength="20" autocomplete="off">
         <label for="sghand">Asosiy qo'l</label><select id="sghand"><option value="R">O'ng qo'l</option><option value="L">Chap qo'l</option></select>
         <label for="sgexp">Imo-ishora tajribasi</label><select id="sgexp"><option value="ona">Imo-ishora ona tili</option><option value="tarj">Tarjimon</option><option value="org">O'rganuvchi</option></select>
-        <label><input type="checkbox" id="sgok"> Ishtirokchi (yoki uning vasiysi) rozilik berdi: uning qo'l harakatlari ilovani o'rgatish uchun yoziladi. Video saqlanmaydi, faqat qo'l nuqtalarining koordinatalari saqlanadi. U istalgan vaqtda rozilikni qaytarib olib, yozuvlarini o'chirtirishi mumkin.</label>
+        <label><input type="checkbox" id="sgok"> Ishtirokchi (yoki uning vasiysi) rozilik berdi: uning qo'l harakatlari ilovani o'rgatish uchun yoziladi. Video saqlanmaydi, faqat qo'l nuqtalarining koordinatalari saqlanadi. U istalgan vaqtda rozilikni qaytarib olib, yozuvlarini o'chirtirishi mumkin. <a href="consent.html">Yozma rozilik varag'i</a></label>
         <div class="row"><button class="btn" id="sgsave">Saqlash</button><button class="btn ghost" id="sgcancel">Bekor qilish</button></div>
       </div>
       <p class="msg" id="sginfo"></p>
@@ -187,6 +187,11 @@
       <label><input type="checkbox" id="fpsk"> Tezlik ko'rsatkichi (FPS va model nomi)</label>
       <label><input type="checkbox" id="sp"> Harflab yozish (harflar birikadi, o'zbekcha so'z tavsiyalari chiqadi)</label>
       <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
+      <b>Maxfiylik</b>
+      <p class="msg" style="font-size:12.5px">Kamera tasviri faqat qurilmada qayta ishlanadi. Ishoralar va sozlamalar faqat shu qurilmada saqlanadi.</p>
+      <div class="row"><a class="btn ghost" href="privacy.html">Maxfiylik siyosati</a><a class="btn ghost" href="consent.html">Rozilik varag'i (chop etish)</a></div>
+      <div class="row"><button class="btn ghost danger" id="wipe">Barcha ma'lumotlarimni o'chirish</button></div>
+      <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
       <b>Ilova serveri (ixtiyoriy)</b>
       <p class="msg" style="font-size:12.5px">Server maxfiy kalitlarni o'zida saqlaydi va neyron ovoz hamda AI bilan gap tuzishni beradi. O'rnatish: server/README.md.</p>
       <label for="srv">Server manzili</label><input type="url" id="srv" inputmode="url" autocomplete="off" placeholder="https://ishora.sizning-nomingiz.workers.dev">
@@ -203,6 +208,17 @@
     </div>
   </section>
 </main>
+<dialog id="pv" aria-labelledby="pvh">
+  <h2 id="pvh">Maxfiyligingiz haqida</h2>
+  <ul>
+    <li>📷 Kamera tasviri <b>faqat telefoningizda</b> qayta ishlanadi, hech qayerga yuborilmaydi.</li>
+    <li>💾 O'rgatgan ishoralaringiz <b>faqat shu qurilmada</b> saqlanadi.</li>
+    <li>🎙 Mikrofonni yoqsangiz, nutqni brauzer taniydi (Chrome'da Google serverlari orqali).</li>
+    <li>🔊 Server ulansa, faqat o'qiladigan matn va tanilgan so'zlar yuboriladi, ular saqlanmaydi.</li>
+    <li>🚫 Ro'yxatdan o'tish, reklama va kuzatuv yo'q.</li>
+  </ul>
+  <div class="row"><button class="btn" id="pvok">Tushundim</button><a class="btn ghost" href="privacy.html">Batafsil</a></div>
+</dialog>
 <nav class="modes" aria-label="Tarjima yo'nalishi">
   <button data-m="a" aria-pressed="true"><b>🤟</b><span>Ishora → O'zbekcha</span></button>
   <button data-m="b" aria-pressed="false"><b>🗣</b><span>O'zbekcha → Ishora</span></button>
@@ -222,6 +238,7 @@
 <script src="js/text2sign.js"></script>
 <script src="js/server.js"></script>
 <script src="js/grammar.js"></script>
+<script src="js/privacy.js"></script>
 <script src="js/pwa.js"></script>
 <script src="js/main.js"></script>
 </body>

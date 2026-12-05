@@ -14,6 +14,7 @@ function syncMic(){$('lis').textContent=srOn?'Tinglashni to\'xtatish':'Tinglashn
   $('lmic').textContent=srOn?'🔴 Tinglanmoqda':'🎙 Eshituvchi';$('lmic').setAttribute('aria-pressed',srOn);$('sub').hidden=!srOn}
 function srStart(){
   if(!SR){flash('Bu brauzer nutqni tanimaydi. Chrome yoki Edge ishlating.');$('hear').textContent='Bu brauzer nutqni tanimaydi. Chrome yoki Edge ishlating.';return}
+  micNote();
   sr=new SR();sr.lang=$('sl').value;sr.continuous=true;sr.interimResults=true;
   sr.onresult=e=>{let interim='';
     for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(ttsBusy())continue;
