@@ -74,9 +74,11 @@ document.addEventListener('visibilitychange',()=>{
   else if(S.running){cancelLoop();schedule()}});
 /* ---------- Harakatli ishoralar ---------- */
 const M={buf:[],ev:0,mv:false,still:0,last:null};
+// Bitta kadrdan harakat uchun ma'lumot: bilak joyi, qo'l kattaligi va barmoq uchlari (videodan o'rgatishda ham ishlatiladi)
+function motionFrame(lm,h){const w=lm[0],sc=Math.hypot(w.x-lm[9].x,w.y-lm[9].y)||.1,m=h==='Left'?-1:1;
+  return{x:w.x,y:w.y,sc,m,s:[4,8,12,16,20].flatMap(t=>[m*(lm[t].x-w.x)/sc,(lm[t].y-w.y)/sc])}}
 function motion(lm,h){
-  const w=lm[0],sc=Math.hypot(w.x-lm[9].x,w.y-lm[9].y)||.1,m=h==='Left'?-1:1;
-  const fr={x:w.x,y:w.y,sc,m,s:[4,8,12,16,20].flatMap(t=>[m*(lm[t].x-w.x)/sc,(lm[t].y-w.y)/sc])};
+  const fr=motionFrame(lm,h);
   const pv=M.last;M.last=fr;
   M.ev=.5*M.ev+.5*(pv?Math.hypot(fr.x-pv.x,fr.y-pv.y)/sc:0);
   if(!M.mv){if(M.ev>S.mv){M.mv=true;M.still=0;M.buf=[pv||fr,fr]}return M.mv}

@@ -22,6 +22,7 @@ So'ng brauzerda `http://localhost:8000` ni oching.
 | `js/train.js` | Tayyor so'zlar to'plami, lug'at, import/eksport |
 | `js/engine.js` | Qo'l aniqlash dvigateli: HandLandmarker (GPU → CPU) yoki eski Hands (zaxira) |
 | `js/dataset.js` | Ishtirokchilar va rozilik, avtomatik yozib olish sessiyasi, aniqlik hisoboti |
+| `js/vidtrain.js` | Videodan o'rgatish: video kadrlaridan qo'l holati / harakatli ishora namunalari |
 | `js/camera.js` | Kamera, tezlik boshqaruvi (FPS), harakatli ishoralar |
 | `js/conversation.js` | Tez iboralar, nutq → matn (ilovaning o'z ovozi yozilmaydi) |
 | `js/a11y.js` | Qulaylik: titrash, yashil ramka, yuqori kontrast, matn o'lchami |
@@ -86,3 +87,11 @@ Yangi `.js` fayl qo'shsangiz, uni `sw.js` dagi `SHELL` ro'yxatiga ham qo'shing v
 2. **🎙 Eshituvchi** tugmasini bosing. Eshituvchining gapi kamera ustida katta subtitr bo'lib chiqadi.
 3. Kar odamning ishorasi tanilganda ilova uni ovoz chiqarib aytadi, telefon titraydi va ramka yashil yonadi.
 Ilova gapirayotganda mikrofon natijalari tashlab yuboriladi, shuning uchun ilovaning ovozi subtitrga tushmaydi.
+
+## Videodan o'rgatish
+**O'rgatish → 🎬 Videodan o'rgatish**. Ishora videosini tanlang (bir nechta bo'lsa, fayl nomi so'z bo'ladi: `rahmat.mp4` → "rahmat").
+- **Harakatli ishora**: videodagi eng uzun harakat olinadi.
+- **Qo'l holati**: qo'l eng uzoq qimirlamay turgan qism olinadi.
+- Videodagi odam uchun alohida ishtirokchi tanlang. Shunda "yangi odamda" aniqlik to'g'ri hisoblanadi.
+- Har bir videoning faqat birinchi 20 soniyasi o'qiladi. Video qurilmadan tashqariga chiqmaydi.
+- Faqat ruxsat olingan videolardan foydalaning (rasmiy lug'at videolari mualliflik huquqi bilan himoyalangan).
