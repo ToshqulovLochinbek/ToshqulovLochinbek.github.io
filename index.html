@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ishora tarjimon</title>
-<meta name="description" content="Kar, eshitishi past va gapira olmaydigan odamlar bilan eshituvchi odamlar o'rtasidagi suhbatni yengillashtiradi: o'zbek imo-ishora tili ↔ o'zbekcha matn va ovoz.">
+<meta name="description" content="Kar, eshitishi past yoki gapira olmaydigan odamlar va ularning suhbatdoshlari o'rtasidagi muloqotni yengillashtiradi: o'zbek imo-ishora tili, yozuv va ovoz orqali.">
 <meta name="theme-color" content="#0B0B13">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
@@ -17,7 +17,7 @@
 </head>
 <body>
 <header>
-  <h1>Ishora tarjimon<small>Kar, eshitishi past va gapira olmaydiganlar bilan suhbat uchun</small></h1>
+  <h1>Ishora tarjimon<small>Ishora, yozuv va ovoz orqali suhbat</small></h1>
   <div class="seg" role="group" aria-label="Chiqarish usuli">
     <button id="mText" aria-pressed="false">Matn</button>
     <button id="mVoice" aria-pressed="false">Ovoz</button>
@@ -39,7 +39,7 @@
     <div class="row">
       <button class="btn" id="go">Kamerani yoqish</button>
       <button class="btn ghost" id="stop" hidden>To'xtatish</button>
-      <button class="btn ghost" id="lmic" aria-pressed="false">🎙 Eshituvchi</button>
+      <button class="btn ghost" id="lmic" aria-pressed="false">🎙 Nutqni matnga</button>
       <button class="btn ghost" id="fs">⛶ To'liq ekran</button>
     </div>
     <p class="msg" id="msg"></p>
@@ -164,7 +164,7 @@
     </div>
 
     <div data-p="hr" hidden>
-      <p class="msg">Ikki tomonlama suhbat. <b>🗣 Eshituvchi</b> gapiradi: nutqi matnga aylanadi. <b>🤟 Ishora tomoni</b> ishora ko'rsatadi yoki yozadi: ilova ovoz chiqarib aytadi. Xabarni bosing: u butun ekranda katta ko'rinadi.</p>
+      <p class="msg">Har kim o'ziga qulay usulda gapiradi: <b>🗣 ovoz bilan</b> (gap matnga aylanadi), <b>🤟 ishora bilan</b> yoki <b>✍ yozib</b> (ilova ovoz chiqarib aytadi). Xabarni bosing: u butun ekranda katta ko'rinadi.</p>
       <ol class="chat" id="chat" aria-live="polite" aria-label="Suhbat"></ol>
       <div class="hear" id="hear" aria-live="polite"></div>
       <select id="sl" hidden aria-hidden="true"><option value="uz-UZ" selected>O'zbekcha</option></select>

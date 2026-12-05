@@ -58,7 +58,7 @@ Tekshirish: `https://login.github.io/.well-known/assetlinks.json` brauzerda ochi
 6. **Ads**: reklama yo'q.
 7. **Target audience**: yosh guruhlarini to'g'ri belgilang. Bolalarni ham tanlasangiz, "Families" qoidalari qo'shimcha talab qo'yadi.
 8. **Data safety** (pastdagi jadvalga qarang).
-9. **Testing**: yangi shaxsiy hisoblar uchun ilovani production'ga chiqarishdan oldin belgilangan miqdordagi testerlar bilan ma'lum muddat yopiq sinov (closed testing) o'tkazish talab qilinadi. Hozirgi talabni Console'da ko'ring. Kar va gapira olmaydigan foydalanuvchilarni tester qilib oling: ularning fikri eng muhim.
+9. **Testing**: yangi shaxsiy hisoblar uchun ilovani production'ga chiqarishdan oldin belgilangan miqdordagi testerlar bilan ma'lum muddat yopiq sinov (closed testing) o'tkazish talab qilinadi. Hozirgi talabni Console'da ko'ring. Kar, eshitishi past va gapira olmaydigan foydalanuvchilarni tester qilib oling: ularning fikri eng muhim.
 
 ## 5. Data safety: qanday javob berish
 `privacy.html` ga mos javoblar (server ulangan holat uchun):

@@ -1,7 +1,7 @@
 # Ishora tarjimon
 
 O'zbek tili ↔ o'zbek imo-ishora tili tarjimoni (brauzerda ishlaydi, internet kerak).
-**Maqsad:** kar, eshitishi past va gapira olmaydigan odamlar bilan eshituvchi odamlar o'rtasidagi suhbatni yengillashtirish.
+**Maqsad:** kar, eshitishi past yoki gapira olmaydigan odamlar va ularning suhbatdoshlari o'rtasidagi muloqotni yengillashtirish — ishora, yozuv va ovoz orqali. Har kim o'ziga qulay usulda gapiradi, ilova esa uni suhbatdoshiga tushunarli shaklga keltiradi.
 Hozircha faqat o'zbek tili (lotin alifbosi). Boshqa tillar keyinroq qo'shiladi.
 
 ## Ishga tushirish
@@ -115,10 +115,12 @@ Foydalanuvchilarga ko'rinadigan versiya raqami `js/feedback.js` dagi `APP_VERSIO
 
 ## Jonli suhbat (💬 Suhbat bo'limi)
 Ikki tomonlama suhbat bitta oynada, chat ko'rinishida:
-- **🗣 Eshituvchi** "Tinglashni boshlash"ni bosib gapiradi: har bir gapi alohida xabar bo'lib chiqadi, telefon titraydi.
-- **🤟 Ishora tomoni** ishora ko'rsatadi ("Tarjima"da **Ovozli o'qish** bosilsa, gap suhbatga tushadi) yoki pastdagi maydonga **yozadi**: ilova uni ovoz chiqarib aytadi. Bu ishora o'rgatilmagan bo'lsa ham ishlaydi.
+Har kim o'ziga qulay usulda gapiradi. Xabarlar odamning kimligiga qarab emas, gap qanday kelganiga qarab belgilanadi:
+- **🗣 Ovozdan**: "Tinglashni boshlash" bosilgach aytilgan gap matnga aylanadi; telefon titraydi.
+- **🤟 Ishoradan**: "Tarjima"da ishora ko'rsatilib, **Ovozli o'qish** bosilsa, gap ovoz chiqarib aytiladi va suhbatga tushadi.
+- **✍ Yozuvdan**: pastdagi maydonga yozilgan gapni ilova ovoz chiqarib aytadi. Ishora o'rgatilmagan bo'lsa ham ishlaydi.
 - Xabarni bossangiz, u butun ekranda katta harflarda chiqadi: telefonni suhbatdoshga burib ko'rsating.
-- Kamera ustidagi **🎙 Eshituvchi** tugmasi ham shu tinglovchini yoqadi (subtitr kamera ustida chiqadi).
+- Kamera ustidagi **🎙 Nutqni matnga** tugmasi ham shu tinglovchini yoqadi (subtitr kamera ustida chiqadi).
 - Suhbat hech qayerda saqlanmaydi.
 
 ## Videodan o'rgatish

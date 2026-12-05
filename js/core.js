@@ -77,7 +77,7 @@ function render(){sugg();if(typeof gapShow==='function')gapShow();const o=$('out
 function addWord(w){if(tst)tstCheck(w);if(S.spell&&/^[A-Z']{1,2}$/.test(w))w=w.toLowerCase();S.words.push(w);render();cap(w,true);
   if(S.auto&&S.mode!=='text'&&!S.spell)speak(w,true)}
 function cap(w,fin){const c=$('cap');if(S.mode==='voice'){c.className='cap off';return}const cl='cap'+(fin?' fin':'');if(c.textContent!==w)c.textContent=w;if(c.className!==cl)c.className=cl;if(fin){clearTimeout(cap.t);cap.t=setTimeout(()=>c.className='cap off',2500)}}
-$('say').onclick=()=>{if(S.mode==='text'){flash('Hozir faqat matn rejimi tanlangan.');return}const t=(typeof gapCurrent==='function'&&gapCurrent())||S.words.join(S.spell?'':' ').trim();if(!t)return;speak(t);if(typeof chatAdd==='function')chatAdd('me',t)};
+$('say').onclick=()=>{if(S.mode==='text'){flash('Hozir faqat matn rejimi tanlangan.');return}const t=(typeof gapCurrent==='function'&&gapCurrent())||S.words.join(S.spell?'':' ').trim();if(!t)return;speak(t);if(typeof chatAdd==='function')chatAdd(S.spell?'text':'sign',t)};
 $('undo').onclick=()=>{S.words.pop();render()};
 $('clr').onclick=()=>{S.words=[];render()};
 $('big').onclick=()=>$('out').classList.toggle('big');
