@@ -6,7 +6,7 @@ compatibility_flags = ["nodejs_compat"]
 
 [vars]
 # Ilovangiz ochiladigan manzil(lar), vergul bilan. Boshqa saytlar serveringizdan foydalana olmaydi.
-ALLOWED_ORIGINS = "http://localhost:8765,https://SIZNING-LOGIN.github.io"
+ALLOWED_ORIGINS = "http://localhost:8765,https://toshqulovlochinbek.github.io"
 # AI gap tuzish modeli (o'zgartirish ixtiyoriy)
 CLAUDE_MODEL = "claude-opus-5-5"
 
