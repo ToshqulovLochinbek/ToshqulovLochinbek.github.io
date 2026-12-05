@@ -6,13 +6,13 @@
      AVVAL KESHDAN (cache-first). ~10 MB faqat bir marta yuklanadi, keyin kamera tez yoqiladi.
    - Qolganlari (Azure ovozi, tashqi videolar): service worker aralashmaydi.
    Fayllar ro'yxati o'zgarsa yoki keshni tozalash kerak bo'lsa, VERSION ni oshiring. */
-const VERSION = 'v2';
+const VERSION = 'v3';
 const APP = 'ishora-app-' + VERSION;
 const MODELS = 'ishora-models-v1';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'css/style.css',
   'js/core.js', 'js/db.js', 'js/recognize.js', 'js/train.js', 'js/dataset.js', 'js/engine.js', 'js/camera.js',
-  'js/conversation.js', 'js/ui.js', 'js/text2sign.js', 'js/pwa.js', 'js/main.js',
+  'js/conversation.js', 'js/a11y.js', 'js/ui.js', 'js/text2sign.js', 'js/pwa.js', 'js/main.js',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'
 ];
 const IMMUTABLE = [

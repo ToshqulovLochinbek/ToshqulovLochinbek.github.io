@@ -92,7 +92,7 @@ function segment(seg){const d=desc(seg),r=S.dr;
   const sc={};S.dyn.forEach(q=>(sc[q.l]=sc[q.l]||[]).push(distD(d,q.d)));let b=null,sd=null;
   for(const l in sc){const a=sc[l].sort((x,y)=>x-y),m=a.slice(0,3).reduce((x,y)=>x+y,0)/Math.min(3,a.length);
     if(!b||m<b.d){sd=b;b={l,d:m}}else if(!sd||m<sd.d)sd={l,d:m}}
-  if(b&&b.d<=S.thr*1.4&&!(sd&&b.d/sd.d>.9))addWord(b.l)}
+  if(b&&b.d<=S.thr*1.4&&!(sd&&b.d/sd.d>.9)){addWord(b.l);notifyHit()}}
 $('rdyn').onclick=()=>{const l=readLabel();if(!l)return;
   if(!l){$('recmsg').textContent='Avval ishora ma\'nosini yozing.';return}
   if(!S.running){$('recmsg').textContent='Avval kamerani yoqing.';return}

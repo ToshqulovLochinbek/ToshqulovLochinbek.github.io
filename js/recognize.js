@@ -41,7 +41,7 @@ function stabilize(res,now){
   setTxt('cur','Ko\'rilmoqda: '+res.l);cap(res.l,false);setTxt('cf',Math.round(res.c*100)+'%');
   if(res.l!==cand){cand=res.l;since=now;setW('prog',0);return}
   const p=Math.min(1,(now-since)/S.hold);setW('prog',p);
-  if(p>=1&&locked!==cand){locked=cand;addWord(cand);setW('prog',0)}}
+  if(p>=1&&locked!==cand){locked=cand;addWord(cand);notifyHit();setW('prog',0)}}
 
 /* ---------- Yozib olish ---------- */
 let rec=null,busy2=false,capT=[],capCb=null;const MAXS=150;

@@ -57,3 +57,23 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
 .modes button[aria-pressed=true]{background:var(--g);color:#04121a;border-color:transparent}
 main.mb{grid-template-columns:minmax(0,760px)}main.mb>section:first-child{display:none}
 textarea{resize:vertical;font-size:16px}
+/* ---------- 8-bosqich: qulaylik ---------- */
+.cam::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 0 #22c55e;transition:box-shadow .2s}
+.cam.hit::after{box-shadow:inset 0 0 0 6px #22c55e}
+.sub{position:absolute;left:8px;right:8px;top:8px;z-index:3;padding:8px 12px;border-radius:12px;background:#000c;color:#fff;font-weight:700;font-size:clamp(18px,4vw,30px);line-height:1.25;max-height:3.9em;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
+.sub:empty{display:none}
+.cam:fullscreen .sub{font-size:clamp(26px,5vw,56px)}
+#lmic[aria-pressed=true]{border-color:#ef4444;color:#fff;background:#7f1d1d}
+/* Yuqori kontrast */
+:root[data-hc="1"]{--bg:#000;--card:#000;--cardbg:#000;--ink:#fff;--mut:#f0f0f0;--line:#fff;--acc:#ffd400;--acc2:#111;--in:#000;--hd:#000;--hd2:#000;--glow:transparent;--g:#ffd400}
+:root[data-hc="1"] body{background:#000}
+:root[data-hc="1"] .btn,:root[data-hc="1"] button,:root[data-hc="1"] select,:root[data-hc="1"] input{border-width:2px!important}
+:root[data-hc="1"] .cap{color:#fff;opacity:1;text-shadow:0 0 4px #000,0 0 10px #000,2px 2px 0 #000}
+:root[data-hc="1"] .cap.fin{color:#ffd400}
+:root[data-hc="1"] .cap.off{opacity:0}
+:root[data-hc="1"] .out{font-size:34px;border:2px solid #fff}
+:root[data-hc="1"] a{color:#ffd400!important;text-decoration:underline}
+/* Harakatni kamaytirish (tizim sozlamasi) */
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.cap.fin{transform:none}}
+/* Klaviatura bilan yurganda fokus aniq ko'rinsin */
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}

@@ -32,12 +32,14 @@
       <video id="v" playsinline muted></video><canvas id="c"></canvas>
       <div class="ph" id="ph">Kamerani yoqing va qo'lingizni kadrga qo'ying.<br>Ishora ushlab turilsa yoki bajarilsa, so'zga aylanadi.<br><small>Video faqat qurilmangizda qayta ishlanadi, hech qayerga yuborilmaydi.</small></div>
       <div class="cap off" id="cap" aria-live="assertive"></div>
+      <div class="sub" id="sub" hidden aria-live="polite"></div>
       <div class="live"><span class="pill" id="st">Kamera o'chiq</span><span class="pill" id="cf"></span><span class="pill" id="fps"></span></div>
     </div>
     <div class="bar" aria-hidden="true"><i id="prog"></i></div>
     <div class="row">
       <button class="btn" id="go">Kamerani yoqish</button>
       <button class="btn ghost" id="stop" hidden>To'xtatish</button>
+      <button class="btn ghost" id="lmic" aria-pressed="false">🎙 Eshituvchi</button>
       <button class="btn ghost" id="fs">⛶ To'liq ekran</button>
     </div>
     <p class="msg" id="msg"></p>
@@ -164,6 +166,11 @@
       <label><input type="checkbox" id="auto" checked> Jonli rejim: har so'z topilishi bilan darhol ovozda aytiladi</label>
       <label for="mvs">Harakat bo'sag'asi (kichik = sezgirroq)</label><input type="range" id="mvs" min="0.04" max="0.25" step="0.01" value="0.1">
       <label><input type="checkbox" id="sk" checked> Qo'l skeletini ko'rsatish</label>
+      <b>♿ Qulaylik</b>
+      <label><input type="checkbox" id="vbk" checked> Ishora tanilganda telefon titrasin</label>
+      <label><input type="checkbox" id="hck"> Yuqori kontrast (qora fon, sariq va oq yozuv)</label>
+      <label for="tsz">Matn o'lchami</label><select id="tsz"><option value="1">Oddiy</option><option value="1.2">Katta</option><option value="1.4">Juda katta</option></select>
+      <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
       <label><input type="checkbox" id="bik" checked> Namuna ishoralar (10 ta, barmoq holatiga ko'ra; rasmiy o'zbek imo-ishoralari emas)</label>
       <label><input type="checkbox" id="fpsk"> Tezlik ko'rsatkichi (FPS va model nomi)</label>
       <label><input type="checkbox" id="sp"> Harflab yozish (harflar birikadi, o'zbekcha so'z tavsiyalari chiqadi)</label>
@@ -191,6 +198,7 @@
 <script src="js/engine.js"></script>
 <script src="js/camera.js"></script>
 <script src="js/conversation.js"></script>
+<script src="js/a11y.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/text2sign.js"></script>
 <script src="js/pwa.js"></script>

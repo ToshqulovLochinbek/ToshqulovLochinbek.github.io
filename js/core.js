@@ -1,5 +1,6 @@
 const $=id=>document.getElementById(id);
-const S={spell:false,mode:'both',words:[],samples:[],hold:500,thr:.8,auto:true,mv:.1,dr:null,dyn:[],skel:true,rate:.9,voice:null,running:false,fps:false,ver:0,builtin:true,signers:[],signer:'self',vibrate:true,hc:false,server:''};
+const S={spell:false,mode:'both',words:[],samples:[],hold:500,thr:.8,auto:true,mv:.1,dr:null,dyn:[],skel:true,rate:.9,voice:null,running:false,fps:false,ver:0,builtin:true,signers:[],signer:'self',vibrate:true,hc:false,ts:1,server:''};
+let lastSpeakEnd=0;   // ilova ovozi tugagan vaqt: mikrofon o'z ovozimizni yozib olmasligi uchun
 // DOM'ga faqat qiymat o'zgarganda yoziladi (har kadrda qayta chizish bo'lmaydi)
 const _txt={};function setTxt(id,t){if(_txt[id]!==t){_txt[id]=t;$(id).textContent=t}}
 const _w={};function setW(id,p){const w=Math.round(p*100)+'%';if(_w[id]!==w){_w[id]=w;$(id).style.width=w}}
@@ -55,7 +56,7 @@ function loadVoices(){voices=speechSynthesis.getVoices();const s=$('vo');s.inner
 if('speechSynthesis' in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
 $('vo').onchange=e=>S.voice=voices[+e.target.value];
 function localSpeak(t,q){if(!t||!('speechSynthesis' in window))return;if(!q||speechSynthesis.pending>2)speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance(t);if(S.voice){u.voice=S.voice;u.lang=S.voice.lang}else u.lang='uz-UZ';u.rate=S.rate;speechSynthesis.speak(u)}
+  const u=new SpeechSynthesisUtterance(t);if(S.voice){u.voice=S.voice;u.lang=S.voice.lang}else u.lang='uz-UZ';u.rate=S.rate;u.onend=u.onerror=()=>{lastSpeakEnd=performance.now()};speechSynthesis.speak(u)}
 const xe=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 let aq=Promise.resolve(),aud=null;
 async function azure(t){const r=await fetch('https://'+TTS.reg+'.tts.speech.microsoft.com/cognitiveservices/v1',{method:'POST',
@@ -64,7 +65,7 @@ async function azure(t){const r=await fetch('https://'+TTS.reg+'.tts.speech.micr
   if(!r.ok)throw 0;return URL.createObjectURL(await r.blob())}
 function speak(t,q){if(!t)return;if(!(TTS.key&&TTS.reg)){localSpeak(t,q);return}
   if(!q){aq=Promise.resolve();if(aud)aud.pause()}
-  aq=aq.then(()=>azure(t)).then(u=>new Promise(res=>{aud=new Audio(u);aud.onended=aud.onerror=res;aud.play().catch(res)}))
+  aq=aq.then(()=>azure(t)).then(u=>new Promise(res=>{aud=new Audio(u);aud.onended=aud.onerror=()=>{lastSpeakEnd=performance.now();res()};aud.play().catch(res)}))
     .catch(()=>{flash('Azure ovozi ishlamadi (kalit yoki region), qurilma ovozi ishlatildi.');localSpeak(t,q)})}
 /* ---------- Matn ---------- */
 function render(){sugg();const o=$('out');

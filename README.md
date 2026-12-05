@@ -23,7 +23,8 @@ So'ng brauzerda `http://localhost:8000` ni oching.
 | `js/engine.js` | Qo'l aniqlash dvigateli: HandLandmarker (GPU → CPU) yoki eski Hands (zaxira) |
 | `js/dataset.js` | Ishtirokchilar va rozilik, avtomatik yozib olish sessiyasi, aniqlik hisoboti |
 | `js/camera.js` | Kamera, tezlik boshqaruvi (FPS), harakatli ishoralar |
-| `js/conversation.js` | Tez iboralar, nutq → matn |
+| `js/conversation.js` | Tez iboralar, nutq → matn (ilovaning o'z ovozi yozilmaydi) |
+| `js/a11y.js` | Qulaylik: titrash, yashil ramka, yuqori kontrast, matn o'lchami |
 | `js/ui.js` | Aniqlik sinovi, sozlamalar, so'z bazasi |
 | `js/text2sign.js` | Matn → ishora, bot-tarjimon |
 | `js/pwa.js` | Service worker'ni ulash, "O'rnatish" tugmasi |
@@ -42,7 +43,8 @@ Skriptlar `index.html` dagi tartibda yuklanadi, tartibni o'zgartirmang.
 - [x] 4-bosqich: PWA (o'rnatish tugmasi, model keshi, internetsiz ochilish, yorliqlar)
 - [x] 5-bosqich (kod qismi): ishtirokchilar va rozilik, avtomatik sessiya, sifat tekshiruvi, "yangi odam" aniqlik hisoboti
 - [ ] 5-bosqich (odamlar bilan): haqiqiy ishoralarni yig'ish
-- [ ] 6–11: grammatika, server proksi, sinov, ishga tushirish
+- [x] 8-bosqich: qulaylik (jonli subtitr, titrash, yashil ramka, yuqori kontrast, katta matn)
+- [ ] 6, 7, 9, 10, 11: grammatika, server proksi, sinov, maxfiylik, ishga tushirish
 
 ## Tezlikni tekshirish
 Sozlamalar → "Tezlik ko'rsatkichi" ni yoqing. Kamera ustida `15 FPS · 40 ms · HandLandmarker (GPU)` kabi yozuv chiqadi:
@@ -78,3 +80,9 @@ Yangi `.js` fayl qo'shsangiz, uni `sw.js` dagi `SHELL` ro'yxatiga ham qo'shing v
    o'rganib taniydi ("yangi odamda" aniqlik). Maqsad: ≥ 85%.
 4. **Eksport** faylida ishtirokchi kodlari va seanslar ham bor: neyron tarmoq o'rgatish uchun shu fayl kerak bo'ladi.
 5. Ishtirokchi rozilikni qaytarib olsa: uni tanlang → **"Rozilik qaytarildi"**. U va uning barcha yozuvlari o'chiriladi.
+
+## Jonli suhbat (kar odam ↔ eshituvchi)
+1. Telefonni kar odamga qaratib qo'ying va **Kamerani yoqish** ni bosing.
+2. **🎙 Eshituvchi** tugmasini bosing. Eshituvchining gapi kamera ustida katta subtitr bo'lib chiqadi.
+3. Kar odamning ishorasi tanilganda ilova uni ovoz chiqarib aytadi, telefon titraydi va ramka yashil yonadi.
+Ilova gapirayotganda mikrofon natijalari tashlab yuboriladi, shuning uchun ilovaning ovozi subtitrga tushmaydi.
