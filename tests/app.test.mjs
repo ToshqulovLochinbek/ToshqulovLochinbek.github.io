@@ -169,3 +169,33 @@ test('fikr bildirish: matn va qurilma ma\'lumoti nusxalanadi', async () => {
   assert.ok(!(await page.evaluate(() => navigator.clipboard.readText())).includes('Ilova:'));
   await ctx.close();
 });
+
+test('suhbat: eshituvchi gapi, yozib gapirish va katta ko\'rsatish', async () => {
+  const { ctx, page, errors } = await open({ setup: ctx => ctx.addInitScript(() => {
+    // Soxta nutq tanish: sinov window.__say('matn') bilan "gapiradi"
+    window.SpeechRecognition = window.webkitSpeechRecognition = class {
+      start() { window.__sr = this; } stop() { this.onend && this.onend(); }
+    };
+    window.__say = t => window.__sr.onresult({ resultIndex: 0, results: [Object.assign([{ transcript: t }], { isFinal: true })] });
+  }) });
+  await page.click('[data-t="hr"]');
+  assert.match(await page.textContent('#chat'), /Hali gap yo'q/);
+  await page.evaluate(() => { window.__spoken = []; speak = t => window.__spoken.push(t); });
+  await page.click('#lis');
+  await page.evaluate(() => window.__say('Qayerga borasiz?'));
+  await page.fill('#ty', 'Men kasalxonaga boraman'); await page.press('#ty', 'Enter');
+  const items = await page.$$eval('#chat li', l => l.map(x => x.className + ':' + x.querySelector('p').textContent));
+  assert.deepEqual(items, ['them:Qayerga borasiz?', 'me:Men kasalxonaga boraman']);
+  assert.deepEqual(await page.evaluate(() => window.__spoken), ['Men kasalxonaga boraman']);
+  assert.equal(await page.inputValue('#ty'), '');
+  await page.click('#chat li.them'); assert.equal(await page.isVisible('#bigv'), true);
+  assert.equal(await page.textContent('#bigt'), 'Qayerga borasiz?');
+  await page.keyboard.press('Escape'); assert.equal(await page.isHidden('#bigv'), true);
+  // ishoralardan tuzilgan gap ham suhbatga tushadi
+  await page.click('[data-t="tr"]'); await page.evaluate(() => { S.mode = 'both'; S.words = ['RAHMAT']; render(); });
+  await page.click('#say'); await page.click('[data-t="hr"]');
+  assert.equal(await page.locator('#chat li').count(), 3);
+  await page.click('#hc'); assert.match(await page.textContent('#chat'), /Hali gap yo'q/);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});

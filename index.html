@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ishora tarjimon</title>
-<meta name="description" content="O'zbek tili va o'zbek imo-ishora tili o'rtasida tarjimon">
+<meta name="description" content="Kar, eshitishi past va gapira olmaydigan odamlar bilan eshituvchi odamlar o'rtasidagi suhbatni yengillashtiradi: o'zbek imo-ishora tili ↔ o'zbekcha matn va ovoz.">
 <meta name="theme-color" content="#0B0B13">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
@@ -17,7 +17,7 @@
 </head>
 <body>
 <header>
-  <h1>Ishora tarjimon<small>Jonli rejim: ishora → matn va ovoz</small></h1>
+  <h1>Ishora tarjimon<small>Kar, eshitishi past va gapira olmaydiganlar bilan suhbat uchun</small></h1>
   <div class="seg" role="group" aria-label="Chiqarish usuli">
     <button id="mText" aria-pressed="false">Matn</button>
     <button id="mVoice" aria-pressed="false">Ovoz</button>
@@ -51,7 +51,7 @@
       <button role="tab" aria-selected="false" data-t="ts" data-g="b"><b>✍</b><span>Matn→<wbr>ishora</span></button>
       <button role="tab" aria-selected="false" data-t="tn" data-g="a"><b>🎓</b>O'rgatish</button>
       <button role="tab" aria-selected="false" data-t="lx" data-g="a"><b>📚</b>Lug'at</button>
-      <button role="tab" aria-selected="false" data-t="hr" data-g="b"><b>💬</b>Suhbat</button>
+      <button role="tab" aria-selected="false" data-t="hr" data-g="ab"><b>💬</b>Suhbat</button>
       <button role="tab" aria-selected="false" data-t="st" data-g="ab"><b>⚙️</b>Sozlamalar</button>
     </div>
 
@@ -164,10 +164,17 @@
     </div>
 
     <div data-p="hr" hidden>
-      <p class="msg">Eshituvchi odam gapiradi, nutq katta matnga aylanadi. Shunda suhbat ikki tomonlama bo'ladi.</p>
-      <div class="out big" id="hear" aria-live="polite"><em>Gap shu yerda ko'rinadi</em></div>
+      <p class="msg">Ikki tomonlama suhbat. <b>🗣 Eshituvchi</b> gapiradi: nutqi matnga aylanadi. <b>🤟 Ishora tomoni</b> ishora ko'rsatadi yoki yozadi: ilova ovoz chiqarib aytadi. Xabarni bosing: u butun ekranda katta ko'rinadi.</p>
+      <ol class="chat" id="chat" aria-live="polite" aria-label="Suhbat"></ol>
+      <div class="hear" id="hear" aria-live="polite"></div>
       <select id="sl" hidden aria-hidden="true"><option value="uz-UZ" selected>O'zbekcha</option></select>
-      <div class="row"><button class="btn" id="lis">Tinglashni boshlash</button><button class="btn ghost" id="hc">Tozalash</button></div>
+      <form class="tybox" id="tyf" autocomplete="off">
+        <label for="ty" class="sr">Yozib gapirish</label>
+        <input type="text" id="ty" maxlength="300" enterkeyhint="send" placeholder="Yozing, ilova aytadi">
+        <button class="btn" id="tyb" type="submit">🔊 Aytish</button>
+      </form>
+      <div class="row"><button class="btn" id="lis">🎙 Tinglashni boshlash</button><button class="btn ghost" id="hc">Tozalash</button></div>
+      <p class="msg" style="font-size:12.5px">Suhbat hech qayerda saqlanmaydi: sahifa yopilsa yoki "Tozalash" bosilsa, o'chadi.</p>
     </div>
 
     <div data-p="st" hidden>
@@ -216,6 +223,7 @@
     </div>
   </section>
 </main>
+<div class="bigv" id="bigv" hidden role="dialog" aria-label="Katta matn"><p id="bigt"></p><small>Yopish uchun bosing</small></div>
 <dialog id="pv" aria-labelledby="pvh">
   <h2 id="pvh">Maxfiyligingiz haqida</h2>
   <ul>
@@ -241,6 +249,7 @@
 <script src="js/engine.js"></script>
 <script src="js/camera.js"></script>
 <script src="js/conversation.js"></script>
+<script src="js/chat.js"></script>
 <script src="js/a11y.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/text2sign.js"></script>

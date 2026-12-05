@@ -1,7 +1,7 @@
 # Ishora tarjimon
 
 O'zbek tili ↔ o'zbek imo-ishora tili tarjimoni (brauzerda ishlaydi, internet kerak).
-Kar, eshitishi past va gapira olmaydigan odamlar o'zbek tilida gaplashuvchilar bilan muloqot qilishi uchun.
+**Maqsad:** kar, eshitishi past va gapira olmaydigan odamlar bilan eshituvchi odamlar o'rtasidagi suhbatni yengillashtirish.
 Hozircha faqat o'zbek tili (lotin alifbosi). Boshqa tillar keyinroq qo'shiladi.
 
 ## Ishga tushirish
@@ -25,6 +25,7 @@ So'ng brauzerda `http://localhost:8000` ni oching.
 | `js/dataset.js` | Ishtirokchilar va rozilik, avtomatik yozib olish sessiyasi, aniqlik hisoboti |
 | `js/vidtrain.js` | Videodan o'rgatish: video kadrlaridan qo'l holati / harakatli ishora namunalari |
 | `js/camera.js` | Kamera, tezlik boshqaruvi (FPS), harakatli ishoralar |
+| `js/chat.js` | Suhbat oynasi: ikki tomon gaplari, yozib gapirish, butun ekranda katta matn |
 | `js/conversation.js` | Tez iboralar, nutq → matn (ilovaning o'z ovozi yozilmaydi) |
 | `js/a11y.js` | Qulaylik: titrash, yashil ramka, yuqori kontrast, matn o'lchami |
 | `js/ui.js` | Aniqlik sinovi, sozlamalar, so'z bazasi |
@@ -112,11 +113,13 @@ Foydalanuvchilarga ko'rinadigan versiya raqami `js/feedback.js` dagi `APP_VERSIO
 4. **Eksport** faylida ishtirokchi kodlari va seanslar ham bor: neyron tarmoq o'rgatish uchun shu fayl kerak bo'ladi.
 5. Ishtirokchi rozilikni qaytarib olsa: uni tanlang → **"Rozilik qaytarildi"**. U va uning barcha yozuvlari o'chiriladi.
 
-## Jonli suhbat (ishora tilida gaplashuvchi ↔ eshituvchi)
-1. Telefonni ishora ko'rsatuvchi odamga (kar yoki gapira olmaydigan) qaratib qo'ying va **Kamerani yoqish** ni bosing.
-2. **🎙 Eshituvchi** tugmasini bosing. Eshituvchining gapi kamera ustida katta subtitr bo'lib chiqadi.
-3. Uning ishorasi tanilganda ilova uni ovoz chiqarib aytadi, telefon titraydi va ramka yashil yonadi.
-Ilova gapirayotganda mikrofon natijalari tashlab yuboriladi, shuning uchun ilovaning ovozi subtitrga tushmaydi.
+## Jonli suhbat (💬 Suhbat bo'limi)
+Ikki tomonlama suhbat bitta oynada, chat ko'rinishida:
+- **🗣 Eshituvchi** "Tinglashni boshlash"ni bosib gapiradi: har bir gapi alohida xabar bo'lib chiqadi, telefon titraydi.
+- **🤟 Ishora tomoni** ishora ko'rsatadi ("Tarjima"da **Ovozli o'qish** bosilsa, gap suhbatga tushadi) yoki pastdagi maydonga **yozadi**: ilova uni ovoz chiqarib aytadi. Bu ishora o'rgatilmagan bo'lsa ham ishlaydi.
+- Xabarni bossangiz, u butun ekranda katta harflarda chiqadi: telefonni suhbatdoshga burib ko'rsating.
+- Kamera ustidagi **🎙 Eshituvchi** tugmasi ham shu tinglovchini yoqadi (subtitr kamera ustida chiqadi).
+- Suhbat hech qayerda saqlanmaydi.
 
 ## Videodan o'rgatish
 **O'rgatish → 🎬 Videodan o'rgatish**. Ishora videosini tanlang (bir nechta bo'lsa, fayl nomi so'z bo'ladi: `rahmat.mp4` → "rahmat").

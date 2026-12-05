@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Ishora tarjimon",
   "short_name": "Ishora",
-  "description": "O'zbek tili va o'zbek imo-ishora tili o'rtasida tarjimon",
+  "description": "Kar, eshitishi past va gapira olmaydigan odamlar bilan eshituvchi odamlar o'rtasidagi suhbatni yengillashtiradi: o'zbek imo-ishora tili ↔ o'zbekcha matn va ovoz.",
   "lang": "uz",
   "dir": "ltr",
   "start_url": "./",

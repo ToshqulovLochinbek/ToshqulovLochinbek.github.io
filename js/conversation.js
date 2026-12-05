@@ -8,9 +8,10 @@
    aks holda mikrofon ilovaning ovozini ham matnga aylantirib qo'yadi. */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let sr=null,srOn=false,heard='';
 const ttsBusy=()=>(('speechSynthesis' in window)&&speechSynthesis.speaking)||(typeof aud!=='undefined'&&aud&&!aud.paused&&!aud.ended)||performance.now()-lastSpeakEnd<500;
+// heard: oxirgi tugallangan gap (kamera ustidagi subtitr uchun); tugallangan gaplar suhbat oynasiga tushadi
 function hearShow(interim){const t=(heard+' '+(interim||'')).replace(/\s+/g,' ').trim();
-  if(t){$('hear').textContent=t.slice(-400);setTxt('sub',t.slice(-140))}else{$('hear').innerHTML='<em>Gap shu yerda ko\'rinadi</em>';setTxt('sub','')}}
-function syncMic(){$('lis').textContent=srOn?'Tinglashni to\'xtatish':'Tinglashni boshlash';
+  setTxt('hear',interim?'🗣 '+interim.trim()+' …':(srOn?'🎙 Tinglanmoqda…':''));setTxt('sub',t.slice(-140))}
+function syncMic(){$('lis').textContent=srOn?'⏹ Tinglashni to\'xtatish':'🎙 Tinglashni boshlash';hearShow('');
   $('lmic').textContent=srOn?'🔴 Tinglanmoqda':'🎙 Eshituvchi';$('lmic').setAttribute('aria-pressed',srOn);$('sub').hidden=!srOn}
 function srStart(){
   if(!SR){flash('Bu brauzer nutqni tanimaydi. Chrome yoki Edge ishlating.');$('hear').textContent='Bu brauzer nutqni tanimaydi. Chrome yoki Edge ishlating.';return}
@@ -18,7 +19,7 @@ function srStart(){
   sr=new SR();sr.lang=$('sl').value;sr.continuous=true;sr.interimResults=true;
   sr.onresult=e=>{let interim='';
     for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(ttsBusy())continue;
-      if(r.isFinal)heard=(heard+' '+r[0].transcript).slice(-1000);else interim+=r[0].transcript}
+      if(r.isFinal){const t=r[0].transcript.trim();if(t){heard=t;chatAdd('them',t)}}else interim+=r[0].transcript}
     hearShow(interim)};
   sr.onend=()=>{if(srOn)try{sr.start()}catch(x){}};
   sr.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){srStop();flash('Mikrofonga ruxsat bering.')}};
@@ -26,4 +27,4 @@ function srStart(){
 function srStop(){srOn=false;if(sr)try{sr.stop()}catch(x){}syncMic()}
 const srToggle=()=>srOn?srStop():srStart();
 $('lis').onclick=srToggle;$('lmic').onclick=srToggle;
-$('hc').onclick=()=>{heard='';hearShow('')};
+$('hc').onclick=()=>{heard='';hearShow('');chatClear()};
