@@ -79,6 +79,18 @@
     </div>
 
     <div data-p="tn" hidden>
+      <b>👤 Kim ko'rsatyapti?</b>
+      <div class="row"><select id="sgsel" aria-label="Ishtirokchi" style="flex:1"></select><button class="btn ghost" id="sgnew">+ Ishtirokchi</button></div>
+      <div id="sgform" hidden style="margin-top:8px;padding:12px;border:1px solid var(--line);border-radius:12px">
+        <label for="sgcode">Kod (ism yozmang)</label><input type="text" id="sgcode" maxlength="20" autocomplete="off">
+        <label for="sghand">Asosiy qo'l</label><select id="sghand"><option value="R">O'ng qo'l</option><option value="L">Chap qo'l</option></select>
+        <label for="sgexp">Imo-ishora tajribasi</label><select id="sgexp"><option value="ona">Imo-ishora ona tili</option><option value="tarj">Tarjimon</option><option value="org">O'rganuvchi</option></select>
+        <label><input type="checkbox" id="sgok"> Ishtirokchi (yoki uning vasiysi) rozilik berdi: uning qo'l harakatlari ilovani o'rgatish uchun yoziladi. Video saqlanmaydi, faqat qo'l nuqtalarining koordinatalari saqlanadi. U istalgan vaqtda rozilikni qaytarib olib, yozuvlarini o'chirtirishi mumkin.</label>
+        <div class="row"><button class="btn" id="sgsave">Saqlash</button><button class="btn ghost" id="sgcancel">Bekor qilish</button></div>
+      </div>
+      <p class="msg" id="sginfo"></p>
+      <div class="row"><button class="btn ghost" id="sgdel" hidden>Rozilik qaytarildi: ishtirokchini va yozuvlarini o'chirish</button></div>
+      <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
       <p class="msg">Maxsus ishoralaringizni o'rgating (masalan, o'zbek ishora tili so'zlari). Bitta ishorani turli burchak va masofadan 2 marta yozib oling — aniqlik oshadi.</p>
       <label for="ph2">Ishora ma'nosi (so'z yoki gap)</label>
       <input type="text" id="ph2" placeholder="Masalan: Assalomu alaykum">
@@ -91,6 +103,15 @@
       <select id="pk" aria-label="Guruh"></select>
       <div class="row"><button class="btn ghost" id="wst">Guruhni boshlash</button></div>
       <div id="wz"></div>
+      <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
+      <b>📋 Avtomatik yozib olish sessiyasi</b>
+      <p class="msg">Yuqorida tanlangan guruhdagi so'zlar ketma-ket chiqadi, har biri bir necha marta yoziladi. Tugmani bosish shart emas: ishorani ko'rsatib turing, ilova o'zi yozadi. Shu ishtirokchi allaqachon yozgan so'zlar o'tkazib yuboriladi.</p>
+      <div class="row">
+        <select id="stype" aria-label="Ishora turi" style="width:auto"><option value="st">Qo'l holati</option><option value="dyn">Harakatli</option></select>
+        <select id="sreps" aria-label="Takrorlar soni" style="width:auto"><option value="2">2 marta</option><option value="3" selected>3 marta</option><option value="5">5 marta</option></select>
+        <button class="btn" id="sstart">Sessiyani boshlash</button>
+      </div>
+      <div id="sess"></div>
     </div>
 
     <div data-p="lx" hidden>
@@ -98,7 +119,12 @@
       <p class="msg" id="sinfo"></p>
       <ul class="list" id="lex"></ul>
       <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
-      <b>Aniqlik sinovi</b>
+      <b>📊 Aniqlik hisoboti</b>
+      <p class="msg">Yozilgan ishoralar asosida hisoblanadi, kamera kerak emas. Ikki va undan ko'p ishtirokchi bo'lsa, tizim har birini qolganlardan o'rganib taniydi: bu "yangi odamni qanchalik taniydi" degani.</p>
+      <div class="row"><button class="btn ghost" id="evb">Hisobotni ko'rish</button></div>
+      <div id="evr"></div>
+      <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
+      <b>Aniqlik sinovi (jonli)</b>
       <p class="msg">Tizim tasodifiy 10 ta so'zni so'raydi, siz ishorasini ko'rsatasiz. Natija foizda chiqadi.</p>
       <div class="row"><button class="btn ghost" id="ts">Sinovni boshlash</button></div>
       <div id="tsr"></div>
@@ -161,6 +187,7 @@
 <script src="js/db.js"></script>
 <script src="js/recognize.js"></script>
 <script src="js/train.js"></script>
+<script src="js/dataset.js"></script>
 <script src="js/engine.js"></script>
 <script src="js/camera.js"></script>
 <script src="js/conversation.js"></script>

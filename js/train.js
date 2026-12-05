@@ -44,13 +44,18 @@ function lex(){const ul=$('lex');ul.innerHTML='';const g={};
   storageInfo().then(t=>setTxt('sinfo',(Object.keys(g).length)+' ta ishora. '+t))}
 $('exp').onclick=()=>{
   const links={};for(const w in VID)if(!VIDBLOB[w])links[w]=VID[w];
-  const data={format:'ishora-tarjimon',version:2,s:S.samples.map(({l,f})=>({l,f})),d:S.dyn.map(({l,d})=>({l,d})),v:links};
+  const data={format:'ishora-tarjimon',version:3,exported:new Date().toISOString(),
+    signers:S.signers.map(({id,code,hand,exp,consent})=>({id,code,hand,exp,consent})),
+    s:S.samples.map(({l,f,sg,ss})=>({l,f,sg,ss})),d:S.dyn.map(({l,d,sg,ss})=>({l,d,sg,ss})),v:links};
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download='ishoralar.json';a.click();
   if(Object.keys(VIDBLOB).length)flash('Eslatma: yuklangan video fayllar eksportga kirmaydi (faqat havolalar).')};
 $('imp').onclick=()=>$('file').click();
 $('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
   r.onload=()=>{try{const a=JSON.parse(r.result);{const o=Array.isArray(a)?{s:a,d:[]}:a;const ns=cleanS(o.s).map(q=>({id:uid(),...q})),nd=cleanD(o.d).map(q=>({id:uid(),...q})),bad=(Array.isArray(o.s)?o.s.length:0)+(Array.isArray(o.d)?o.d.length:0)-ns.length-nd.length;
       if(o.v&&typeof o.v==='object'){addVid(o.v);saveVidLinks()}
+      if(Array.isArray(o.signers))for(const sg of o.signers.filter(okSigner))if(!S.signers.some(x=>x.id===sg.id)){
+        if(S.signers.some(x=>x.code===sg.code))sg.code=nextCode();S.signers.push(sg);saveSigner(sg)}
+      if(typeof sgRender==='function')sgRender();
       if(!ns.length&&!nd.length){flash('Faylda yaroqli ishora topilmadi.');return}
       S.samples=S.samples.concat(ns);S.dyn=S.dyn.concat(nd);saveSamples(ns,[]);saveDyn(nd,[]);lex();
       flash('Import: '+(ns.length+nd.length)+' ta namuna qo\'shildi'+(bad>0?', '+bad+' ta noto\'g\'ri namuna tashlab ketildi.':'.'))}}catch(x){flash('Fayl noto\'g\'ri.')}};r.readAsText(f)};

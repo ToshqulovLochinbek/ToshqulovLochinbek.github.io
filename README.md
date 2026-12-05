@@ -21,6 +21,7 @@ So'ng brauzerda `http://localhost:8000` ni oching.
 | `js/recognize.js` | Belgilar, tanish (classify), yozib olish |
 | `js/train.js` | Tayyor so'zlar to'plami, lug'at, import/eksport |
 | `js/engine.js` | Qo'l aniqlash dvigateli: HandLandmarker (GPU → CPU) yoki eski Hands (zaxira) |
+| `js/dataset.js` | Ishtirokchilar va rozilik, avtomatik yozib olish sessiyasi, aniqlik hisoboti |
 | `js/camera.js` | Kamera, tezlik boshqaruvi (FPS), harakatli ishoralar |
 | `js/conversation.js` | Tez iboralar, nutq → matn |
 | `js/ui.js` | Aniqlik sinovi, sozlamalar, so'z bazasi |
@@ -39,7 +40,9 @@ Skriptlar `index.html` dagi tartibda yuklanadi, tartibni o'zgartirmang.
 - [x] 2-bosqich: tezlik (FPS cheklovi, moslashuvchan tezlik, HandLandmarker GPU, 4x tez classify, fon rejimida pauza)
 - [x] 3-bosqich: IndexedDB (yuzlab ishora, so'zga video biriktirish, avtomatik ko'chirish)
 - [x] 4-bosqich: PWA (o'rnatish tugmasi, model keshi, internetsiz ochilish, yorliqlar)
-- [ ] 5–11: dataset, model, grammatika, server proksi, sinov, ishga tushirish
+- [x] 5-bosqich (kod qismi): ishtirokchilar va rozilik, avtomatik sessiya, sifat tekshiruvi, "yangi odam" aniqlik hisoboti
+- [ ] 5-bosqich (odamlar bilan): haqiqiy ishoralarni yig'ish
+- [ ] 6–11: grammatika, server proksi, sinov, ishga tushirish
 
 ## Tezlikni tekshirish
 Sozlamalar → "Tezlik ko'rsatkichi" ni yoqing. Kamera ustida `15 FPS · 40 ms · HandLandmarker (GPU)` kabi yozuv chiqadi:
@@ -65,3 +68,13 @@ Sozlamalar → "Tezlik ko'rsatkichi" ni yoqing. Kamera ustida `15 FPS · 40 ms �
 ## Yangi versiya chiqarish
 Ilova fayllari doim avval internetdan olinadi, shuning uchun o'zgarishlar darhol ko'rinadi.
 Yangi `.js` fayl qo'shsangiz, uni `sw.js` dagi `SHELL` ro'yxatiga ham qo'shing va `VERSION` ni oshiring (`v1` → `v2`).
+
+## Ishoralar to'plamini yig'ish (5-bosqich)
+1. **O'rgatish → 👤 + Ishtirokchi**: kod beriladi (S01, S02...). Ism yozilmaydi. Rozilik belgilanmasa, yozib bo'lmaydi.
+   Ismlar va imzolangan rozilik varaqalarini ilovadan tashqarida, alohida saqlang.
+2. Guruhni tanlang → **📋 Sessiyani boshlash**. So'zlar ketma-ket chiqadi va ilova o'zi yozadi.
+   Yomon yozuvlar (qo'l kadrdan chiqib ketgan) rad etiladi, boshqa kamchiliklar haqida ogohlantiriladi.
+3. **Lug'at → 📊 Aniqlik hisoboti**. Ikki va undan ko'p ishtirokchi bo'lsa, tizim har birini qolganlardan
+   o'rganib taniydi ("yangi odamda" aniqlik). Maqsad: ≥ 85%.
+4. **Eksport** faylida ishtirokchi kodlari va seanslar ham bor: neyron tarmoq o'rgatish uchun shu fayl kerak bo'ladi.
+5. Ishtirokchi rozilikni qaytarib olsa: uni tanlang → **"Rozilik qaytarildi"**. U va uning barcha yozuvlari o'chiriladi.

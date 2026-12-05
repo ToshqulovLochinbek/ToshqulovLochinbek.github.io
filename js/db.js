@@ -21,16 +21,17 @@ function idbTx(stores,mode,fn){return new Promise((ok,no)=>{
   out=fn(t)})}
 function dbOpen(){return new Promise((ok,no)=>{
   if(!('indexedDB' in window))return no(new Error('IndexedDB yo\'q'));
-  const r=indexedDB.open('ishora',1);
+  const r=indexedDB.open('ishora',2);   // 2-versiya: signers jadvali qo'shildi
   r.onupgradeneeded=()=>{const d=r.result;
     if(!d.objectStoreNames.contains('samples'))d.createObjectStore('samples',{keyPath:'id'}).createIndex('l','l');
     if(!d.objectStoreNames.contains('dyn'))d.createObjectStore('dyn',{keyPath:'id'}).createIndex('l','l');
     if(!d.objectStoreNames.contains('videos'))d.createObjectStore('videos',{keyPath:'w'});
-    if(!d.objectStoreNames.contains('meta'))d.createObjectStore('meta',{keyPath:'k'})};
+    if(!d.objectStoreNames.contains('meta'))d.createObjectStore('meta',{keyPath:'k'});
+    if(!d.objectStoreNames.contains('signers'))d.createObjectStore('signers',{keyPath:'id'})};
   r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);r.onblocked=()=>no(new Error('Baza band (boshqa oynada ochiq)'))})}
 
-const toRow=(q,key)=>({id:q.id,l:q.l,[key]:Float32Array.from(q[key])});
-const fromRow=(r,key)=>({id:r.id,l:r.l,[key]:Array.from(r[key])});
+const toRow=(q,key)=>({id:q.id,l:q.l,[key]:Float32Array.from(q[key]),...ids(q)});
+const fromRow=(r,key)=>({id:r.id,l:r.l,[key]:Array.from(r[key]),...ids(r)});
 
 function dbError(e){console.warn(e);
   const full=e&&(e.name==='QuotaExceededError');
@@ -72,7 +73,7 @@ async function dbInit(){
   catch(e){console.warn('IndexedDB ishlamadi, localStorage ishlatiladi:',e);
     S.samples=cleanS(loadJSON('ishora_samples',[])).map(q=>({id:uid(),...q}));
     S.dyn=cleanD(loadJSON('ishora_dyn',[])).map(q=>({id:uid(),...q}));
-    addVid(loadJSON('ishora_vid',{}));S.ver++;
+    addVid(loadJSON('ishora_vid',{}));S.signers=(loadJSON('ishora_signers',[])||[]).filter(okSigner);S.ver++;
     flash('Diqqat: brauzer IndexedDB\'ni qo\'llamaydi, faqat ~27 ta ishora saqlanadi.');return}
 
   // 1) Bir martalik ko'chirish (migration): localStorage -> IndexedDB
@@ -91,9 +92,11 @@ async function dbInit(){
     if(s.length||d.length)flash('Ishoralaringiz yangi omborga ko\'chirildi: '+(s.length+d.length)+' ta namuna.')}
 
   // 2) Hammasini xotiraga yuklash
-  const [rs,rd,rv,links]=await idbTx(['samples','dyn','videos','meta'],'readonly',t=>Promise.all([
+  const [rs,rd,rv,links,sgs]=await idbTx(['samples','dyn','videos','meta','signers'],'readonly',t=>Promise.all([
     idbReq(t.objectStore('samples').getAll()),idbReq(t.objectStore('dyn').getAll()),
-    idbReq(t.objectStore('videos').getAll()),idbReq(t.objectStore('meta').get('vidLinks'))]));
+    idbReq(t.objectStore('videos').getAll()),idbReq(t.objectStore('meta').get('vidLinks')),
+    idbReq(t.objectStore('signers').getAll())]));
+  S.signers=sgs.filter(okSigner);
   S.samples=rs.map(r=>fromRow(r,'f')).filter(okSample);
   S.dyn=rd.map(r=>fromRow(r,'d')).filter(okDyn);
   addVid(links&&links.v||{});
@@ -102,6 +105,14 @@ async function dbInit(){
 
   // 3) Brauzerdan ma'lumotni "o'chirib yubormaslik"ni so'rash
   if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}
+
+/* Ishtirokchilar (ishora ko'rsatuvchilar) */
+async function saveSigner(sg){
+  if(!DB.ok)return store('ishora_signers',S.signers);
+  try{await idbTx(['signers'],'readwrite',t=>t.objectStore('signers').put(sg));return true}catch(e){dbError(e);return false}}
+async function removeSigner(id){
+  if(!DB.ok)return store('ishora_signers',S.signers);
+  try{await idbTx(['signers'],'readwrite',t=>t.objectStore('signers').delete(id));return true}catch(e){dbError(e);return false}}
 
 async function storageInfo(){
   if(!(navigator.storage&&navigator.storage.estimate))return'';

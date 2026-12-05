@@ -26,7 +26,7 @@ function onRes(r){const L=smoothL(r.multiHandLandmarks||[]);draw(L);const lm=L[0
   if(!lm){M.mv=false;M.buf=[];M.last=null;M.ev=0;hist.length=0;stabilize(null,0);setTxt('st','Qo\'l ko\'rinmayapti');return}
   setTxt('st',L.length+' qo\'l aniqlandi');
   const H=r.multiHandedness||[];const hs=L.map((q,i)=>({lm:q,h:H[i]?H[i].label:'Right'})).sort((a,b)=>a.lm[0].x-b.lm[0].x);const f=hs.length>1?feat(hs[0].lm,hs[0].h).concat(feat(hs[1].lm,hs[1].h)):feat(lm,hs[0].h);
-  if(rec){rec.n++;rec.buf.push(f);return}
+  if(rec){rec.n++;rec.buf.push(f);rec.q.push(handQ(hs[0].lm));return}
   {const mv=motion(hs[0].lm,hs[0].h);if(mv||S.dr){hist.length=0;stabilize(null,0);setTxt('cur',mv?'Harakat aniqlanmoqda...':'Harakatli ishora yozilmoqda');return}}
   stabilize(vote(classify(f,lm,hs.length)),performance.now())}
 
@@ -87,7 +87,7 @@ function desc(seg){const N=12,sc=seg.reduce((a,f)=>a+f.sc,0)/seg.length,o=seg[0]
   for(let i=0;i<N;i++){const f=seg[Math.round(i*(seg.length-1)/(N-1))];d.push(f.m*(f.x-o.x)/sc,(f.y-o.y)/sc,...f.s.map(x=>x*.5))}return d}
 const distD=(a,b)=>{let t=0;for(let i=0;i<a.length;i++){const e=a[i]-b[i];t+=e*e}return Math.sqrt(t/12)};
 function segment(seg){const d=desc(seg),r=S.dr;
-  if(r){const q={id:uid(),l:r.l,d};S.dyn.push(q);r.n++;saveDyn([q]);
+  if(r){const q={id:uid(),l:r.l,d,sg:S.signer||'self',ss:r.ss};S.dyn.push(q);r.n++;saveDyn([q]);
     if(r.n>=r.max){S.dr=null;$('recmsg').textContent='"'+r.l+'" harakatli ishorasi saqlandi.'}else $('recmsg').textContent='Yozildi '+r.n+'/'+r.max+'. To\'xtab, yana takrorlang.';return}
   const sc={};S.dyn.forEach(q=>(sc[q.l]=sc[q.l]||[]).push(distD(d,q.d)));let b=null,sd=null;
   for(const l in sc){const a=sc[l].sort((x,y)=>x-y),m=a.slice(0,3).reduce((x,y)=>x+y,0)/Math.min(3,a.length);
@@ -96,7 +96,7 @@ function segment(seg){const d=desc(seg),r=S.dr;
 $('rdyn').onclick=()=>{const l=readLabel();if(!l)return;
   if(!l){$('recmsg').textContent='Avval ishora ma\'nosini yozing.';return}
   if(!S.running){$('recmsg').textContent='Avval kamerani yoqing.';return}
-  S.dr={l,n:0,max:6};$('recmsg').textContent='Ishorani to\'xtab-to\'xtab 6 marta bajaring: 0/6';
+  S.dr={l,n:0,max:6,ss:uid()};$('recmsg').textContent='Ishorani to\'xtab-to\'xtab 6 marta bajaring: 0/6';
   setTimeout(()=>{if(S.dr&&S.dr.l===l){S.dr=null;$('recmsg').textContent='Vaqt tugadi, qayta urinib ko\'ring.'}},25000)};
 
 /* ---------- Silliqlash ---------- */

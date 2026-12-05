@@ -7,4 +7,4 @@ document.querySelectorAll('.modes button').forEach(b=>b.onclick=()=>setMode(b.da
 body($('tcv').getContext('2d'),480);loadSet();setMode(new URLSearchParams(location.search).get('m')==='b'?'b':'a');uzHint();
 render();
 dbInit().catch(e=>{console.warn(e);flash('Ishoralar omborini ochib bo\'lmadi: '+(e&&e.message||e))})
-  .finally(()=>{showVidCount();if(!$('lex').closest('[data-p]').hidden)lex()});
+  .finally(()=>{showVidCount();sgRender();if(!$('lex').closest('[data-p]').hidden)lex()});

@@ -1,5 +1,5 @@
 const $=id=>document.getElementById(id);
-const S={spell:false,mode:'both',words:[],samples:[],hold:500,thr:.8,auto:true,mv:.1,dr:null,dyn:[],skel:true,rate:.9,voice:null,running:false,fps:false,ver:0,builtin:true};
+const S={spell:false,mode:'both',words:[],samples:[],hold:500,thr:.8,auto:true,mv:.1,dr:null,dyn:[],skel:true,rate:.9,voice:null,running:false,fps:false,ver:0,builtin:true,signers:[],signer:'self',vibrate:true,hc:false,server:''};
 // DOM'ga faqat qiymat o'zgarganda yoziladi (har kadrda qayta chizish bo'lmaydi)
 const _txt={};function setTxt(id,t){if(_txt[id]!==t){_txt[id]=t;$(id).textContent=t}}
 const _w={};function setW(id,p){const w=Math.round(p*100)+'%';if(_w[id]!==w){_w[id]=w;$(id).style.width=w}}
@@ -16,8 +16,11 @@ const okLabel=l=>typeof l==='string'&&l.trim().length>0&&l.length<=MAXLABEL;
 const okNums=(a,lens)=>Array.isArray(a)&&lens.includes(a.length)&&a.every(Number.isFinite);
 const okSample=q=>q&&okLabel(q.l)&&okNums(q.f,[63,126]);   // 1 yoki 2 qo'l: 21 nuqta x 3
 const okDyn=q=>q&&okLabel(q.l)&&okNums(q.d,[144]);          // 12 kadr x 12 son
-const cleanS=a=>Array.isArray(a)?a.filter(okSample).map(q=>({l:uzNorm(q.l).trim(),f:q.f})):[];
-const cleanD=a=>Array.isArray(a)?a.filter(okDyn).map(q=>({l:uzNorm(q.l).trim(),d:q.d})):[];
+// sg - kim ko'rsatgani (ishtirokchi id), ss - qaysi yozib olish seansida yozilgani
+const okId=x=>typeof x==='string'&&/^[\w-]{1,40}$/.test(x);
+const ids=q=>Object.assign(okId(q.sg)?{sg:q.sg}:{},okId(q.ss)?{ss:q.ss}:{});
+const cleanS=a=>Array.isArray(a)?a.filter(okSample).map(q=>({l:uzNorm(q.l).trim(),f:q.f,...ids(q)})):[];
+const cleanD=a=>Array.isArray(a)?a.filter(okDyn).map(q=>({l:uzNorm(q.l).trim(),d:q.d,...ids(q)})):[];
 
 /* ---------- Saqlash: xato bo'lsa foydalanuvchiga aytiladi ---------- */
 function store(key,val){
