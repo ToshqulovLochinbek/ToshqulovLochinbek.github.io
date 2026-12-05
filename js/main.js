@@ -1,0 +1,8 @@
+/* ---------- Yo'nalish: ishora -> o'zbekcha / o'zbekcha -> ishora ---------- */
+function setMode(m){document.querySelector('main').classList.toggle('mb',m==='b');
+  document.querySelectorAll('.modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
+  let first=null;document.querySelectorAll('.tabs button').forEach(b=>{const ok=b.dataset.g.includes(m);b.hidden=!ok;if(ok&&!first)first=b});
+  if(m==='b'&&S.running)$('stop').click();first.click()}
+document.querySelectorAll('.modes button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+body($('tcv').getContext('2d'),480);loadSet();setMode('a');uzHint();
+render();

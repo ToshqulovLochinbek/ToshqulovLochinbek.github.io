@@ -1,0 +1,53 @@
+/* ---------- Belgilar (feature) ---------- */
+const d3=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);
+function feat(lm,hand){const w=lm[0],sc=d3(lm[0],lm[9])||1,m=hand==='Left'?-1:1,f=[];
+  for(const p of lm)f.push(m*(p.x-w.x)/sc,(p.y-w.y)/sc,(p.z-w.z)/sc);return f}
+const dist=(a,b)=>{let s=0;for(let i=0;i<a.length;i++){const d=a[i]-b[i];s+=d*d}return Math.sqrt(s)/Math.sqrt(a.length/3)};
+
+/* ---------- Tayyor qoidalar (barmoq holati) ---------- */
+const BUILTIN={'11111':'Salom','00000':'Ha','10000':'Yaxshi','01100':'Rahmat','01000':'Men','10001':'Qo\'ng\'iroq','11001':'Sizni yaxshi ko\'raman','01110':'Suv','01111':'Yordam kerak','00001':'Yo\'q'};
+function fingers(lm){const w=lm[0],r=[];
+  r.push(d3(lm[4],lm[17])>d3(lm[3],lm[17])*1.15?1:0);
+  [[8,6],[12,10],[16,14],[20,18]].forEach(([t,p])=>r.push(d3(lm[t],w)>d3(lm[p],w)*1.1?1:0));
+  return r.join('')}
+function classify(f,lm,n){
+  let best=null,sec=null;
+  const pool=S.samples.filter(s=>s.f.length===f.length);if(pool.length){const sc={};pool.forEach(s=>{const d=dist(f,s.f);(sc[s.l]=sc[s.l]||[]).push(d)});
+    for(const l in sc){const a=sc[l].sort((x,y)=>x-y),m=a.slice(0,3).reduce((x,y)=>x+y,0)/Math.min(3,a.length);
+      if(!best||m<best.d){sec=best;best={l,d:m}}else if(!sec||m<sec.d)sec={l,d:m}}
+    if(best&&sec&&best.d/sec.d>.93)return null;if(best&&best.d<=S.thr)return{l:best.l,c:Math.max(0,1-best.d/S.thr),src:'o\'rgatilgan'}}
+  const b=n===1?BUILTIN[fingers(lm)]:null;return b?{l:b,c:.7,src:'tayyor'}:null}
+
+/* ---------- Barqarorlashtirish ---------- */
+let cand=null,since=0,locked=null;
+function stabilize(res,now){
+  if(!res){cand=null;locked=null;{const c=$('cap');if(!c.classList.contains('fin'))c.className='cap off'}$('prog').style.width='0';$('cur').textContent='';$('cf').textContent='';return}
+  $('cur').textContent='Ko\'rilmoqda: '+res.l;cap(res.l,false);$('cf').textContent=Math.round(res.c*100)+'%';
+  if(res.l!==cand){cand=res.l;since=now;$('prog').style.width='0';return}
+  const p=Math.min(1,(now-since)/S.hold);$('prog').style.width=p*100+'%';
+  if(p>=1&&locked!==cand){locked=cand;addWord(cand);$('prog').style.width='0'}}
+
+/* ---------- Yozib olish ---------- */
+let rec=null,busy2=false;const MAXS=150;
+const hist=[];function vote(r){hist.push(r?r.l:null);if(hist.length>7)hist.shift();
+  const c={};hist.forEach(x=>{if(x)c[x]=(c[x]||0)+1});const t=Object.keys(c).sort((x,y)=>c[y]-c[x])[0];
+  return t&&c[t]>=4&&r?{l:t,c:r.c}:null}
+function similar(l,buf){const m=buf[0].map((_,i)=>buf.reduce((a,f)=>a+f[i],0)/buf.length);let b=null;
+  S.samples.forEach(q=>{if(q.l===l||q.f.length!==m.length)return;const d=dist(m,q.f);if(!b||d<b.d)b=
+{l:q.l,d}});
+  return b&&b.d<S.thr*.6?' Diqqat: "'+b.l+'" ishorasiga juda o\'xshash, farqliroq ishora tanlang.':''}
+function capture(l,cb){
+  if(!S.running){$('recmsg').textContent='Avval kamerani yoqing.';return}
+  if(busy2)return;busy2=true;let c=3;
+  const tk=setInterval(()=>{
+    if(c>0){$('recmsg').textContent='Tayyorlaning: '+c--;return}
+    clearInterval(tk);$('recmsg').textContent='Yozilmoqda: ishorani ushlab turing, qo\'lni sal siljiting';rec={l,n:0,buf:[]};
+    setTimeout(()=>{const r=rec;rec=null;busy2=false;
+      if(r.n<12){$('recmsg').textContent='Qo\'l yaxshi ko\'rinmadi, qayta urinib ko\'ring.';cb&&cb(false);return}
+      const w=similar(l,r.buf);S.samples=S.samples.concat(r.buf.map(f=>({l,f})));
+      let k=S.samples.filter(q=>q.l===l).length;if(k>MAXS){let rm=k-MAXS;S.samples=S.samples.filter(q=>q.l!==l||rm--<=0)}
+      save();const tot=S.samples.filter(q=>q.l===l).length;
+      $('recmsg').textContent='"'+l+'" saqlandi ('+tot+' namuna).'+(tot<60?' Aniqlik uchun yana 1-2 marta, boshqa masofa va burchakdan yozing.':' Yetarli.')+w;
+      cb&&cb(true)},2200)},900)}
+$('rec').onclick=()=>{const l=$('ph2').value.trim();if(!l){$('recmsg').textContent='Avval ishora ma\'nosini yozing.';return}capture(l)};
+

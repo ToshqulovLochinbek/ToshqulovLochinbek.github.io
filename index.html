@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ishora tarjimon</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header>
+  <h1>Ishora tarjimon<small>Jonli rejim: ishora → matn va ovoz</small></h1>
+  <div class="seg" role="group" aria-label="Chiqarish usuli">
+    <button id="mText" aria-pressed="false">Matn</button>
+    <button id="mVoice" aria-pressed="false">Ovoz</button>
+    <button id="mBoth" aria-pressed="true">Matn + ovoz</button>
+  </div>
+  <button class="btn ghost" id="th" aria-label="Mavzuni o'zgartirish">🌓</button>
+</header>
+<main>
+  <section class="card">
+    <div class="cam">
+      <video id="v" playsinline muted></video><canvas id="c"></canvas>
+      <div class="ph" id="ph">Kamerani yoqing va qo'lingizni kadrga qo'ying.<br>Ishora ushlab turilsa yoki bajarilsa, so'zga aylanadi.<br><small>Video faqat qurilmangizda qayta ishlanadi, hech qayerga yuborilmaydi.</small></div>
+      <div class="cap off" id="cap" aria-live="assertive"></div>
+      <div class="live"><span class="pill" id="st">Kamera o'chiq</span><span class="pill" id="cf"></span></div>
+    </div>
+    <div class="bar" aria-hidden="true"><i id="prog"></i></div>
+    <div class="row">
+      <button class="btn" id="go">Kamerani yoqish</button>
+      <button class="btn ghost" id="stop" hidden>To'xtatish</button>
+      <button class="btn ghost" id="fs">⛶ To'liq ekran</button>
+    </div>
+    <p class="msg" id="msg"></p>
+  </section>
+
+  <section class="card">
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-t="tr" data-g="a"><b>🖐</b>Tarjima</button>
+      <button role="tab" aria-selected="false" data-t="ts" data-g="b"><b>✍</b><span>Matn→<wbr>ishora</span></button>
+      <button role="tab" aria-selected="false" data-t="tn" data-g="a"><b>🎓</b>O'rgatish</button>
+      <button role="tab" aria-selected="false" data-t="lx" data-g="a"><b>📚</b>Lug'at</button>
+      <button role="tab" aria-selected="false" data-t="hr" data-g="b"><b>💬</b>Suhbat</button>
+      <button role="tab" aria-selected="false" data-t="st" data-g="ab"><b>⚙️</b>Sozlamalar</button>
+    </div>
+
+    <div data-p="tr">
+      <div class="out" id="out" aria-live="polite"><em>Tarjima shu yerda chiqadi</em></div>
+      <div class="cur" id="cur"></div>
+      <div class="chips" id="sg" aria-live="polite"></div>
+      <p class="msg">Tez iboralar (bosilsa gapga qo'shiladi):</p>
+      <div class="row" id="qp"></div>
+      <div class="row">
+        <button class="btn" id="say">Ovozli o'qish</button>
+        <button class="btn ghost" id="undo">Oxirgisini o'chirish</button>
+        <button class="btn ghost" id="clr">Tozalash</button>
+        <button class="btn ghost" id="big">Katta shrift</button>
+        <button class="btn ghost" id="cp">Nusxa olish</button>
+        <button class="btn ghost" id="spc">␣ Probel</button>
+      </div>
+    </div>
+
+    <div data-p="ts" hidden>
+      <p class="msg">Matn yozing yoki gapiring, bot-tarjimon uni ishorada ko'rsatadi. Videosi bor so'zlar video bilan, siz o'rgatgan so'zlar qo'l skeleti bilan, qolganlari harflab ko'rsatiladi.</p>
+      <textarea id="tx" rows="3" maxlength="500" placeholder="Masalan: Assalomu alaykum" style="width:100%;margin-top:8px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--in);color:var(--ink)"></textarea>
+      <div class="row"><button class="btn" id="tgo">Tarjima qilish</button><button class="btn ghost" id="tmic">🎤 Gapirish</button>
+        <select id="tsp" style="width:auto" aria-label="Tezlik"><option value="2">0.5x</option><option value="1.33">0.75x</option><option value="1" selected>1x</option><option value=".8">1.25x</option><option value=".67">1.5x</option></select></div>
+      <div class="cam" style="aspect-ratio:1/1;margin-top:10px"><canvas id="tcv" width="480" height="480" style="transform:none"></canvas><video id="tvd" playsinline muted hidden style="transform:none;background:#000"></video><div class="cap fin" id="tcap"></div></div>
+      <div class="chips" id="tch"></div>
+    </div>
+
+    <div data-p="tn" hidden>
+      <p class="msg">Maxsus ishoralaringizni o'rgating (masalan, o'zbek ishora tili so'zlari). Bitta ishorani turli burchak va masofadan 2 marta yozib oling — aniqlik oshadi.</p>
+      <label for="ph2">Ishora ma'nosi (so'z yoki gap)</label>
+      <input type="text" id="ph2" placeholder="Masalan: Assalomu alaykum">
+      <div class="row"><button class="btn" id="rec">Qo'l holati (2 soniya)</button><button class="btn ghost" id="rdyn">Harakatli ishora (6 marta)</button></div>
+      <p class="msg" id="recmsg"></p>
+      <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
+      <b>Tayyor so'zlar to'plami (100 dan ortiq so'z)</b>
+      <p class="msg">"Daktil alifbo" guruhi o'zbek ishora tilining 29 harfini o'z ichiga oladi. Maqola tajribasiga ko'ra har harf uchun turli fon, burchak va yorug'likda kamida 3-4 marta yozib oling.</p>
+      <p class="msg">Guruhni tanlang va so'zlarni ketma-ket yozib oling. Yozilganlari ✓ bilan belgilanadi.</p>
+      <select id="pk" aria-label="Guruh"></select>
+      <div class="row"><button class="btn ghost" id="wst">Guruhni boshlash</button></div>
+      <div id="wz"></div>
+    </div>
+
+    <div data-p="lx" hidden>
+      <p class="msg">Tizim bilgan ishoralar. Yozib olingan ishoralar birinchi o'rinda tekshiriladi.</p>
+      <ul class="list" id="lex"></ul>
+      <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
+      <b>Aniqlik sinovi</b>
+      <p class="msg">Tizim tasodifiy 10 ta so'zni so'raydi, siz ishorasini ko'rsatasiz. Natija foizda chiqadi.</p>
+      <div class="row"><button class="btn ghost" id="ts">Sinovni boshlash</button></div>
+      <div id="tsr"></div>
+      <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
+      <b>So'z bazasi va manbalar</b>
+      <p class="msg" id="dn">So'z bazasi yuklanmoqda...</p>
+      <div class="row"><button class="btn ghost" id="dimp">Lug'at faylini yuklash (.txt / .dic)</button><input type="file" id="dfile" accept=".txt,.dic,.wordlist" hidden>
+      <a class="btn ghost" href="https://imo-ishora.uz/dictionary" target="_blank" rel="noopener">Rasmiy UzSL lug'ati ↗</a>
+      <a class="btn ghost" href="https://www.remu.uz/learn/dictionary/" target="_blank" rel="noopener">Remu lug'ati ↗</a>
+      <button class="btn ghost" id="vimp">Ishora videolari (JSON)</button><input type="file" id="vfile" accept=".json" hidden></div>
+      <p class="msg" id="vn">Video lug'at: 0 ta so'z</p>
+      <input type="text" id="lq" placeholder="Lug'atdan qidirish..." style="margin-top:10px">
+      <p class="msg" style="font-size:12.5px">Ishora namunalari rasmiy lug'atdagi ko'rinish bo'yicha o'zingiz tomondan yoziladi. Videolar ilovaga ko'chirib qo'yilmagan: ular faqat egalarining (Remu, Sharoit Plyus) ruxsati bilan JSON orqali ulanadi. O'zbekcha so'zlar bazasi: M. Kuvatov, GPLv2 (data/ATTRIBUTION.txt).</p>
+      <div class="row">
+        <button class="btn ghost" id="exp">Eksport (JSON)</button>
+        <button class="btn ghost" id="imp">Import</button>
+        <input type="file" id="file" accept=".json" hidden>
+      </div>
+    </div>
+
+    <div data-p="hr" hidden>
+      <p class="msg">Eshituvchi odam gapiradi, nutq katta matnga aylanadi. Shunda suhbat ikki tomonlama bo'ladi.</p>
+      <div class="out big" id="hear" aria-live="polite"><em>Gap shu yerda ko'rinadi</em></div>
+      <label for="sl">Til</label><select id="sl"><option value="uz-UZ">O'zbekcha</option><option value="ru-RU">Русский</option><option value="en-US">English</option></select>
+      <div class="row"><button class="btn" id="lis">Tinglashni boshlash</button><button class="btn ghost" id="hc">Tozalash</button></div>
+    </div>
+
+    <div data-p="st" hidden>
+      <label for="vo">Ovoz</label><select id="vo"></select>
+      <label for="rt">Gapirish tezligi</label><input type="range" id="rt" min="0.6" max="1.4" step="0.1" value="0.9">
+      <label for="hd">Ishorani ushlab turish vaqti: <b id="hdv">0.5</b> s</label><input type="range" id="hd" min="0.2" max="2.5" step="0.1" value="0.5">
+      <label for="sn">Aniqlash sezgirligi (o'ngga — yumshoqroq)</label><input type="range" id="sn" min="0.4" max="1.4" step="0.05" value="0.8">
+      <label><input type="checkbox" id="auto" checked> Jonli rejim: har so'z topilishi bilan darhol ovozda aytiladi</label>
+      <label for="mvs">Harakat bo'sag'asi (kichik = sezgirroq)</label><input type="range" id="mvs" min="0.04" max="0.25" step="0.01" value="0.1">
+      <label><input type="checkbox" id="sk" checked> Qo'l skeletini ko'rsatish</label>
+      <label><input type="checkbox" id="sp"> Harflab yozish (harflar birikadi, o'zbekcha so'z tavsiyalari chiqadi)</label>
+      <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
+      <b>O'zbekcha AI ovoz</b>
+      <p class="msg" id="vh"></p>
+      <label for="tk">Azure Speech kaliti (ixtiyoriy, neyron o'zbek ovozi uchun)</label><input type="password" id="tk" autocomplete="off" placeholder="Kalit">
+      <label for="tg">Region</label><input type="text" id="tg" placeholder="westeurope">
+      <label for="tv">Ovoz</label><select id="tv"><option value="uz-UZ-MadinaNeural">Madina (ayol)</option><option value="uz-UZ-SardorNeural">Sardor (erkak)</option></select>
+      <div class="row"><button class="btn ghost" id="tt">Ovozni sinash</button></div>
+      <p class="msg" style="font-size:12.5px">Kalit faqat shu brauzerda saqlanadi. Kalit bo'lmasa qurilmadagi o'zbekcha ovoz ishlatiladi.</p>
+    </div>
+  </section>
+</main>
+<nav class="modes" aria-label="Tarjima yo'nalishi">
+  <button data-m="a" aria-pressed="true"><b>🤟</b><span>Ishora → O'zbekcha</span></button>
+  <button data-m="b" aria-pressed="false"><b>🗣</b><span>O'zbekcha → Ishora</span></button>
+</nav>
+
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.js" crossorigin="anonymous"></script>
+<script src="js/core.js"></script>
+<script src="js/recognize.js"></script>
+<script src="js/train.js"></script>
+<script src="js/camera.js"></script>
+<script src="js/conversation.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/text2sign.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
