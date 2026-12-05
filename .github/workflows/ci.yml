@@ -1,0 +1,60 @@
+# Har bir push va pull request'da sinovlar ishlaydi.
+# main tarmog'iga push bo'lsa va sinovlar o'tsa, sayt GitHub Pages'ga joylanadi.
+name: Sinov va joylash
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Sintaksis va fayllar ro'yxati
+        run: node tests/check-syntax.mjs
+      - name: Ilova sinovlari (Chromium)
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium
+          npm test
+      - name: Server sinovlari
+        working-directory: server
+        run: |
+          npm ci --no-audit --no-fund
+          npm test
+
+  deploy:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Faqat ilova fayllarini yig'ish (server, sinovlar va hujjatlar kirmaydi)
+        run: |
+          mkdir _site
+          cp -r index.html privacy.html consent.html manifest.webmanifest sw.js css js icons _site/
+          [ -d data ] && cp -r data _site/ || true
+          [ -d .well-known ] && cp -r .well-known _site/ || true
+          touch _site/.nojekyll
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: pages
+        uses: actions/deploy-pages@v4

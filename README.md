@@ -1,6 +1,7 @@
 # Ishora tarjimon
 
 O'zbek tili ↔ o'zbek imo-ishora tili tarjimoni (brauzerda ishlaydi, internet kerak).
+Kar, eshitishi past va gapira olmaydigan odamlar o'zbek tilida gaplashuvchilar bilan muloqot qilishi uchun.
 Hozircha faqat o'zbek tili (lotin alifbosi). Boshqa tillar keyinroq qo'shiladi.
 
 ## Ishga tushirish
@@ -33,6 +34,10 @@ So'ng brauzerda `http://localhost:8000` ni oching.
 | `js/privacy.js` | Birinchi ochilishdagi maxfiylik xabari, mikrofon eslatmasi, "Barcha ma'lumotlarimni o'chirish" |
 | `privacy.html` | Maxfiylik siyosati |
 | `consent.html`, `css/doc.css` | Ishtirokchi uchun chop etiladigan rozilik varag'i |
+| `js/feedback.js` | Fikr bildirish va ilova versiyasi (`FEEDBACK_EMAIL` ga manzilingizni yozing) |
+| `tests/`, `package.json` | Avtomatik sinovlar (Playwright) |
+| `.github/workflows/ci.yml` | GitHub'da sinov va GitHub Pages'ga joylash |
+| `docs/PLAY_STORE.md` | Google Play'ga chiqarish yo'riqnomasi |
 | `server/` | Cloudflare Worker: maxfiy kalitlarni saqlaydi (o'rnatish: `server/README.md`) |
 | `js/pwa.js` | Service worker'ni ulash, "O'rnatish" tugmasi |
 | `sw.js` | Service worker: ilova fayllari va modelni keshlash |
@@ -54,7 +59,9 @@ Skriptlar `index.html` dagi tartibda yuklanadi, tartibni o'zgartirmang.
 - [x] 6-bosqich: gap tuzish (qoidalar bilan, bepul; server bo'lsa AI)
 - [x] 7-bosqich: server (kalitlar brauzerda emas, serverda; ruxsat etilgan sayt, so'rov chegarasi)
 - [x] 10-bosqich: maxfiylik siyosati, rozilik varag'i, birinchi ochilishdagi xabar, hamma ma'lumotni o'chirish
-- [ ] 9, 11: avtomatik sinovlar va CI, ishga tushirish (GitHub Pages, Play Store)
+- [x] 9-bosqich: avtomatik sinovlar (brauzerda 11 ta + server), GitHub Actions CI
+- [x] 11-bosqich: avtomatik joylash, fikr bildirish, versiya, Play Store yo'riqnomasi (`docs/PLAY_STORE.md`)
+- [ ] Keyingi: haqiqiy ishoralarni yig'ish, keyin neyron model (TF.js)
 
 ## Tezlikni tekshirish
 Sozlamalar → "Tezlik ko'rsatkichi" ni yoqing. Kamera ustida `15 FPS · 40 ms · HandLandmarker (GPU)` kabi yozuv chiqadi:
@@ -69,9 +76,22 @@ Sozlamalar → "Tezlik ko'rsatkichi" ni yoqing. Kamera ustida `15 FPS · 40 ms �
 - **Namuna ishoralar** (10 ta) rasmiy o'zbek imo-ishoralari emas. Ularni Sozlamalarda o'chirib qo'yish mumkin.
 
 ## Internetga joylash (GitHub Pages, bepul)
-1. GitHub'da yangi repo oching va barcha fayllarni yuklang.
-2. **Settings → Pages → Branch: main → Save**.
-3. 1–2 daqiqadan keyin ilova `https://<login>.github.io/<repo>/` manzilida ochiladi.
+Joylash avtomatik: har safar `main` tarmog'iga o'zgarish yuborilganda GitHub avval sinovlarni o'tkazadi, sinovlar o'tsa saytni yangilaydi (`.github/workflows/ci.yml`).
+1. GitHub'da yangi repo oching va barcha fayllarni yuklang (`git push`).
+2. **Settings → Pages → Build and deployment → Source: GitHub Actions** ni tanlang.
+3. **Actions** bo'limida "Sinov va joylash" yashil bo'lgach, ilova `https://<login>.github.io/<repo>/` manzilida ochiladi.
+
+Sinovlardan biri yiqilsa (qizil ❌), sayt yangilanmaydi: eski, ishlaydigan versiya turadi.
+Play Store'ga chiqarishni rejalashtirsangiz, repo nomini `<login>.github.io` qiling (sababi `docs/PLAY_STORE.md` da).
+
+## Sinovlar (9-bosqich)
+```bash
+npm ci
+npx playwright install chromium
+npm test
+```
+Haqiqiy brauzerda 11 ta sinov o'tadi: ilova xatosiz ochilishi, gap tuzish, tanish, IndexedDB, XSS himoyasi, server va uning zaxirasi, ma'lumotni o'chirish, internetsiz ishlash, fikr bildirish.
+`node tests/check-syntax.mjs` esa barcha js fayllar `index.html` va `sw.js` ro'yxatida borligini tekshiradi. Server sinovlari: `npm run test:server`.
 
 ## Telefonga o'rnatish
 - **Android (Chrome)**: yuqoridagi "📲 O'rnatish" tugmasi yoki menyu → "Ilovani o'rnatish".
@@ -79,7 +99,8 @@ Sozlamalar → "Tezlik ko'rsatkichi" ni yoqing. Kamera ustida `15 FPS · 40 ms �
 
 ## Yangi versiya chiqarish
 Ilova fayllari doim avval internetdan olinadi, shuning uchun o'zgarishlar darhol ko'rinadi.
-Yangi `.js` fayl qo'shsangiz, uni `sw.js` dagi `SHELL` ro'yxatiga ham qo'shing va `VERSION` ni oshiring (`v1` → `v2`).
+Yangi `.js` fayl qo'shsangiz, uni `sw.js` dagi `SHELL` ro'yxatiga ham qo'shing va `VERSION` ni oshiring (`v7` → `v8`). Buni unutsangiz, `check-syntax` sinovi eslatadi.
+Foydalanuvchilarga ko'rinadigan versiya raqami `js/feedback.js` dagi `APP_VERSION` da.
 
 ## Ishoralar to'plamini yig'ish (5-bosqich)
 1. **O'rgatish → 👤 + Ishtirokchi**: kod beriladi (S01, S02...). Ism yozilmaydi. Rozilik belgilanmasa, yozib bo'lmaydi.
@@ -91,10 +112,10 @@ Yangi `.js` fayl qo'shsangiz, uni `sw.js` dagi `SHELL` ro'yxatiga ham qo'shing v
 4. **Eksport** faylida ishtirokchi kodlari va seanslar ham bor: neyron tarmoq o'rgatish uchun shu fayl kerak bo'ladi.
 5. Ishtirokchi rozilikni qaytarib olsa: uni tanlang → **"Rozilik qaytarildi"**. U va uning barcha yozuvlari o'chiriladi.
 
-## Jonli suhbat (kar odam ↔ eshituvchi)
-1. Telefonni kar odamga qaratib qo'ying va **Kamerani yoqish** ni bosing.
+## Jonli suhbat (ishora tilida gaplashuvchi ↔ eshituvchi)
+1. Telefonni ishora ko'rsatuvchi odamga (kar yoki gapira olmaydigan) qaratib qo'ying va **Kamerani yoqish** ni bosing.
 2. **🎙 Eshituvchi** tugmasini bosing. Eshituvchining gapi kamera ustida katta subtitr bo'lib chiqadi.
-3. Kar odamning ishorasi tanilganda ilova uni ovoz chiqarib aytadi, telefon titraydi va ramka yashil yonadi.
+3. Uning ishorasi tanilganda ilova uni ovoz chiqarib aytadi, telefon titraydi va ramka yashil yonadi.
 Ilova gapirayotganda mikrofon natijalari tashlab yuboriladi, shuning uchun ilovaning ovozi subtitrga tushmaydi.
 
 ## Videodan o'rgatish

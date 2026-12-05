@@ -1,7 +1,7 @@
 :root{--glow:#1b337a55;--sh:#0006;--bg:#0B0B13;--card:#14141f;--ink:#f2f2fa;--mut:#9a9ab8;--line:#26263a;--acc:#9b8cff;--acc2:#1b1b2e;--in:#0d0d17;--hd:#0b0b13d9;--hd2:#0b0b13f2;--cardbg:linear-gradient(180deg,#171726,#12121d);--warn:#fb923c;--hand:#fbbf24;--g:linear-gradient(135deg,#8b7bff,#22d3ee)}
 :root[data-theme=light]{--glow:transparent;--sh:#2a2a6a1a;--bg:#f4f4fb;--card:#fff;--ink:#16162a;--mut:#5f6384;--line:#dcdcf0;--acc:#6c4cf0;--acc2:#eeebff;--in:#fff;--hd:#ffffffe6;--hd2:#fffffff2;--cardbg:#fff}
 *{box-sizing:border-box}[hidden]{display:none!important}
-button,input,select{font-family:inherit}
+button,input,select,textarea{font-family:inherit}
 body{margin:0;background:radial-gradient(1100px 600px at 85% -10%,var(--glow),transparent),var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,sans-serif;min-height:100vh;min-height:100dvh}
 header{position:sticky;top:0;z-index:6;padding:12px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:var(--hd);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 h1{flex:1 1 auto;min-width:0;font-size:21px;font-weight:800;line-height:1.2;margin:0}
@@ -33,7 +33,7 @@ main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;
 .out.big{font-size:44px}.out em{color:var(--mut);font:400 16px "Segoe UI",sans-serif}
 .cur{font-size:14px;color:var(--mut);min-height:22px;margin-top:8px}
 label{display:block;font-size:14px;color:var(--mut);margin-top:12px}
-input[type=text],select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--in);color:var(--ink);font-size:15px}
+input[type=text],input[type=url],input[type=password],select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--in);color:var(--ink);font-size:15px}
 input[type=range]{width:100%;accent-color:var(--acc);margin-top:6px}input[type=checkbox]{accent-color:var(--acc);width:18px;height:18px;flex:none;margin:2px 0 0}label:has(>input[type=checkbox]){display:flex;gap:10px;align-items:flex-start;color:var(--ink);line-height:1.4;margin-top:14px}
 .list{margin:10px 0 0;padding:0;list-style:none;max-height:300px;overflow:auto}
 .list li{display:flex;justify-content:space-between;align-items:center;padding:8px 4px;border-bottom:1px solid var(--line)}

@@ -1,4 +1,4 @@
-/* ---------- 8-bosqich: kar foydalanuvchilar uchun qulaylik ----------
+/* ---------- 8-bosqich: kar va gapira olmaydigan foydalanuvchilar uchun qulaylik ----------
    Kar odam ovozli signalni eshitmaydi, shuning uchun har bir muhim hodisa KO'Z bilan
    (ramka yonib-o'chadi) va TERI bilan (titrash) ham bildiriladi. */
 function notifyHit(){

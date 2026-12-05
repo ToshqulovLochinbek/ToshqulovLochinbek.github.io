@@ -1,0 +1,13 @@
+{
+  "name": "ishora-tarjimon",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/app.test.mjs",
+    "test:server": "npm --prefix server test",
+    "check": "node tests/check-syntax.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}

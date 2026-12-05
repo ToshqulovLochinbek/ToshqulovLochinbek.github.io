@@ -151,7 +151,7 @@
       <button class="btn ghost" id="vimp">Ishora videolari (JSON)</button><input type="file" id="vfile" accept=".json" hidden></div>
       <p class="msg" id="vn">Video lug'at: 0 ta so'z</p>
       <b>So'zga ishora videosini qo'shish</b>
-      <p class="msg">Tarjimon yoki kar odam ko'rsatgan ishora videosini yuklang. "O'zbekcha → Ishora" rejimida shu so'z uchun aynan shu video ko'rsatiladi. Video faqat shu qurilmada saqlanadi. Boshqa odamni yozib olsangiz, undan ruxsat oling.</p>
+      <p class="msg">Surdotarjimon yoki ishora tilida gaplashuvchi odam ko'rsatgan ishora videosini yuklang. "O'zbekcha → Ishora" rejimida shu so'z uchun aynan shu video ko'rsatiladi. Video faqat shu qurilmada saqlanadi. Boshqa odamni yozib olsangiz, undan ruxsat oling.</p>
       <input type="text" id="vw" placeholder="So'z yoki ibora, masalan: rahmat">
       <div class="row"><button class="btn ghost" id="vadd">🎬 Video tanlash</button><input type="file" id="vf" accept="video/*" hidden></div>
       <input type="text" id="lq" placeholder="Lug'atdan qidirish..." style="margin-top:10px">
@@ -186,6 +186,14 @@
       <label><input type="checkbox" id="bik" checked> Namuna ishoralar (10 ta, barmoq holatiga ko'ra; rasmiy o'zbek imo-ishoralari emas)</label>
       <label><input type="checkbox" id="fpsk"> Tezlik ko'rsatkichi (FPS va model nomi)</label>
       <label><input type="checkbox" id="sp"> Harflab yozish (harflar birikadi, o'zbekcha so'z tavsiyalari chiqadi)</label>
+      <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
+      <b>Fikr bildirish</b>
+      <p class="msg" style="font-size:12.5px">Xato topdingizmi yoki taklifingiz bormi? Yozing: ilovani birga yaxshilaymiz. Matn avtomatik yuborilmaydi, uni o'zingiz jo'natasiz.</p>
+      <label for="fbk">Turi</label><select id="fbk"><option value="bug">Xato</option><option value="idea">Taklif</option><option value="sign">Ishora noto'g'ri tanildi</option><option value="other">Boshqa</option></select>
+      <label for="fbt">Fikringiz</label><textarea id="fbt" rows="4" maxlength="2000" placeholder="Masalan: 'Rahmat' ishorasi ko'pincha 'Salom' deb tanilyapti"></textarea>
+      <label><input type="checkbox" id="fbd" checked> Qurilma ma'lumotini qo'shish (ilova versiyasi, brauzer, ekran o'lchami; ism va joylashuv emas)</label>
+      <div class="row"><button class="btn ghost" id="fbm" hidden>✉️ Email orqali yuborish</button><button class="btn ghost" id="fbc">📋 Nusxa olish</button></div>
+      <p class="msg" id="fbv" style="font-size:12px"></p>
       <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
       <b>Maxfiylik</b>
       <p class="msg" style="font-size:12.5px">Kamera tasviri faqat qurilmada qayta ishlanadi. Ishoralar va sozlamalar faqat shu qurilmada saqlanadi.</p>
@@ -239,6 +247,7 @@
 <script src="js/server.js"></script>
 <script src="js/grammar.js"></script>
 <script src="js/privacy.js"></script>
+<script src="js/feedback.js"></script>
 <script src="js/pwa.js"></script>
 <script src="js/main.js"></script>
 </body>

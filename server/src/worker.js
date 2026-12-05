@@ -76,7 +76,7 @@ async function tts(body, env) {
 }
 
 /* ---------- Gap tuzish: Claude ---------- */
-const SYSTEM = `You help a deaf or hard-of-hearing person talk with Uzbek speakers. An app recognizes their Uzbek Sign Language signs and gives you the glosses (one word per sign, in the order signed). Turn them into one natural, grammatical Uzbek sentence in Latin script, the way a hearing Uzbek speaker would say it.
+const SYSTEM = `You help a person who is deaf, hard of hearing, or unable to speak talk with Uzbek speakers. An app recognizes their Uzbek Sign Language signs and gives you the glosses (one word per sign, in the order signed). Turn them into one natural, grammatical Uzbek sentence in Latin script, the way a hearing Uzbek speaker would say it.
 
 Sign language usually leaves out case endings, tense, person endings and copulas, and its word order can differ from spoken Uzbek, so add and reorder these where the meaning is clear. Keep the signer's meaning: don't add facts, names or details that are not in the glosses. If no subject is signed, the signer is most likely speaking about themselves (first person). A gloss of "?" or "SAVOL" marks a question; "YO'Q" or "EMAS" marks negation. You also get a draft from simple grammar rules; it may be wrong, so use it only as a hint.
 
