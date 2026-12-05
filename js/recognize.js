@@ -10,22 +10,37 @@ function fingers(lm){const w=lm[0],r=[];
   r.push(d3(lm[4],lm[17])>d3(lm[3],lm[17])*1.15?1:0);
   [[8,6],[12,10],[16,14],[20,18]].forEach(([t,p])=>r.push(d3(lm[t],w)>d3(lm[p],w)*1.1?1:0));
   return r.join('')}
+/* Tez qidiruv indeksi: namunalar oldindan uzunlik va ishora nomi bo'yicha guruhlanadi.
+   Faqat namunalar o'zgarganda (S.ver) qayta quriladi, har kadrda filter/sort qilinmaydi. */
+let IDX=null,IDXv=-1;
+function sampleIndex(){
+  if(IDX&&IDXv===S.ver)return IDX;
+  IDX=new Map();const g=new Map();
+  for(const q of S.samples){const k=q.f.length+'|'+q.l;let o=g.get(k);
+    if(!o){g.set(k,o={l:q.l,a:[]});if(!IDX.has(q.f.length))IDX.set(q.f.length,[]);IDX.get(q.f.length).push(o)}
+    o.a.push(q.f)}
+  IDXv=S.ver;return IDX}
 function classify(f,lm,n){
-  let best=null,sec=null;
-  const pool=S.samples.filter(s=>s.f.length===f.length);if(pool.length){const sc={};pool.forEach(s=>{const d=dist(f,s.f);(sc[s.l]=sc[s.l]||[]).push(d)});
-    for(const l in sc){const a=sc[l].sort((x,y)=>x-y),m=a.slice(0,3).reduce((x,y)=>x+y,0)/Math.min(3,a.length);
-      if(!best||m<best.d){sec=best;best={l,d:m}}else if(!sec||m<sec.d)sec={l,d:m}}
+  let best=null,sec=null;const L=f.length,list=sampleIndex().get(L);
+  if(list){const norm=Math.sqrt(L/3);
+    for(const e of list){
+      // har bir ishora uchun eng yaqin 3 ta namuna (saralashsiz)
+      let a=Infinity,b=Infinity,c=Infinity;
+      for(const r of e.a){let t=0;for(let i=0;i<L;i++){const x=f[i]-r[i];t+=x*x}
+        if(t<c){if(t<b){c=b;if(t<a){b=a;a=t}else b=t}else c=t}}
+      const k=Math.min(3,e.a.length),m=(Math.sqrt(a)+(k>1?Math.sqrt(b):0)+(k>2?Math.sqrt(c):0))/k/norm;
+      if(!best||m<best.d){sec=best;best={l:e.l,d:m}}else if(!sec||m<sec.d)sec={l:e.l,d:m}}
     if(best&&sec&&best.d/sec.d>.93)return null;if(best&&best.d<=S.thr)return{l:best.l,c:Math.max(0,1-best.d/S.thr),src:'o\'rgatilgan'}}
-  const b=n===1?BUILTIN[fingers(lm)]:null;return b?{l:b,c:.7,src:'tayyor'}:null}
+  const bi=n===1?BUILTIN[fingers(lm)]:null;return bi?{l:bi,c:.7,src:'tayyor'}:null}
 
 /* ---------- Barqarorlashtirish ---------- */
 let cand=null,since=0,locked=null;
 function stabilize(res,now){
-  if(!res){cand=null;locked=null;{const c=$('cap');if(!c.classList.contains('fin'))c.className='cap off'}$('prog').style.width='0';$('cur').textContent='';$('cf').textContent='';return}
-  $('cur').textContent='Ko\'rilmoqda: '+res.l;cap(res.l,false);$('cf').textContent=Math.round(res.c*100)+'%';
-  if(res.l!==cand){cand=res.l;since=now;$('prog').style.width='0';return}
-  const p=Math.min(1,(now-since)/S.hold);$('prog').style.width=p*100+'%';
-  if(p>=1&&locked!==cand){locked=cand;addWord(cand);$('prog').style.width='0'}}
+  if(!res){cand=null;locked=null;{const c=$('cap');if(!c.classList.contains('fin')&&c.className!=='cap off')c.className='cap off'}setW('prog',0);setTxt('cur','');setTxt('cf','');return}
+  setTxt('cur','Ko\'rilmoqda: '+res.l);cap(res.l,false);setTxt('cf',Math.round(res.c*100)+'%');
+  if(res.l!==cand){cand=res.l;since=now;setW('prog',0);return}
+  const p=Math.min(1,(now-since)/S.hold);setW('prog',p);
+  if(p>=1&&locked!==cand){locked=cand;addWord(cand);setW('prog',0)}}
 
 /* ---------- Yozib olish ---------- */
 let rec=null,busy2=false,capT=[];const MAXS=150;

@@ -1,35 +1,77 @@
-/* ---------- Kamera va MediaPipe ---------- */
-const v=$('v'),cv=$('c'),ctx=cv.getContext('2d');let hands=null,stream=null,raf=0,busy=false;
+/* ---------- Kamera ---------- */
+const v=$('v'),cv=$('c'),ctx=cv.getContext('2d');let stream=null,raf=0,busy=false,paused=false;
 const CON=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
-function draw(list){cv.width=v.videoWidth;cv.height=v.videoHeight;ctx.clearRect(0,0,cv.width,cv.height);if(list&&S.skel)list.forEach(drawOne)}
+
+/* Tezlik boshqaruvi (adaptive FPS):
+   - kadrlar orasida kamida PERF.ms millisekund kutiladi (telefonda ~15 FPS, kompyuterda ~30 FPS)
+   - bitta kadrni qayta ishlash sekin bo'lsa, oraliq avtomatik uzayadi, tez bo'lsa qisqaradi */
+const PERF={min:IS_MOBILE?66:33,max:160,ms:IS_MOBILE?66:33,avg:0,last:0,n:0,t0:0,fps:0};
+function tunePerf(cost){
+  PERF.avg=PERF.avg?PERF.avg*.9+cost*.1:cost;
+  if(PERF.avg>PERF.ms*.8)PERF.ms=Math.min(PERF.max,PERF.ms+8);
+  else if(PERF.avg<PERF.ms*.4)PERF.ms=Math.max(PERF.min,PERF.ms-4);
+  PERF.n++;const now=performance.now();
+  if(now-PERF.t0>=1000){PERF.fps=Math.round(PERF.n*1000/(now-PERF.t0));PERF.n=0;PERF.t0=now;
+    setTxt('fps',S.fps?PERF.fps+' FPS · '+Math.round(PERF.avg)+' ms · '+(ENGINE?ENGINE.name:''):'')}}
+
+function draw(list){
+  // canvas o'lchami faqat o'zgarganda belgilanadi (har kadrda qayta yaratilmaydi)
+  if(cv.width!==v.videoWidth||cv.height!==v.videoHeight){cv.width=v.videoWidth;cv.height=v.videoHeight}
+  ctx.clearRect(0,0,cv.width,cv.height);if(list&&S.skel)list.forEach(drawOne)}
 function drawOne(lm){
   if(!lm||!S.skel)return;const W=cv.width,H=cv.height;ctx.lineWidth=3;ctx.strokeStyle='#ffb703';ctx.fillStyle='#fff';
-  CON.forEach(([a,b])=>{ctx.beginPath();ctx.moveTo(lm[a].x*W,lm[a].y*H);ctx.lineTo(lm[b].x*W,lm[b].y*H);ctx.stroke()});
-  lm.forEach(p=>{ctx.beginPath();ctx.arc(p.x*W,p.y*H,4,0,7);ctx.fill()})}
+  ctx.beginPath();for(const [a,b] of CON){ctx.moveTo(lm[a].x*W,lm[a].y*H);ctx.lineTo(lm[b].x*W,lm[b].y*H)}ctx.stroke();
+  ctx.beginPath();for(const p of lm){ctx.moveTo(p.x*W+4,p.y*H);ctx.arc(p.x*W,p.y*H,4,0,7)}ctx.fill()}
 function onRes(r){const L=smoothL(r.multiHandLandmarks||[]);draw(L);const lm=L[0];
-  if(!lm){M.mv=false;M.buf=[];M.last=null;M.ev=0;hist.length=0;stabilize(null,0);$('st').textContent='Qo\'l ko\'rinmayapti';return}
-  $('st').textContent=L.length+' qo\'l aniqlandi';
+  if(!lm){M.mv=false;M.buf=[];M.last=null;M.ev=0;hist.length=0;stabilize(null,0);setTxt('st','Qo\'l ko\'rinmayapti');return}
+  setTxt('st',L.length+' qo\'l aniqlandi');
   const H=r.multiHandedness||[];const hs=L.map((q,i)=>({lm:q,h:H[i]?H[i].label:'Right'})).sort((a,b)=>a.lm[0].x-b.lm[0].x);const f=hs.length>1?feat(hs[0].lm,hs[0].h).concat(feat(hs[1].lm,hs[1].h)):feat(lm,hs[0].h);
   if(rec){rec.n++;rec.buf.push(f);return}
-  {const mv=motion(hs[0].lm,hs[0].h);if(mv||S.dr){hist.length=0;stabilize(null,0);$('cur').textContent=mv?'Harakat aniqlanmoqda...':'Harakatli ishora yozilmoqda';return}}
+  {const mv=motion(hs[0].lm,hs[0].h);if(mv||S.dr){hist.length=0;stabilize(null,0);setTxt('cur',mv?'Harakat aniqlanmoqda...':'Harakatli ishora yozilmoqda');return}}
   stabilize(vote(classify(f,lm,hs.length)),performance.now())}
-async function loop(){if(!S.running)return;
-  if(!busy&&v.readyState>=2){busy=true;try{await hands.send({image:v})}catch(e){}busy=false}
-  raf=requestAnimationFrame(loop)}
+
+// requestVideoFrameCallback: faqat kameradan YANGI kadr kelganda chaqiriladi (bo'sh ishlamaydi)
+const hasRVFC='requestVideoFrameCallback' in HTMLVideoElement.prototype;
+function schedule(){if(!S.running)return;raf=hasRVFC?v.requestVideoFrameCallback(loop):requestAnimationFrame(loop)}
+async function loop(){
+  if(!S.running)return;
+  const now=performance.now();
+  if(!paused&&!busy&&ENGINE&&v.readyState>=2&&now-PERF.last>=PERF.ms){
+    busy=true;PERF.last=now;
+    try{const r=await ENGINE.detect(v);if(S.running)onRes(r)}catch(e){console.warn(e)}
+    tunePerf(performance.now()-now);busy=false}
+  schedule()}
+function cancelLoop(){if(hasRVFC&&v.cancelVideoFrameCallback)v.cancelVideoFrameCallback(raf);cancelAnimationFrame(raf)}
+
 $('go').onclick=async()=>{
-  if(typeof Hands==='undefined'){flash('Kutubxona yuklanmadi. Internetni tekshiring va sahifani yangilang.');return}
-  try{$('st').textContent='Yuklanmoqda...';
-    stream=await navigator.mediaDevices.getUserMedia({video:{width:640,height:480,facingMode:'user'},audio:false});
+  $('go').disabled=true;
+  try{setTxt('st','Kamera yoqilmoqda...');
+    // Telefonda kichikroq o'lcham: qo'l aniqlash uchun yetarli, lekin 2 barobar tez
+    const size=IS_MOBILE?{width:{ideal:480},height:{ideal:360}}:{width:{ideal:640},height:{ideal:480}};
+    stream=await navigator.mediaDevices.getUserMedia({video:{...size,frameRate:{ideal:30,max:30},facingMode:'user'},audio:false});
     v.srcObject=stream;await v.play();$('ph').hidden=true;
-    if(hands){try{hands.close()}catch(x){}hands=null}
-    hands=new Hands({locateFile:f=>'https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/'+f});
-    hands.setOptions({maxNumHands:2,modelComplexity:1,minDetectionConfidence:.6,minTrackingConfidence:.6});
-    hands.onResults(onRes);S.running=true;$('go').hidden=true;$('stop').hidden=false;loop()
-  }catch(e){$('st').textContent='Kamera xatosi';flash('Kameraga ruxsat bering (brauzer manzil satridagi qulf belgisi) va sahifani https yoki localhost orqali oching.')}};
-$('stop').onclick=()=>{S.running=false;cancelAnimationFrame(raf);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;
-  if(hands){try{hands.close()}catch(x){}hands=null}busy=false;cancelCapture();if(tst){clearTimeout(tst.t);tst=null;$('tsr').innerHTML=''}
-  M.mv=false;M.buf=[];M.last=null;M.ev=0;hist.length=0;prevL=null;stabilize(null,0);
-  $('go').hidden=false;$('stop').hidden=true;$('ph').hidden=false;$('st').textContent='Kamera o\'chiq';ctx.clearRect(0,0,cv.width,cv.height)};
+    setTxt('st','Model yuklanmoqda...');
+    await getEngine();
+    if(!stream)return;   // yuklanayotganda "To'xtatish" bosilgan bo'lsa
+    PERF.ms=PERF.min;PERF.avg=0;PERF.t0=performance.now();PERF.n=0;
+    S.running=true;$('go').hidden=true;$('stop').hidden=false;schedule()
+  }catch(e){console.warn(e);
+    const cam=e&&(e.name==='NotAllowedError'||e.name==='NotFoundError'||e.name==='NotReadableError'||e.name==='OverconstrainedError');
+    stopCamera();setTxt('st',cam?'Kamera xatosi':'Model yuklanmadi');
+    flash(cam?'Kameraga ruxsat bering (brauzer manzil satridagi qulf belgisi) va sahifani https yoki localhost orqali oching.'
+             :'Qo\'l aniqlash modeli yuklanmadi. Internetni tekshiring va sahifani yangilang.')}
+  finally{$('go').disabled=false}};
+function stopCamera(){S.running=false;cancelLoop();if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;v.srcObject=null;
+  busy=false;paused=false;cancelCapture();if(tst){clearTimeout(tst.t);tst=null;$('tsr').innerHTML=''}
+  M.mv=false;M.buf=[];M.last=null;M.ev=0;hist.length=0;prevL=null;stabilize(null,0);setTxt('fps','');
+  $('go').hidden=false;$('stop').hidden=true;$('ph').hidden=false;setTxt('st','Kamera o\'chiq');ctx.clearRect(0,0,cv.width,cv.height)}
+$('stop').onclick=stopCamera;
+// Ilova fonga o'tsa (boshqa ilova ochilsa) - qayta ishlash to'xtaydi, batareya tejaladi.
+// Qaytganda avtomatik davom etadi.
+document.addEventListener('visibilitychange',()=>{
+  if(!stream)return;paused=document.hidden;stream.getVideoTracks().forEach(t=>t.enabled=!paused);
+  if(paused){cancelCapture();hist.length=0;prevL=null;stabilize(null,0)}
+  else if(S.running){cancelLoop();schedule()}});
 /* ---------- Harakatli ishoralar ---------- */
 const M={buf:[],ev:0,mv:false,still:0,last:null};
 function motion(lm,h){

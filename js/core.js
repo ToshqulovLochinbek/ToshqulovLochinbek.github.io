@@ -1,5 +1,8 @@
 const $=id=>document.getElementById(id);
-const S={spell:false,mode:'both',words:[],samples:[],hold:500,thr:.8,auto:true,mv:.1,dr:null,dyn:[],skel:true,rate:.9,voice:null,running:false};
+const S={spell:false,mode:'both',words:[],samples:[],hold:500,thr:.8,auto:true,mv:.1,dr:null,dyn:[],skel:true,rate:.9,voice:null,running:false,fps:false,ver:0};
+// DOM'ga faqat qiymat o'zgarganda yoziladi (har kadrda qayta chizish bo'lmaydi)
+const _txt={};function setTxt(id,t){if(_txt[id]!==t){_txt[id]=t;$(id).textContent=t}}
+const _w={};function setW(id,p){const w=Math.round(p*100)+'%';if(_w[id]!==w){_w[id]=w;$(id).style.width=w}}
 /* ---------- Xavfsiz matn (XSS himoyasi) ---------- */
 const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 
@@ -27,7 +30,7 @@ function store(key,val){
 function loadJSON(key,def){try{return JSON.parse(localStorage.getItem(key)||'null')??def}catch(e){return def}}
 S.samples=cleanS(loadJSON('ishora_samples',[]));
 S.dyn=cleanD(loadJSON('ishora_dyn',[]));
-const save=()=>store('ishora_samples',S.samples);
+const save=()=>{S.ver++;return store('ishora_samples',S.samples)};
 const saveD=()=>store('ishora_dyn',S.dyn);
 
 /* ---------- Menyu: chiqarish usuli ---------- */
@@ -70,7 +73,7 @@ function render(){sugg();const o=$('out');
   else o.innerHTML='<em>Tarjima shu yerda chiqadi</em>'}
 function addWord(w){if(tst)tstCheck(w);if(S.spell&&/^[A-Z']{1,2}$/.test(w))w=w.toLowerCase();S.words.push(w);render();cap(w,true);
   if(S.auto&&S.mode!=='text'&&!S.spell)speak(w,true)}
-function cap(w,fin){const c=$('cap');if(S.mode==='voice'){c.className='cap off';return}c.textContent=w;c.className='cap'+(fin?' fin':'');if(fin){clearTimeout(cap.t);cap.t=setTimeout(()=>c.className='cap off',2500)}}
+function cap(w,fin){const c=$('cap');if(S.mode==='voice'){c.className='cap off';return}const cl='cap'+(fin?' fin':'');if(c.textContent!==w)c.textContent=w;if(c.className!==cl)c.className=cl;if(fin){clearTimeout(cap.t);cap.t=setTimeout(()=>c.className='cap off',2500)}}
 $('say').onclick=()=>{if(S.mode==='text'){flash('Hozir faqat matn rejimi tanlangan.');return}speak(S.words.join(S.spell?'':' '))};
 $('undo').onclick=()=>{S.words.pop();render()};
 $('clr').onclick=()=>{S.words=[];render()};
@@ -80,6 +83,7 @@ $('hd').oninput=e=>{S.hold=e.target.value*1000;$('hdv').textContent=(+e.target.v
 $('sn').oninput=e=>S.thr=+e.target.value;
 $('auto').onchange=e=>S.auto=e.target.checked;
 $('sk').onchange=e=>S.skel=e.target.checked;
+$('fpsk').onchange=e=>{S.fps=e.target.checked;if(!S.fps)setTxt('fps','')};
 $('sp').onchange=e=>{S.spell=e.target.checked;render()};
 $('mvs').oninput=e=>S.mv=+e.target.value;
 function flash(t){$('msg').textContent=t;setTimeout(()=>{if($('msg').textContent===t)$('msg').textContent=''},6000)}

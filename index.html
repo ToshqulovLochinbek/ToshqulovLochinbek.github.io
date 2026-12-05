@@ -22,7 +22,7 @@
       <video id="v" playsinline muted></video><canvas id="c"></canvas>
       <div class="ph" id="ph">Kamerani yoqing va qo'lingizni kadrga qo'ying.<br>Ishora ushlab turilsa yoki bajarilsa, so'zga aylanadi.<br><small>Video faqat qurilmangizda qayta ishlanadi, hech qayerga yuborilmaydi.</small></div>
       <div class="cap off" id="cap" aria-live="assertive"></div>
-      <div class="live"><span class="pill" id="st">Kamera o'chiq</span><span class="pill" id="cf"></span></div>
+      <div class="live"><span class="pill" id="st">Kamera o'chiq</span><span class="pill" id="cf"></span><span class="pill" id="fps"></span></div>
     </div>
     <div class="bar" aria-hidden="true"><i id="prog"></i></div>
     <div class="row">
@@ -123,6 +123,7 @@
       <label><input type="checkbox" id="auto" checked> Jonli rejim: har so'z topilishi bilan darhol ovozda aytiladi</label>
       <label for="mvs">Harakat bo'sag'asi (kichik = sezgirroq)</label><input type="range" id="mvs" min="0.04" max="0.25" step="0.01" value="0.1">
       <label><input type="checkbox" id="sk" checked> Qo'l skeletini ko'rsatish</label>
+      <label><input type="checkbox" id="fpsk"> Tezlik ko'rsatkichi (FPS va model nomi)</label>
       <label><input type="checkbox" id="sp"> Harflab yozish (harflar birikadi, o'zbekcha so'z tavsiyalari chiqadi)</label>
       <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
       <b>O'zbekcha AI ovoz</b>
@@ -140,10 +141,10 @@
   <button data-m="b" aria-pressed="false"><b>🗣</b><span>O'zbekcha → Ishora</span></button>
 </nav>
 
-<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.js" crossorigin="anonymous"></script>
 <script src="js/core.js"></script>
 <script src="js/recognize.js"></script>
 <script src="js/train.js"></script>
+<script src="js/engine.js"></script>
 <script src="js/camera.js"></script>
 <script src="js/conversation.js"></script>
 <script src="js/ui.js"></script>
