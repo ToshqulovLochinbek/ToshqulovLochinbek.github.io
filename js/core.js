@@ -46,7 +46,8 @@ document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
 /* ---------- Ovoz ---------- */
 const TTS={key:'',reg:'',voice:'uz-UZ-MadinaNeural'};
 try{Object.assign(TTS,JSON.parse(localStorage.getItem('ishora_tts')||'{}'))}catch(e){}
-function uzHint(){$('vh').textContent=TTS.key&&TTS.reg?'Azure o\'zbekcha neyron ovozi yoqilgan.':voices.some(v=>/^uz/i.test(v.lang))?'Qurilmada o\'zbekcha ovoz topildi.':'Bu qurilmada o\'zbekcha ovoz yo\'q, gap boshqa tilda o\'qilishi mumkin. Azure kalitini kiriting yoki Edge / Android Chrome ishlating.'}
+const srvTTS=()=>typeof SRV!=='undefined'&&SRV.ok&&SRV.tts;
+function uzHint(){$('vh').textContent=srvTTS()?'Server orqali o\'zbekcha neyron ovozi yoqilgan.':TTS.key&&TTS.reg?'Azure o\'zbekcha neyron ovozi yoqilgan.':voices.some(v=>/^uz/i.test(v.lang))?'Qurilmada o\'zbekcha ovoz topildi.':'Bu qurilmada o\'zbekcha ovoz yo\'q, gap boshqa tilda o\'qilishi mumkin. Azure kalitini kiriting yoki Edge / Android Chrome ishlating.'}
 let voices=[];
 function loadVoices(){voices=speechSynthesis.getVoices();const s=$('vo');s.innerHTML='';
   const pref=['uz','ru','tr','en'];
@@ -63,19 +64,20 @@ async function azure(t){const r=await fetch('https://'+TTS.reg+'.tts.speech.micr
   headers:{'Ocp-Apim-Subscription-Key':TTS.key,'Content-Type':'application/ssml+xml','X-Microsoft-OutputFormat':'audio-24khz-48kbitrate-mono-mp3'},
   body:'<speak version="1.0" xml:lang="uz-UZ"><voice name="'+TTS.voice+'"><prosody rate="'+Math.round((S.rate-1)*100)+'%">'+xe(t)+'</prosody></voice></speak>'});
   if(!r.ok)throw 0;return URL.createObjectURL(await r.blob())}
-function speak(t,q){if(!t)return;if(!(TTS.key&&TTS.reg)){localSpeak(t,q);return}
+/* Ovoz tartibi: 1) server (kalit serverda)  2) o'z Azure kalitingiz (faqat sinov uchun)  3) qurilma ovozi */
+function speak(t,q){if(!t)return;const viaSrv=srvTTS();if(!viaSrv&&!(TTS.key&&TTS.reg)){localSpeak(t,q);return}
   if(!q){aq=Promise.resolve();if(aud)aud.pause()}
-  aq=aq.then(()=>azure(t)).then(u=>new Promise(res=>{aud=new Audio(u);aud.onended=aud.onerror=()=>{lastSpeakEnd=performance.now();res()};aud.play().catch(res)}))
-    .catch(()=>{flash('Azure ovozi ishlamadi (kalit yoki region), qurilma ovozi ishlatildi.');localSpeak(t,q)})}
+  aq=aq.then(()=>viaSrv?serverTTS(t):azure(t)).then(u=>new Promise(res=>{aud=new Audio(u);aud.onended=aud.onerror=()=>{lastSpeakEnd=performance.now();res()};aud.play().catch(res)}))
+    .catch(()=>{flash(viaSrv?'Server ovozi ishlamadi, qurilma ovozi ishlatildi.':'Azure ovozi ishlamadi (kalit yoki region), qurilma ovozi ishlatildi.');localSpeak(t,q)})}
 /* ---------- Matn ---------- */
-function render(){sugg();const o=$('out');
+function render(){sugg();if(typeof gapShow==='function')gapShow();const o=$('out');
   if(S.mode==='voice'){o.innerHTML='<em>Faqat ovoz rejimi: matn yashirilgan. So\'zlar: '+S.words.length+'</em>'}
   else if(S.words.length)o.textContent=S.words.join(S.spell?'':' ');
   else o.innerHTML='<em>Tarjima shu yerda chiqadi</em>'}
 function addWord(w){if(tst)tstCheck(w);if(S.spell&&/^[A-Z']{1,2}$/.test(w))w=w.toLowerCase();S.words.push(w);render();cap(w,true);
   if(S.auto&&S.mode!=='text'&&!S.spell)speak(w,true)}
 function cap(w,fin){const c=$('cap');if(S.mode==='voice'){c.className='cap off';return}const cl='cap'+(fin?' fin':'');if(c.textContent!==w)c.textContent=w;if(c.className!==cl)c.className=cl;if(fin){clearTimeout(cap.t);cap.t=setTimeout(()=>c.className='cap off',2500)}}
-$('say').onclick=()=>{if(S.mode==='text'){flash('Hozir faqat matn rejimi tanlangan.');return}speak(S.words.join(S.spell?'':' '))};
+$('say').onclick=()=>{if(S.mode==='text'){flash('Hozir faqat matn rejimi tanlangan.');return}speak((typeof gapCurrent==='function'&&gapCurrent())||S.words.join(S.spell?'':' '))};
 $('undo').onclick=()=>{S.words.pop();render()};
 $('clr').onclick=()=>{S.words=[];render()};
 $('big').onclick=()=>$('out').classList.toggle('big');

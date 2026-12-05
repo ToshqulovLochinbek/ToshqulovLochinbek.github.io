@@ -77,3 +77,8 @@ textarea{resize:vertical;font-size:16px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.cap.fin{transform:none}}
 /* Klaviatura bilan yurganda fokus aniq ko'rinsin */
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+/* Gap tuzish natijasi */
+.gap{margin-top:8px;padding:10px 12px;border:1px dashed var(--line);border-radius:12px}
+.gap .msg{font-size:12px;margin:0 0 4px}
+#gapt{font-size:24px;font-weight:700;line-height:1.3;word-break:break-word}
+#gapt[aria-busy="true"]::after{content:" …";opacity:.6}

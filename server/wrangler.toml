@@ -1,0 +1,16 @@
+# Cloudflare Worker: Ishora tarjimon serveri
+name = "ishora-tarjimon"
+main = "src/worker.js"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+# Ilovangiz ochiladigan manzil(lar), vergul bilan. Boshqa saytlar serveringizdan foydalana olmaydi.
+ALLOWED_ORIGINS = "http://localhost:8765,https://SIZNING-LOGIN.github.io"
+# AI gap tuzish modeli (o'zgartirish ixtiyoriy)
+CLAUDE_MODEL = "claude-opus-5-5"
+
+# MAXFIY KALITLAR bu faylga YOZILMAYDI. Ular buyruq bilan qo'shiladi:
+#   npx wrangler secret put AZURE_KEY
+#   npx wrangler secret put AZURE_REGION
+#   npx wrangler secret put ANTHROPIC_API_KEY

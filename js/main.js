@@ -4,7 +4,7 @@ function setMode(m){document.querySelector('main').classList.toggle('mb',m==='b'
   let first=null;document.querySelectorAll('.tabs button').forEach(b=>{const ok=b.dataset.g.includes(m);b.hidden=!ok;if(ok&&!first)first=b});
   if(m==='b'&&S.running)$('stop').click();first.click()}
 document.querySelectorAll('.modes button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
-body($('tcv').getContext('2d'),480);loadSet();applyA11y();setMode(new URLSearchParams(location.search).get('m')==='b'?'b':'a');uzHint();
+body($('tcv').getContext('2d'),480);loadSet();applyA11y();$('srv').value=S.server;srvCheck();setMode(new URLSearchParams(location.search).get('m')==='b'?'b':'a');uzHint();
 render();
 dbInit().catch(e=>{console.warn(e);flash('Ishoralar omborini ochib bo\'lmadi: '+(e&&e.message||e))})
   .finally(()=>{showVidCount();sgRender();if(!$('lex').closest('[data-p]').hidden)lex()});

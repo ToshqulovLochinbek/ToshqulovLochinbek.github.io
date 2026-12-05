@@ -28,6 +28,9 @@ So'ng brauzerda `http://localhost:8000` ni oching.
 | `js/a11y.js` | Qulaylik: titrash, yashil ramka, yuqori kontrast, matn o'lchami |
 | `js/ui.js` | Aniqlik sinovi, sozlamalar, so'z bazasi |
 | `js/text2sign.js` | Matn → ishora, bot-tarjimon |
+| `js/server.js` | Ilova serveriga ulanish (ixtiyoriy): server ovozi, AI gap |
+| `js/grammar.js` | "Gap tuzish": ishoralar → to'g'ri o'zbekcha gap (qoidalar, server bo'lsa AI) |
+| `server/` | Cloudflare Worker: maxfiy kalitlarni saqlaydi (o'rnatish: `server/README.md`) |
 | `js/pwa.js` | Service worker'ni ulash, "O'rnatish" tugmasi |
 | `sw.js` | Service worker: ilova fayllari va modelni keshlash |
 | `manifest.webmanifest`, `icons/` | Telefonga o'rnatish uchun nom, ikonka, ranglar |
@@ -45,7 +48,9 @@ Skriptlar `index.html` dagi tartibda yuklanadi, tartibni o'zgartirmang.
 - [x] 5-bosqich (kod qismi): ishtirokchilar va rozilik, avtomatik sessiya, sifat tekshiruvi, "yangi odam" aniqlik hisoboti
 - [ ] 5-bosqich (odamlar bilan): haqiqiy ishoralarni yig'ish
 - [x] 8-bosqich: qulaylik (jonli subtitr, titrash, yashil ramka, yuqori kontrast, katta matn)
-- [ ] 6, 7, 9, 10, 11: grammatika, server proksi, sinov, maxfiylik, ishga tushirish
+- [x] 6-bosqich: gap tuzish (qoidalar bilan, bepul; server bo'lsa AI)
+- [x] 7-bosqich: server (kalitlar brauzerda emas, serverda; ruxsat etilgan sayt, so'rov chegarasi)
+- [ ] 9, 10, 11: sinov va CI, maxfiylik siyosati, ishga tushirish
 
 ## Tezlikni tekshirish
 Sozlamalar → "Tezlik ko'rsatkichi" ni yoqing. Kamera ustida `15 FPS · 40 ms · HandLandmarker (GPU)` kabi yozuv chiqadi:
@@ -95,3 +100,17 @@ Ilova gapirayotganda mikrofon natijalari tashlab yuboriladi, shuning uchun ilova
 - Videodagi odam uchun alohida ishtirokchi tanlang. Shunda "yangi odamda" aniqlik to'g'ri hisoblanadi.
 - Har bir videoning faqat birinchi 20 soniyasi o'qiladi. Video qurilmadan tashqariga chiqmaydi.
 - Faqat ruxsat olingan videolardan foydalaning (rasmiy lug'at videolari mualliflik huquqi bilan himoyalangan).
+
+## Gap tuzish (6-bosqich)
+Imo-ishora tilida qo'shimchalar, zamon va bog'lama odatda ko'rsatilmaydi. **✨ Gap tuzish** tugmasi tanilgan ishoralarni to'g'ri gapga aylantiradi:
+
+| Ishoralar | Gap |
+|---|---|
+| MEN MAKTAB BORMOQ | Men maktabga boraman. |
+| KECHA U KITOB O'QIMOQ | Kecha u kitob o'qidi. |
+| BIZ HOZIR ISHLAMOQ | Biz hozir ishlayapmiz. |
+| MEN ERTAGA KELMOQ YO'Q | Men ertaga kelmayman. |
+| SEN TALABA ? | Sen talabamisan? |
+
+Qoidalar ishlashi uchun fe'llarni **-moq** shaklida o'rgating (BORMOQ, O'QIMOQ), inkor uchun YO'Q yoki EMAS, savol uchun "?" yoki SAVOL ishorasi. Ega ko'rsatilmasa, gap "men" haqida deb olinadi.
+Server ulangan bo'lsa, AI yanada tabiiy gap tuzadi; ulanmasa, qoidalar bilan tuzilgan gap ishlatiladi. "Ovozli o'qish" tuzilgan gapni o'qiydi.

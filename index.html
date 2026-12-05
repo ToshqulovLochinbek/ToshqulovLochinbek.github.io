@@ -57,12 +57,14 @@
 
     <div data-p="tr">
       <div class="out" id="out" aria-live="polite"><em>Tarjima shu yerda chiqadi</em></div>
+      <div class="gap" id="gap" hidden><span class="msg" id="gaps"></span><div id="gapt" aria-live="polite"></div></div>
       <div class="cur" id="cur"></div>
       <div class="chips" id="sg" aria-live="polite"></div>
       <p class="msg">Tez iboralar (bosilsa gapga qo'shiladi):</p>
       <div class="row" id="qp"></div>
       <div class="row">
         <button class="btn" id="say">Ovozli o'qish</button>
+        <button class="btn ghost" id="gapb" title="Ishoralarni to'g'ri o'zbekcha gapga aylantirish">✨ Gap tuzish</button>
         <button class="btn ghost" id="undo">Oxirgisini o'chirish</button>
         <button class="btn ghost" id="clr">Tozalash</button>
         <button class="btn ghost" id="big">Katta shrift</button>
@@ -185,13 +187,19 @@
       <label><input type="checkbox" id="fpsk"> Tezlik ko'rsatkichi (FPS va model nomi)</label>
       <label><input type="checkbox" id="sp"> Harflab yozish (harflar birikadi, o'zbekcha so'z tavsiyalari chiqadi)</label>
       <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
+      <b>Ilova serveri (ixtiyoriy)</b>
+      <p class="msg" style="font-size:12.5px">Server maxfiy kalitlarni o'zida saqlaydi va neyron ovoz hamda AI bilan gap tuzishni beradi. O'rnatish: server/README.md.</p>
+      <label for="srv">Server manzili</label><input type="url" id="srv" inputmode="url" autocomplete="off" placeholder="https://ishora.sizning-nomingiz.workers.dev">
+      <div class="row"><button class="btn ghost" id="srvt">Tekshirish</button></div>
+      <p class="msg" id="srvst" aria-live="polite"></p>
+      <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
       <b>O'zbekcha AI ovoz</b>
       <p class="msg" id="vh"></p>
-      <label for="tk">Azure Speech kaliti (ixtiyoriy, neyron o'zbek ovozi uchun)</label><input type="password" id="tk" autocomplete="off" placeholder="Kalit">
+      <label for="tk">Shaxsiy Azure Speech kaliti (faqat sinov uchun; server bo'lsa kerak emas)</label><input type="password" id="tk" autocomplete="off" placeholder="Kalit">
       <label for="tg">Region</label><input type="text" id="tg" placeholder="westeurope">
       <label for="tv">Ovoz</label><select id="tv"><option value="uz-UZ-MadinaNeural">Madina (ayol)</option><option value="uz-UZ-SardorNeural">Sardor (erkak)</option></select>
       <div class="row"><button class="btn ghost" id="tt">Ovozni sinash</button></div>
-      <p class="msg" style="font-size:12.5px">Kalit faqat shu brauzerda saqlanadi. Kalit bo'lmasa qurilmadagi o'zbekcha ovoz ishlatiladi.</p>
+      <p class="msg" style="font-size:12.5px">Kalit shu brauzerda ochiq saqlanadi: boshqalar foydalanadigan telefonga kiritmang. Ko'pchilik uchun server orqali ulash xavfsiz. Kalit bo'lmasa qurilmadagi ovoz ishlatiladi.</p>
     </div>
   </section>
 </main>
@@ -212,6 +220,8 @@
 <script src="js/a11y.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/text2sign.js"></script>
+<script src="js/server.js"></script>
+<script src="js/grammar.js"></script>
 <script src="js/pwa.js"></script>
 <script src="js/main.js"></script>
 </body>

@@ -18,8 +18,8 @@ document.addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target
   if(e.code==='Space'){e.preventDefault();$('say').click()}else if(e.code==='Backspace')$('undo').click();else if(e.code==='Delete')$('clr').click()});
 
 /* ---------- Sozlamalarni eslab qolish ---------- */
-function saveSet(){store('ishora_set',{mode:S.mode,hold:S.hold,thr:S.thr,auto:S.auto,skel:S.skel,rate:S.rate,mv:S.mv,spell:S.spell,fps:S.fps,builtin:S.builtin,signer:S.signer,vibrate:S.vibrate,hc:S.hc,ts:S.ts})}
-function loadSet(){try{const o=JSON.parse(localStorage.getItem('ishora_set')||'null');if(!o)return;['mode','hold','thr','auto','skel','rate','mv','spell','fps','builtin','signer','vibrate','hc','ts'].forEach(k=>{if(k in o&&typeof o[k]===typeof S[k])S[k]=o[k]});
+function saveSet(){store('ishora_set',{mode:S.mode,hold:S.hold,thr:S.thr,auto:S.auto,skel:S.skel,rate:S.rate,mv:S.mv,spell:S.spell,fps:S.fps,builtin:S.builtin,signer:S.signer,vibrate:S.vibrate,hc:S.hc,ts:S.ts,server:S.server})}
+function loadSet(){try{const o=JSON.parse(localStorage.getItem('ishora_set')||'null');if(!o)return;['mode','hold','thr','auto','skel','rate','mv','spell','fps','builtin','signer','vibrate','hc','ts','server'].forEach(k=>{if(k in o&&typeof o[k]===typeof S[k])S[k]=o[k]});
   $('hd').value=S.hold/1000;$('hdv').textContent=(S.hold/1000).toFixed(1);$('sn').value=S.thr;$('auto').checked=S.auto;$('sk').checked=S.skel;$('rt').value=S.rate;$('mvs').value=S.mv;$('sp').checked=S.spell;$('fpsk').checked=S.fps;$('bik').checked=S.builtin;
   Object.keys(modes).forEach(k=>$(k).setAttribute('aria-pressed',modes[k]===S.mode))}catch(e){}}
 document.addEventListener('input',saveSet);document.addEventListener('change',saveSet);
