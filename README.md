@@ -60,7 +60,7 @@ Skriptlar `index.html` dagi tartibda yuklanadi, tartibni o'zgartirmang.
 - [x] 6-bosqich: gap tuzish (qoidalar bilan, bepul; server bo'lsa AI)
 - [x] 7-bosqich: server (kalitlar brauzerda emas, serverda; ruxsat etilgan sayt, so'rov chegarasi)
 - [x] 10-bosqich: maxfiylik siyosati, rozilik varag'i, birinchi ochilishdagi xabar, hamma ma'lumotni o'chirish
-- [x] 9-bosqich: avtomatik sinovlar (brauzerda 11 ta + server), GitHub Actions CI
+- [x] 9-bosqich: avtomatik sinovlar (brauzerda 12 ta + server), GitHub Actions CI
 - [x] 11-bosqich: avtomatik joylash, fikr bildirish, versiya, Play Store yo'riqnomasi (`docs/PLAY_STORE.md`)
 - [ ] Keyingi: haqiqiy ishoralarni yig'ish, keyin neyron model (TF.js)
 
@@ -91,7 +91,7 @@ npm ci
 npx playwright install chromium
 npm test
 ```
-Haqiqiy brauzerda 11 ta sinov o'tadi: ilova xatosiz ochilishi, gap tuzish, tanish, IndexedDB, XSS himoyasi, server va uning zaxirasi, ma'lumotni o'chirish, internetsiz ishlash, fikr bildirish.
+Haqiqiy brauzerda 12 ta sinov o'tadi: ilova xatosiz ochilishi, gap tuzish, tanish, IndexedDB, XSS himoyasi, server va uning zaxirasi, ma'lumotni o'chirish, internetsiz ishlash, fikr bildirish, suhbat oynasi.
 `node tests/check-syntax.mjs` esa barcha js fayllar `index.html` va `sw.js` ro'yxatida borligini tekshiradi. Server sinovlari: `npm run test:server`.
 
 ## Telefonga o'rnatish
