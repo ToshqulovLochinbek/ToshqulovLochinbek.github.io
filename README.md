@@ -38,6 +38,7 @@ So'ng brauzerda `http://localhost:8000` ni oching.
 | `js/feedback.js` | Fikr bildirish va ilova versiyasi (`FEEDBACK_EMAIL` ga manzilingizni yozing) |
 | `tests/`, `package.json` | Avtomatik sinovlar (Playwright) |
 | `.github/workflows/ci.yml` | GitHub'da sinov va GitHub Pages'ga joylash |
+| `docs/LUGAT.md` | Lug'at yig'ish yo'riqnomasi: qaysi so'zlardan boshlash, qanday yozib olish |
 | `docs/PLAY_STORE.md` | Google Play'ga chiqarish yo'riqnomasi |
 | `server/` | Cloudflare Worker: maxfiy kalitlarni saqlaydi (o'rnatish: `server/README.md`) |
 | `js/pwa.js` | Service worker'ni ulash, "O'rnatish" tugmasi |
@@ -62,7 +63,8 @@ Skriptlar `index.html` dagi tartibda yuklanadi, tartibni o'zgartirmang.
 - [x] 10-bosqich: maxfiylik siyosati, rozilik varag'i, birinchi ochilishdagi xabar, hamma ma'lumotni o'chirish
 - [x] 9-bosqich: avtomatik sinovlar (brauzerda 12 ta + server), GitHub Actions CI
 - [x] 11-bosqich: avtomatik joylash, fikr bildirish, versiya, Play Store yo'riqnomasi (`docs/PLAY_STORE.md`)
-- [ ] Keyingi: haqiqiy ishoralarni yig'ish, keyin neyron model (TF.js)
+- [x] Lug'at rejasi: ⭐ 1–6 guruhlar (75 ta eng kerakli so'z), "kerak" gaplari, `docs/LUGAT.md`
+- [ ] Keyingi: haqiqiy ishoralarni yig'ish (`docs/LUGAT.md`), keyin neyron model (TF.js)
 
 ## Tezlikni tekshirish
 Sozlamalar → "Tezlik ko'rsatkichi" ni yoqing. Kamera ustida `15 FPS · 40 ms · HandLandmarker (GPU)` kabi yozuv chiqadi:

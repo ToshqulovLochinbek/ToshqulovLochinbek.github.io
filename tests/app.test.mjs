@@ -55,7 +55,12 @@ test('gap tuzish qoidalari', async () => {
     [['ULAR', 'KECHA', 'QISHLOQ', 'KETMOQ'], 'Ular kecha qishloqqa ketdilar.'],
     [['U', 'HOZIR', 'UY', 'KELMOQ'], 'U hozir uyga kelyapti.'],
     [['MEN', 'NON', 'YEMOQ'], 'Men non yeyman.'],
-    [['U', 'KITOB', 'Oʻqimoq'], "U kitob o'qiydi."],   // tutuq belgisi har xil yozilsa ham ishlaydi
+    [['U', 'KITOB', 'Oʻqimoq'], "U kitob o'qiydi."],
+    [['MEN', 'YORDAM', 'KERAK'], 'Menga yordam kerak.'],
+    [['MEN', 'KASALXONA', 'BORMOQ', 'KERAK'], 'Men kasalxonaga borishim kerak.'],
+    [['SIZ', "O'QIMOQ", 'KERAK'], "Siz o'qishingiz kerak."],
+    [['U', 'DORI', 'KERAK', "YO'Q"], 'Unga dori kerak emas.'],
+    [['SIZ', 'YORDAM', 'KERAK', '?'], 'Sizga yordam kerakmi?'],   // tutuq belgisi har xil yozilsa ham ishlaydi
   ];
   for (const [g, want] of cases) assert.equal(await page.evaluate(g => buildSentence(g), g), want, g.join(' '));
   await ctx.close();

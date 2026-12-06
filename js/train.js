@@ -1,5 +1,14 @@
-/* ---------- Tayyor so'zlar to'plami ---------- */
+/* ---------- Tayyor so'zlar to'plami ----------
+   ⭐ guruhlar: suhbat uchun eng kerakli so'zlar, MUHIMLIGI bo'yicha tartiblangan. Lug'atni shulardan boshlang.
+   Fe'llar -moq shaklida (Bormoq), shunda "Gap tuzish" ularni to'g'ri tuslaydi: MEN BORMOQ -> Men boraman.
+   Batafsil: docs/LUGAT.md */
 const PACK={
+'⭐ 1. Asosiy suhbat':['Assalomu alaykum','Rahmat','Ha','Yo\'q','Tushundim','Tushunmadim','Iltimos','Kechirasiz','Men','Siz','U','Biz','Kerak','Yordam','Yana bir marta','Sekinroq','Yozib bering','Kutmoq','Savol','Xayr'],
+'⭐ 2. Shifoxona':['Shifokor','Og\'riq','Kasal','Bosh','Qorin','Tish','Isitma','Dori','Tez yordam','Allergiya','Qon','Homilador'],
+'⭐ 3. Do\'kon va pul':['Qancha','Pul','Narx','Sotib olmoq','Bermoq','Olmoq','Arzon','Qimmat','Karta','Naqd'],
+'⭐ 4. Yo\'l va transport':['Qayerda','Bormoq','Kelmoq','Bekat','Avtobus','Metro','Taksi','Chap','O\'ng','To\'g\'ri','Uy','Manzil'],
+'⭐ 5. Vaqt va savollar':['Nima','Kim','Qachon','Nega','Qanday','Hozir','Bugun','Ertaga','Kecha','Soat','Daqiqa'],
+'⭐ 6. Davlat idoralari':['Hujjat','Pasport','Ariza','Imzo','Navbat','Telefon raqam','Ism','Familiya','Ishlamoq','O\'qimoq'],
 'Salomlashish':['Assalomu alaykum','Xayrli tong','Xayr','Rahmat','Iltimos','Kechirasiz','Xush kelibsiz','Tanishganimdan xursandman'],
 'Oila':['Ona','Ota','Aka','Opa','Uka','Singil','Bobo','Buvi','Farzand','Do\'st'],
 'Raqamlar':['Bir','Ikki','Uch','To\'rt','Besh','Olti','Yetti','Sakkiz','To\'qqiz','O\'n'],

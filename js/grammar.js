@@ -13,6 +13,8 @@ const GR={
   pres:{1:'man',2:'san',3:'di',4:'miz',5:'siz',6:'di'},
   past:{1:'m',2:'ng',3:'',4:'k',5:'ngiz',6:''},
   cop:{1:'man',2:'san',3:'',4:'miz',5:'siz',6:''},
+  dat:{men:'menga',sen:'senga',u:'unga',biz:'bizga',siz:'sizga',ular:'ularga'},
+  poss:{1:'im',2:'ing',3:'i',4:'imiz',5:'ingiz',6:'lari'},
   past_t:['kecha','o\'tgan','avval','oldin','bayagi'],
   cont_t:['hozir'],
   neg:['yo\'q','emas','-'],
@@ -38,6 +40,19 @@ function buildSentence(glosses){
   const isQ=w.some(x=>GR.q.includes(x)),isNeg=w.some(x=>GR.neg.includes(x));
   w=w.filter(x=>!GR.q.includes(x)&&!GR.neg.includes(x));
   if(!w.length)return'';
+  // "kerak" gaplari: MEN YORDAM KERAK -> Menga yordam kerak; MEN BORMOQ KERAK -> Men borishim kerak
+  const ki=w.indexOf('kerak');
+  if(ki>=0){
+    let rest=w.filter((_,i)=>i!==ki);const pj=rest.findIndex(x=>x in GR.pron),pp=pj>=0?GR.pron[rest[pj]]:1;
+    let vj=-1;for(let i=rest.length-1;i>=0;i--)if(verbStem(rest[i])){vj=i;break}
+    if(vj>=0){const st=verbStem(rest[vj]),v=st+(endsVowel(st)?'sh':'ish')+GR.poss[pp];
+      // o'qi+sh+im -> o'qishim; bor+ish+im -> borishim; 3-shaxs: borishi
+      rest=rest.filter((_,i)=>i!==vj);
+      if(GR.motion.includes(st))for(let i=rest.length-1;i>=0;i--){const x=rest[i];if(x in GR.pron||GR.time.includes(x)||/(ga|ka|qa)$/.test(x))continue;rest[i]=dative(x);break}
+      rest.push(v)}
+    else if(pj>=0)rest[pj]=GR.dat[rest[pj]];
+    let s=[...rest,'kerak'+(isNeg?' emas':'')+(isQ?'mi':'')].join(' ');
+    return s.charAt(0).toUpperCase()+s.slice(1)+(isQ?'?':'.')}
   const tense=w.some(x=>GR.past_t.includes(x))?'past':w.some(x=>GR.cont_t.includes(x))?'cont':'pres';
   const pi=w.findIndex(x=>x in GR.pron),p=pi>=0?GR.pron[w[pi]]:1;   // ega yo'q bo'lsa: "men" (ishora ko'rsatuvchi o'zi haqida)
   let vi=-1;for(let i=w.length-1;i>=0;i--)if(verbStem(w[i])){vi=i;break}
