@@ -38,6 +38,7 @@ So'ng brauzerda `http://localhost:8000` ni oching.
 | `js/feedback.js` | Fikr bildirish va ilova versiyasi (`FEEDBACK_EMAIL` ga manzilingizni yozing) |
 | `tests/`, `package.json` | Avtomatik sinovlar (Playwright) |
 | `.github/workflows/ci.yml` | GitHub'da sinov va GitHub Pages'ga joylash |
+| `docs/REJA.md` | Rivojlanish rejasi: 4 bosqich, vazifalar va o'lchovlar |
 | `docs/LUGAT.md` | Lug'at yig'ish yo'riqnomasi: qaysi so'zlardan boshlash, qanday yozib olish |
 | `docs/PLAY_STORE.md` | Google Play'ga chiqarish yo'riqnomasi |
 | `server/` | Cloudflare Worker: maxfiy kalitlarni saqlaydi (o'rnatish: `server/README.md`) |
@@ -50,6 +51,8 @@ So'ng brauzerda `http://localhost:8000` ni oching.
 Skriptlar `index.html` dagi tartibda yuklanadi, tartibni o'zgartirmang.
 
 ## Reja holati
+Keyingi rivojlanish rejasi: [`docs/REJA.md`](docs/REJA.md).
+
 - [x] 0-bosqich: fayllarga ajratish, git
 - [x] 1-bosqich: bug'lar (XSS, xotira oqishi, jim yo'qolgan saqlash, import tekshiruvi, yozib olishni bekor qilish)
 - [x] 2-bosqich: tezlik (FPS cheklovi, moslashuvchan tezlik, HandLandmarker GPU, 4x tez classify, fon rejimida pauza)
