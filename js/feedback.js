@@ -2,7 +2,7 @@
    Ilova hech narsani o'zi yubormaydi: foydalanuvchi matnni o'zi ko'radi va o'zi jo'natadi
    (email ilovasi orqali yoki nusxa olib, istalgan joyga). */
 const APP_VERSION='1.0.0';
-const FEEDBACK_EMAIL='';   // ← o'z manzilingizni yozing, masalan 'ishora.tarjimon@example.com'
+const FEEDBACK_EMAIL='toshqulovlochinbek92@gmail.com';
 const FB_KIND={bug:'Xato',idea:'Taklif',sign:'Ishora noto\'g\'ri tanildi',other:'Boshqa'};
 
 function fbText(){
