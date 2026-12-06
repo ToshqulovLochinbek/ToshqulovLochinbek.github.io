@@ -92,10 +92,9 @@ const distD=(a,b)=>{let t=0;for(let i=0;i<a.length;i++){const e=a[i]-b[i];t+=e*e
 function segment(seg){const d=desc(seg),r=S.dr;
   if(r){const q={id:uid(),l:r.l,d,sg:S.signer||'self',ss:r.ss};S.dyn.push(q);r.n++;saveDyn([q]);
     if(r.n>=r.max){S.dr=null;$('recmsg').textContent='"'+r.l+'" harakatli ishorasi saqlandi.'}else $('recmsg').textContent='Yozildi '+r.n+'/'+r.max+'. To\'xtab, yana takrorlang.';return}
-  const sc={};S.dyn.forEach(q=>(sc[q.l]=sc[q.l]||[]).push(distD(d,q.d)));let b=null,sd=null;
-  for(const l in sc){const a=sc[l].sort((x,y)=>x-y),m=a.slice(0,3).reduce((x,y)=>x+y,0)/Math.min(3,a.length);
-    if(!b||m<b.d){sd=b;b={l,d:m}}else if(!sd||m<sd.d)sd={l,d:m}}
-  if(b&&b.d<=S.thr*1.4&&!(sd&&b.d/sd.d>.9)){addWord(b.l);if(typeof fixNote==='function')fixNote('dyn',S.words[S.words.length-1],d);notifyHit()}}
+  // eski usul + (tanlangan bo'lsa) neyron model: js/nn.js
+  const l=classifyDynFull(S.dyn,nnActive('dyn'),d);
+  if(l){addWord(l);if(typeof fixNote==='function')fixNote('dyn',S.words[S.words.length-1],d);notifyHit()}}
 $('rdyn').onclick=()=>{const l=readLabel();if(!l)return;
   if(!l){$('recmsg').textContent='Avval ishora ma\'nosini yozing.';return}
   if(!S.running){$('recmsg').textContent='Avval kamerani yoqing.';return}

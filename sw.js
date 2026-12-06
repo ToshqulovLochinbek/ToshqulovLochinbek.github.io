@@ -6,7 +6,7 @@
      AVVAL KESHDAN (cache-first). ~10 MB faqat bir marta yuklanadi, keyin kamera tez yoqiladi.
    - Qolganlari (Azure ovozi, tashqi videolar): service worker aralashmaydi.
    Fayllar ro'yxati o'zgarsa yoki keshni tozalash kerak bo'lsa, VERSION ni oshiring. */
-const VERSION = 'v13';
+const VERSION = 'v14';
 const APP = 'ishora-app-' + VERSION;
 const MODELS = 'ishora-models-v1';
 const SHELL = [

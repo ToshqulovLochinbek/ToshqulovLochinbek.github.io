@@ -307,3 +307,40 @@ test('neyron model: o\'rganadi, eski usul bilan solishtiriladi, saqlanadi, ishti
   assert.deepEqual(errors, []);
   await ctx.close();
 });
+
+test('neyron model: harakatli ishoralarni ham o\'rganadi va jonli tanishda ishlatadi', async () => {
+  const { ctx, page, errors } = await open();
+  await page.evaluate(async () => {
+    let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    // 4 xil harakat: aylana, chiziq, zigzag, yoy. Odamlar tezligi (g), burchagi (th) va kattaligi (k) bilan farq qiladi
+    const paths = [t => [Math.cos(t * 6.28) - 1, Math.sin(t * 6.28)], t => [t * 2, t], t => [t * 2, (Math.floor(t * 4) % 2) * .6], t => [t * 2, -Math.sin(t * 3.14) * 1.2]];
+    const tips = paths.map(() => Array.from({ length: 10 }, () => rnd() * 2 - 1));
+    window.dynOf = (c, th, k, g) => { const d = [], co = Math.cos(th), si = Math.sin(th);
+      for (let i = 0; i < 12; i++) { const [x, y] = paths[c](Math.pow(i / 11, g));
+        d.push((x * co - y * si) * k + (rnd() - .5) * .05, (x * si + y * co) * k + (rnd() - .5) * .05, ...tips[c].map(v => v * .5 + (rnd() - .5) * .05)); }
+      return d; };
+    const people = [{ id: 'q1', th: -.2, k: .9, g: .8 }, { id: 'q2', th: 0, k: 1, g: 1 }, { id: 'q3', th: .2, k: 1.1, g: 1.25 }];
+    S.samples = []; S.dyn = [];
+    for (const p of people) for (let c = 0; c < 4; c++) for (let s = 0; s < 2; s++) for (let r = 0; r < 6; r++)
+      S.dyn.push({ id: uid(), l: 'HARAKAT' + c, d: dynOf(c, p.th, p.k, p.g), sg: p.id, ss: p.id + c + s });
+    S.thr = .8; S.ver++;
+  });
+  await page.click('[data-t="lx"]'); await page.click('#nnb');
+  await page.waitForFunction(() => !NN.busy && NN.models, null, { timeout: 60000 });
+  const info = await page.evaluate(() => NN.info);
+  assert.equal(info.mode, 'cross'); assert.ok(info.dtot > 0); assert.equal(info.tot, 0);
+  assert.ok(info.dnn >= .8, 'harakatli ishoralar uchun neyron model yangi odamda yaxshi tanishi kerak: ' + info.dnn);
+  assert.match(await page.textContent('#nnr'), /Harakatli \(4 ta\): eski usul \d+%, neyron \d+%/);
+  // Jonli tanish: kamera harakat izini topganda neyron model ishlatiladi (yangi odam: boshqa tezlik va burchak)
+  const words = await page.evaluate(() => { S.rec = 'nn'; S.words = []; S.dr = null;
+    const d = dynOf(3, .12, 1.05, 1.15);
+    const desc0 = window.desc, pred0 = window.nnPredict; let used = 0;
+    window.desc = () => d; window.nnPredict = (m, x) => { if (m.inp === 144) used++; return pred0(m, x); };
+    segment(new Array(10).fill({})); window.desc = desc0; window.nnPredict = pred0;
+    return { w: S.words, used }; });
+  assert.deepEqual(words.w, ['HARAKAT3']); assert.equal(words.used, 1, 'neyron model ishlatilishi kerak');
+  // Ishoraga umuman o'xshamagan harakat rad etiladi
+  assert.equal(await page.evaluate(() => classifyDynFull(S.dyn, NN.models, Array(144).fill(3))), null);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});

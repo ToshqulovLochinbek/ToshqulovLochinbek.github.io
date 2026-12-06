@@ -94,9 +94,11 @@ $('sstart').onclick=runSession;
    Bu "tizim yangi odamni qanchalik taniydi" degan savolga javob beradi.
    Bitta ishtirokchi bo'lsa: har bir ishoraning oxirgi seansi sinov uchun ajratiladi (natija optimistik). */
 function pickEven(a,n){if(a.length<=n)return a;const r=[];for(let i=0;i<n;i++)r.push(a[Math.floor(i*a.length/n)]);return r}
+let DYN_D=Infinity;   // oxirgi tekshiruvda eng yaqin harakatli ishoragacha masofa (neyron model uchun "bu umuman ishorami?")
 function classifyDynWith(pool,d){const sc={};pool.forEach(q=>(sc[q.l]=sc[q.l]||[]).push(distD(d,q.d)));let b=null,sd=null;
   for(const l in sc){const a=sc[l].sort((x,y)=>x-y),m=a.slice(0,3).reduce((x,y)=>x+y,0)/Math.min(3,a.length);
     if(!b||m<b.d){sd=b;b={l,d:m}}else if(!sd||m<sd.d)sd={l,d:m}}
+  DYN_D=b?b.d:Infinity;
   return b&&b.d<=S.thr*1.4&&!(sd&&b.d/sd.d>.9)?b.l:null}
 
 // O'rgatish/sinov bo'linmalari: har bir ishtirokchi navbat bilan chetda qoldiriladi (yoki bitta odam bo'lsa, oxirgi seans)

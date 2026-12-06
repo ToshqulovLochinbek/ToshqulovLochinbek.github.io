@@ -12,11 +12,16 @@
    "Avtomatik" rejimda neyron model faqat sinovda eski usuldan kamida 2% yaxshi bo'lsa ishlatiladi.
 
    Hammasi shu qurilmada bajariladi va saqlanadi. Ishtirokchi o'chirilsa, model ham o'chiriladi
-   (u o'sha odamning ma'lumotidan o'rgangan). Harakatli ishoralar hozircha eski usulda qoladi. */
+   (u o'sha odamning ma'lumotidan o'rgangan).
+
+   Harakatli ishoralar uchun alohida model: kirishi 12 kadrlik harakat izi (har kadrda bilak yo'li va
+   barmoq uchlari, 144 son). O'rgatishda iz buriladi, kattalashtiriladi va tezligi o'zgartiriladi
+   (bir odam tez, boshqasi sekin ko'rsatadi). */
 const NN={models:null,info:null,busy:false};
-const NN_MIN=.6;
-const NN_MARGIN=.02;         // "Avtomatik": neyron model kamida 2% yaxshi bo'lsagina tanlanadi (kichik farq tasodif bo'lishi mumkin)            // shundan kam ishonch bo'lsa, javob berilmaydi
-const NN_CFG={hidden:64,epochs:30,batch:32,lr:.003,l2:1e-4,perGroup:10};
+const NN_MIN=.6;             // shundan kam ishonch bo'lsa, javob berilmaydi
+const NN_MARGIN=.02;         // "Avtomatik": neyron model kamida 2% yaxshi bo'lsagina tanlanadi (kichik farq tasodif bo'lishi mumkin)
+const NN_CFG={hidden:64,epochs:30,dynEpochs:60,batch:32,lr:.003,l2:1e-4,perGroup:10};
+const DYN_LEN=144;
 
 function gauss(){let u=0;while(!u)u=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*Math.random())}
 function nnNew(inp,out,h){
@@ -26,7 +31,7 @@ function nnNew(inp,out,h){
   for(let i=0;i<m.W1.length;i++)m.W1[i]=gauss()*s1;
   for(let i=0;i<m.W2.length;i++)m.W2[i]=gauss()*s2;
   return m}
-function nnValid(m){return!!m&&[63,126].includes(m.inp)&&m.h>0&&m.h<=512&&Array.isArray(m.labels)&&m.labels.length===m.out&&m.out>=2
+function nnValid(m){return!!m&&[63,126,DYN_LEN].includes(m.inp)&&m.h>0&&m.h<=512&&Array.isArray(m.labels)&&m.labels.length===m.out&&m.out>=2
   &&m.labels.every(okLabel)&&m.W1 instanceof Float32Array&&m.W1.length===m.h*m.inp&&m.W2 instanceof Float32Array&&m.W2.length===m.out*m.h
   &&m.b1 instanceof Float32Array&&m.b1.length===m.h&&m.b2 instanceof Float32Array&&m.b2.length===m.out
   &&m.mu instanceof Float32Array&&m.mu.length===m.inp&&m.sd instanceof Float32Array&&m.sd.length===m.inp}
@@ -49,21 +54,28 @@ function nnAug(f,out){
     for(let i=o;i<o+63;i+=3){const x=f[i],y=f[i+1],z=f[i+2];
       out[i]=(x*c-y*s)*k+(Math.random()-.5)*.06;out[i+1]=(x*s+y*c)*k+(Math.random()-.5)*.06;out[i+2]=z*k+(Math.random()-.5)*.06}}
   return out}
+// Harakat izini o'zgartirish: burish, kattalashtirish, tezlikni o'zgartirish (vaqtni cho'zish/siqish), shovqin
+function nnAugDyn(d,out){const th=(Math.random()-.5)*.5,c=Math.cos(th),s=Math.sin(th),k=.9+Math.random()*.2,g=Math.exp((Math.random()-.5)*.5);
+  for(let i=0;i<12;i++){const p=11*Math.pow(i/11,g),a=Math.floor(p),b=Math.min(11,a+1),w=p-a;
+    for(let j=0;j<12;j+=2){const x=d[a*12+j]*(1-w)+d[b*12+j]*w,y=d[a*12+j+1]*(1-w)+d[b*12+j+1]*w;
+      out[i*12+j]=(x*c-y*s)*k+(Math.random()-.5)*.06;out[i*12+j+1]=(x*s+y*c)*k+(Math.random()-.5)*.06}}
+  return out}
 
 function adam(W,g,M,V,t,lr,B,l2){const c1=1-.9**t,c2=1-.999**t;
   for(let i=0;i<W.length;i++){const gi=g[i]/B+l2*W[i];M[i]=.9*M[i]+.1*gi;V[i]=.999*V[i]+.001*gi*gi;
     W[i]-=lr*(M[i]/c1)/(Math.sqrt(V[i]/c2)+1e-8);g[i]=0}}
 
 const nnYield=()=>new Promise(r=>setTimeout(r,0));
-/* Bitta uzunlik (1 yoki 2 qo'l) uchun model. Kamida 2 xil ishora kerak. */
+/* Bitta model: qo'l holati (key 'f', 63 yoki 126 son) yoki harakat izi (key 'd', 144 son). Kamida 2 xil ishora kerak. */
 async function nnTrainOne(list,len,opt={}){
-  const epochs=opt.epochs||NN_CFG.epochs,H=NN_CFG.hidden,B=NN_CFG.batch;
+  const key=opt.key||'f',aug=key==='d'?nnAugDyn:nnAug;
+  const epochs=opt.epochs||(key==='d'?NN_CFG.dynEpochs:NN_CFG.epochs),H=NN_CFG.hidden,B=NN_CFG.batch;
   // Bitta yozuvdan ko'pi bilan 10 kadr: ketma-ket kadrlar deyarli bir xil, ko'pi faqat vaqtni oladi
-  const g={};list.forEach(q=>{if(q.f.length!==len)return;const k=q.l+'|'+(q.sg||'self')+'|'+(q.ss||q.id);(g[k]=g[k]||[]).push(q)});
+  const g={};list.forEach(q=>{if(q[key].length!==len)return;const k=q.l+'|'+(q.sg||'self')+'|'+(q.ss||q.id);(g[k]=g[k]||[]).push(q)});
   const data=Object.values(g).flatMap(a=>pickEven(a,NN_CFG.perGroup));
   const labels=[...new Set(data.map(q=>q.l))].sort();
   if(labels.length<2)return null;
-  const li=new Map(labels.map((l,i)=>[l,i])),X=data.map(q=>q.f),Y=data.map(q=>li.get(q.l)),N=X.length,K=labels.length;
+  const li=new Map(labels.map((l,i)=>[l,i])),X=data.map(q=>q[key]),Y=data.map(q=>li.get(q.l)),N=X.length,K=labels.length;
   const m=nnNew(len,K,H);m.labels=labels;
   // har bir son uchun o'rtacha va tarqoqlik (normallashtirish)
   for(const f of X)for(let i=0;i<len;i++)m.mu[i]+=f[i]/N;
@@ -79,7 +91,7 @@ async function nnTrainOne(list,len,opt={}){
   for(let e=0;e<epochs;e++){
     for(let i=N-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
     for(let s=0;s<N;s+=B){const end=Math.min(N,s+B);
-      for(let r=s;r<end;r++){const n=order[r];nnNorm(m,nnAug(X[n],xa),x);nnForward(m,x,hb,pb);
+      for(let r=s;r<end;r++){const n=order[r];nnNorm(m,aug(X[n],xa),x);nnForward(m,x,hb,pb);
         const w=cw[Y[n]];dh.fill(0);
         for(let k=0;k<K;k++){const d=(pb[k]-(k===Y[n]?1:0))*w,o=k*H;gb2[k]+=d;
           for(let j=0;j<H;j++){gW2[o+j]+=d*hb[j];dh[j]+=d*m.W2[o+j]}}
@@ -89,8 +101,10 @@ async function nnTrainOne(list,len,opt={}){
       if(performance.now()-last>30){await nnYield();last=performance.now()}}
     if(opt.onEpoch)opt.onEpoch((e+1)/epochs)}
   return m}
-async function nnTrain(list,opt={}){const out={};let any=false;
-  for(const len of[63,126]){const m=await nnTrainOne(list,len,opt);if(m){out[len]=m;any=true}}
+// Hamma modellar: '63' va '126' (qo'l holati), 'dyn' (harakatli)
+async function nnTrain(list,dyn,opt={}){const out={};let any=false;
+  for(const len of[63,126]){const m=await nnTrainOne(list,len,opt.static||{});if(m){out[len]=m;any=true}}
+  const d=await nnTrainOne(dyn,DYN_LEN,{key:'d',...(opt.dyn||{})});if(d){out.dyn=d;any=true}
   return any?out:null}
 
 /* Tanish: eski usul + neyron model.
@@ -102,20 +116,34 @@ function classifyFull(idx,models,f,lm,n,useBuiltin){
   const p=nnPredict(m,f);
   if(p.c>=NN_MIN&&KNN_D<=S.thr*1.5)return{l:p.l,c:p.c,src:'neyron'};
   return k&&!m.labels.includes(k.l)?k:null}
-function nnActive(){if(!NN.models)return null;
-  return S.rec==='nn'||(S.rec==='auto'&&NN.info&&NN.info.better)?NN.models:null}
+// Harakatli ishora: xuddi shunday, faqat harakat izi bilan
+function classifyDynFull(pool,models,d){
+  const k=classifyDynWith(pool,d),m=models&&models.dyn;
+  if(!m)return k;
+  const p=nnPredict(m,d);
+  if(p.c>=NN_MIN&&DYN_D<=S.thr*1.4*1.5)return p.l;
+  return k&&!m.labels.includes(k)?k:null}
+// kind: 'static' yoki 'dyn'. Har biri o'z sinov natijasiga qarab alohida tanlanadi
+function nnActive(kind='static'){if(!NN.models)return null;const i=NN.info||{};
+  return S.rec==='nn'||(S.rec==='auto'&&(kind==='dyn'?i.betterDyn:i.better))?NN.models:null}
 
 /* Halol solishtirish: har bir bo'linmada model faqat o'rgatish qismidan o'rganadi */
 async function nnCompare(onProgress){
-  const{folds,people}=makeFolds();let kOk=0,nOk=0,tot=0;
+  const{folds,people}=makeFolds();let kOk=0,nOk=0,tot=0,dkOk=0,dnOk=0,dtot=0;const F=folds.length+1;
   for(let fi=0;fi<folds.length;fi++){const f=folds[fi];
     const known=new Set(f.train.map(q=>q.l)),groups=testGroups(f.test).filter(g=>known.has(g[0].l));
-    if(!groups.length)continue;
-    const idx=buildIndex(f.train),models=await nnTrain(f.train,{epochs:15,onEpoch:p=>onProgress((fi+p)/(folds.length+1))});
+    const dknown=new Set(f.dtrain.map(q=>q.l)),dtest=f.dtest.filter(q=>dknown.has(q.l));
+    if(!groups.length&&!dtest.length)continue;
+    const idx=buildIndex(f.train),models=await nnTrain(groups.length?f.train:[],dtest.length?f.dtrain:[],{
+      static:{epochs:15,onEpoch:p=>onProgress((fi+p*.5)/F)},dyn:{epochs:30,onEpoch:p=>onProgress((fi+.5+p*.5)/F)}});
     for(const g of groups)for(const q of g){const l=q.l;tot++;
       const a=classifyWith(idx,q.f,null,1,false);if(a&&a.l===l)kOk++;
-      const b=classifyFull(idx,models,q.f,null,1,false);if(b&&b.l===l)nOk++}}
-  return{tot,knn:tot?kOk/tot:null,nn:tot?nOk/tot:null,mode:people.length>=2?'cross':'self',people:people.length}}
+      const b=classifyFull(idx,models,q.f,null,1,false);if(b&&b.l===l)nOk++}
+    for(const q of dtest){dtot++;
+      if(classifyDynWith(f.dtrain,q.d)===q.l)dkOk++;
+      if(classifyDynFull(f.dtrain,models,q.d)===q.l)dnOk++}}
+  return{tot,knn:tot?kOk/tot:null,nn:tot?nOk/tot:null,dtot,dknn:dtot?dkOk/dtot:null,dnn:dtot?dnOk/dtot:null,
+    mode:people.length>=2?'cross':'self',people:people.length}}
 
 async function nnSave(){if(!DB.ok)return;
   try{await idbTx(['meta'],'readwrite',t=>NN.models?t.objectStore('meta').put({k:'nn',v:{info:NN.info,models:NN.models}}):t.objectStore('meta').delete('nn'))}
@@ -123,35 +151,39 @@ async function nnSave(){if(!DB.ok)return;
 async function nnLoad(){
   if(DB.ok)try{const r=await idbTx(['meta'],'readonly',t=>idbReq(t.objectStore('meta').get('nn')));
     const v=r&&r.v,ms=v&&v.models;
-    if(ms&&Object.keys(ms).length&&Object.entries(ms).every(([k,m])=>nnValid(m)&&+k===m.inp)){NN.models=ms;NN.info=v.info||null}}
+    if(ms&&Object.keys(ms).length&&Object.entries(ms).every(([k,m])=>nnValid(m)&&(k==='dyn'?m.inp===DYN_LEN:+k===m.inp))){NN.models=ms;NN.info=v.info||null}}
     catch(e){console.warn('Model yuklanmadi:',e)}
   $('nnm').value=S.rec;nnStatus()}
 // Ishtirokchi o'chirilganda: model uning ma'lumotidan o'rgangan, shuning uchun u ham o'chiriladi
 async function nnDrop(){if(!NN.models&&!NN.info)return;NN.models=null;NN.info=null;await nnSave();nnStatus()}
 
+const nLabels=a=>new Set(a.map(q=>q.l)).size;
 function nnStatus(){const el=$('nnr');if(!el)return;
   if(NN.busy)return;
-  if(!NN.models){el.textContent='Model hali o\'rgatilmagan. Kamida 2 xil qo\'l holati ishorasi kerak.';return}
-  const i=NN.info||{},pct=x=>x==null?'?':Math.round(x*100)+'%',use=!!nnActive();
-  const stale=i.count!==S.samples.length;
-  el.textContent='O\'rgatilgan: '+(i.date?new Date(i.date).toLocaleDateString('uz-UZ'):'?')+', '+(i.labels||'?')+' ta ishora. '
-    +(i.tot?'Sinov ('+(i.mode==='cross'?'yangi odamda, '+i.people+' kishi':'bitta odam, oxirgi seans')+'): eski usul '+pct(i.knn)+', neyron '+pct(i.nn)+'. '
-      :'Solishtirish uchun ma\'lumot yetarli emas (har bir ishorani 2 seansda yozing yoki ikkinchi ishtirokchini qo\'shing). ')
-    +'Hozir ishlatilmoqda: '+(use?'neyron model':'eski usul')+'.'
+  if(!NN.models){el.textContent='Model hali o\'rgatilmagan. Kamida 2 xil ishora kerak (qo\'l holati yoki harakatli).';return}
+  const i=NN.info||{},pct=x=>x==null?'?':Math.round(x*100)+'%',M=NN.models;
+  const how=i.mode==='cross'?'yangi odamda, '+i.people+' kishi':'bitta odam, oxirgi seans';
+  const part=(name,has,tot,k,n,kind)=>has?name+': '+(tot?'eski usul '+pct(k)+', neyron '+pct(n):'solishtirishga ma\'lumot yetarli emas')
+    +' → '+(nnActive(kind)?'neyron':'eski usul')+'.':'';
+  const stale=i.count!==S.samples.length||(i.dcount||0)!==S.dyn.length;
+  el.textContent='O\'rgatilgan: '+(i.date?new Date(i.date).toLocaleDateString('uz-UZ'):'?')+'. Sinov ('+how+'). '
+    +[part('Qo\'l holati ('+(i.labels||0)+' ta)',M[63]||M[126],i.tot,i.knn,i.nn,'static'),
+      part('Harakatli ('+(i.dlabels||0)+' ta)',M.dyn,i.dtot,i.dknn,i.dnn,'dyn')].filter(Boolean).join(' ')
+    +(i.tot||i.dtot?'':' Solishtirish uchun har bir ishorani 2 seansda yozing yoki ikkinchi ishtirokchini qo\'shing.')
     +(stale?' ⚠️ Model o\'rgatilgandan keyin ishoralar o\'zgardi: qayta o\'rgating.':'')}
 
 async function nnRun(){
   if(NN.busy)return;
-  if(new Set(S.samples.map(q=>q.l)).size<2){flash('Neyron model uchun kamida 2 xil qo\'l holati ishorasini yozing.');return}
+  if(nLabels(S.samples)<2&&nLabels(S.dyn)<2){flash('Neyron model uchun kamida 2 xil ishorani yozing.');return}
   NN.busy=true;$('nnb').disabled=true;$('nnbar').hidden=false;setW('nnp',0);$('nnr').textContent='O\'rgatilmoqda... (telefonda bir necha soniya)';
   try{
     const cmp=await nnCompare(p=>setW('nnp',p));
-    const fold=Math.max(1,makeFolds().folds.length);
-    const models=await nnTrain(S.samples,{onEpoch:p=>setW('nnp',(fold+p)/(fold+1))});
+    const fold=Math.max(1,makeFolds().folds.length),F=fold+1;
+    const models=await nnTrain(S.samples,S.dyn,{static:{onEpoch:p=>setW('nnp',(fold+p*.5)/F)},dyn:{onEpoch:p=>setW('nnp',(fold+.5+p*.5)/F)}});
     if(!models){flash('O\'rgatish uchun ma\'lumot yetarli emas.');return}
     NN.models=models;
-    NN.info={date:Date.now(),count:S.samples.length,labels:new Set(S.samples.map(q=>q.l)).size,...cmp,
-      better:cmp.tot>0&&cmp.nn>=cmp.knn+NN_MARGIN};
+    NN.info={date:Date.now(),count:S.samples.length,labels:nLabels(S.samples),dcount:S.dyn.length,dlabels:nLabels(S.dyn),...cmp,
+      better:cmp.tot>0&&cmp.nn>=cmp.knn+NN_MARGIN,betterDyn:cmp.dtot>0&&cmp.dnn>=cmp.dknn+NN_MARGIN};
     await nnSave();setW('nnp',1)}
   finally{NN.busy=false;$('nnb').disabled=false;$('nnbar').hidden=true;nnStatus()}}
 
