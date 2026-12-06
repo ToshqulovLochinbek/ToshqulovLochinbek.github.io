@@ -256,3 +256,54 @@ test('"Noto\'g\'ri tanildi": so\'z almashtiriladi va ilova undan o\'rganadi', as
   assert.deepEqual(errors, []);
   await ctx.close();
 });
+
+test('neyron model: o\'rganadi, eski usul bilan solishtiriladi, saqlanadi, ishtirokchi bilan o\'chadi', async () => {
+  const { ctx, page, errors } = await open();
+  page.on('dialog', d => d.accept());
+  await page.evaluate(async () => {
+    // 3 ishtirokchi x 4 ishora x 2 seans. Har bir odam qo'lini o'zicha biroz buradi va boshqacha kattalikda ko'rsatadi.
+    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const base = Array.from({ length: 4 }, () => Array.from({ length: 63 }, () => rnd() * 2 - 1));
+    window.base = base;
+    const people = [{ id: 'p1', th: -.18, k: .92 }, { id: 'p2', th: 0, k: 1 }, { id: 'p3', th: .18, k: 1.08 }];
+    window.shape = (c, th, k, noise) => { const b = base[c], f = new Array(63), co = Math.cos(th), si = Math.sin(th);
+      for (let i = 0; i < 63; i += 3) { f[i] = (b[i] * co - b[i + 1] * si) * k + (rnd() - .5) * noise; f[i + 1] = (b[i] * si + b[i + 1] * co) * k + (rnd() - .5) * noise; f[i + 2] = b[i + 2] * k + (rnd() - .5) * noise; }
+      return f; };
+    S.samples = []; S.signers = [];
+    for (const p of people) {
+      S.signers.push({ id: p.id, code: p.id.toUpperCase(), hand: 'R', exp: 'ona', consent: Date.now() });
+      await saveSigner(S.signers.at(-1));
+      for (let c = 0; c < 4; c++) for (let s = 0; s < 2; s++) for (let i = 0; i < 20; i++)
+        S.samples.push({ id: uid(), l: 'ISHORA' + c, f: shape(c, p.th, p.k, .05), sg: p.id, ss: p.id + c + s });
+    }
+    await saveSamples(S.samples, []);
+    S.builtin = false; S.thr = .8; S.ver++;
+  });
+  await page.click('[data-t="lx"]'); await page.click('#nnb');
+  await page.waitForFunction(() => !NN.busy && NN.models, null, { timeout: 60000 });
+  const info = await page.evaluate(() => NN.info);
+  assert.equal(info.mode, 'cross'); assert.equal(info.people, 3); assert.ok(info.tot > 0);
+  assert.ok(info.nn >= .8, 'neyron model yangi odamda yaxshi tanishi kerak: ' + info.nn);
+  assert.match(await page.textContent('#nnr'), /eski usul \d+%, neyron \d+%/);
+
+  // Tanlangan bo'lsa, tanish neyron model orqali ishlaydi; ishora bo'lmagan qo'l holati rad etiladi
+  const r = await page.evaluate(() => { S.rec = 'nn';
+    return { a: classify(shape(2, .1, 1.03, .05), null, 1), junk: classify(Array(63).fill(4), null, 1) }; });
+  assert.equal(r.a?.l, 'ISHORA2'); assert.equal(r.a?.src, 'neyron'); assert.equal(r.junk, null);
+  // Eski usul tanlansa, neyron model ishlatilmaydi
+  assert.notEqual(await page.evaluate(() => { S.rec = 'knn'; return classify(shape(2, 0, 1, .05), null, 1)?.src; }), 'neyron');
+
+  // Qayta ochilganda model bazadan yuklanadi
+  await page.reload(); await page.waitForFunction(() => typeof NN !== 'undefined' && NN.models, null, { timeout: 10000 });
+  assert.equal(await page.evaluate(() => NN.info.people), 3);
+
+  // Ishtirokchi rozilikni qaytarib olsa, model ham o'chiriladi
+  await page.click('[data-t="tn"]'); await page.selectOption('#sgsel', 'p2');
+  await page.click('#sgdel');
+  await page.waitForFunction(() => NN.models === null);
+  for (let i = 0; i < 50 && await page.evaluate(() => idbTx(['meta'], 'readonly', t => idbReq(t.objectStore('meta').get('nn')))); i++) await page.waitForTimeout(100);
+  await page.reload(); await page.waitForTimeout(500);
+  assert.equal(await page.evaluate(() => NN.models), null);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});

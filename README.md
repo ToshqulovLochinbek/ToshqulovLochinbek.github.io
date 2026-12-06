@@ -26,6 +26,7 @@ So'ng brauzerda `http://localhost:8000` ni oching.
 | `js/vidtrain.js` | Videodan o'rgatish: video kadrlaridan qo'l holati / harakatli ishora namunalari |
 | `js/camera.js` | Kamera, tezlik boshqaruvi (FPS), harakatli ishoralar |
 | `js/correct.js` | "Noto'g'ri tanildi": oxirgi so'zni bir bosishda tuzatish; ilova tuzatishdan shu qurilmada o'rganadi |
+| `js/nn.js` | Neyron model (qo'l holati ishoralari): telefonda o'rgatish, eski usul bilan halol solishtirish, saqlash |
 | `js/chat.js` | Suhbat oynasi: ikki tomon gaplari, yozib gapirish, butun ekranda katta matn |
 | `js/conversation.js` | Tez iboralar, nutq → matn (ilovaning o'z ovozi yozilmaydi) |
 | `js/a11y.js` | Qulaylik: titrash, yashil ramka, yuqori kontrast, matn o'lchami |
@@ -97,7 +98,7 @@ npm ci
 npx playwright install chromium
 npm test
 ```
-Haqiqiy brauzerda 13 ta sinov o'tadi: ilova xatosiz ochilishi, gap tuzish, tanish, IndexedDB, XSS himoyasi, server va uning zaxirasi, ma'lumotni o'chirish, internetsiz ishlash, fikr bildirish, suhbat oynasi, "Noto'g'ri tanildi" tuzatishi.
+Haqiqiy brauzerda 14 ta sinov o'tadi: ilova xatosiz ochilishi, gap tuzish, tanish, IndexedDB, XSS himoyasi, server va uning zaxirasi, ma'lumotni o'chirish, internetsiz ishlash, fikr bildirish, suhbat oynasi, "Noto'g'ri tanildi" tuzatishi, neyron model.
 `node tests/check-syntax.mjs` esa barcha js fayllar `index.html` va `sw.js` ro'yxatida borligini tekshiradi. Server sinovlari: `npm run test:server`.
 
 ## Telefonga o'rnatish

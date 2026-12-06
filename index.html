@@ -140,6 +140,14 @@
       <div class="row"><button class="btn ghost" id="evb">Hisobotni ko'rish</button></div>
       <div id="evr"></div>
       <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
+      <b>🧠 Neyron model</b>
+      <p class="msg">Eski usul har bir namunani eslab qoladi. Neyron model esa ulardan umumiy qonuniyatni o'rganadi, shuning uchun yangi odamning qo'lini yaxshiroq tanishi mumkin. Hozircha faqat qo'l holati ishoralari uchun. O'rgatish shu qurilmada bajariladi, hech narsa yuborilmaydi. Ikkala usul bir xil sinovda solishtiriladi.</p>
+      <div class="row"><button class="btn ghost" id="nnb">O'rgatish va solishtirish</button></div>
+      <div class="bar" id="nnbar" hidden><i id="nnp"></i></div>
+      <p class="msg" id="nnr" aria-live="polite"></p>
+      <label>Tanish usuli
+        <select id="nnm"><option value="auto">Avtomatik: sinovda qaysi biri yaxshi bo'lsa</option><option value="knn">Eski usul (eslab qolish)</option><option value="nn">Neyron model</option></select></label>
+      <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
       <b>Aniqlik sinovi (jonli)</b>
       <p class="msg">Tizim tasodifiy 10 ta so'zni so'raydi, siz ishorasini ko'rsatasiz. Natija foizda chiqadi.</p>
       <div class="row"><button class="btn ghost" id="ts">Sinovni boshlash</button></div>
@@ -265,6 +273,7 @@
 <script src="js/engine.js"></script>
 <script src="js/camera.js"></script>
 <script src="js/correct.js"></script>
+<script src="js/nn.js"></script>
 <script src="js/conversation.js"></script>
 <script src="js/chat.js"></script>
 <script src="js/a11y.js"></script>

@@ -36,7 +36,7 @@ $('sgdel').onclick=async()=>{const id=S.signer,s=S.signers.find(x=>x.id===id);if
   const rs=S.samples.filter(q=>q.sg===id),rd=S.dyn.filter(q=>q.sg===id);
   if(!confirm(s.code+' va uning barcha yozuvlari ('+(rs.length+rd.length)+' ta namuna) o\'chirilsinmi? Buni qaytarib bo\'lmaydi.'))return;
   S.samples=S.samples.filter(q=>q.sg!==id);S.dyn=S.dyn.filter(q=>q.sg!==id);S.signers=S.signers.filter(x=>x.id!==id);
-  await Promise.all([saveSamples([],rs),saveDyn([],rd),removeSigner(id)]);
+  await Promise.all([saveSamples([],rs),saveDyn([],rd),removeSigner(id),nnDrop()]);
   S.signer='self';saveSet();sgRender();flash(s.code+' o\'chirildi.')};
 
 /* ===== 2. Avtomatik yozib olish sessiyasi ===== */
@@ -99,7 +99,8 @@ function classifyDynWith(pool,d){const sc={};pool.forEach(q=>(sc[q.l]=sc[q.l]||[
     if(!b||m<b.d){sd=b;b={l,d:m}}else if(!sd||m<sd.d)sd={l,d:m}}
   return b&&b.d<=S.thr*1.4&&!(sd&&b.d/sd.d>.9)?b.l:null}
 
-function evaluate(){
+// O'rgatish/sinov bo'linmalari: har bir ishtirokchi navbat bilan chetda qoldiriladi (yoki bitta odam bo'lsa, oxirgi seans)
+function makeFolds(){
   const sgOf=q=>q.sg||'self',all=S.samples,dy=S.dyn;
   const people=[...new Set(all.map(sgOf).concat(dy.map(sgOf)))];
   const folds=[];   // {name, train:[], test:[], dtrain:[], dtest:[]}
@@ -115,7 +116,13 @@ function evaluate(){
     folds.push({name:signerName(people[0]||'self'),
       train:all.filter(q=>!(ms[q.l].size>1&&q.ss===ls[q.l])),test:all.filter(q=>ms[q.l].size>1&&q.ss===ls[q.l]),
       dtrain:dy.filter(q=>!(md[q.l].size>1&&q.ss===ld[q.l])),dtest:dy.filter(q=>md[q.l].size>1&&q.ss===ld[q.l])})}
+  return{folds,people}}
+// Sinov kadrlari: har bir (ishora, seans) dan 8 ta, bitta uzun yozuv natijani buzib yubormasin
+function testGroups(test){const g={};test.forEach(q=>{const k=q.l+'|'+(q.ss||'');(g[k]=g[k]||[]).push(q)});return Object.values(g).map(qs=>pickEven(qs,8))}
 
+function evaluate(){
+  const sgOf=q=>q.sg||'self',all=S.samples,dy=S.dyn;
+  const{folds,people}=makeFolds();
   const per={},conf={};let ok=0,tot=0,none=0,untrained=0;const byFold=[];
   const add=(truth,pred)=>{const p=per[truth]=per[truth]||{ok:0,n:0};p.n++;tot++;
     if(pred===truth){p.ok++;ok++}else if(!pred)none++;else{const k=truth+' → '+pred;conf[k]=(conf[k]||0)+1}};

@@ -20,9 +20,11 @@ function buildIndex(list){
     o.a.push(q.f)}
   return idx}
 function sampleIndex(){if(!IDX||IDXv!==S.ver){IDX=buildIndex(S.samples);IDXv=S.ver}return IDX}
-function classify(f,lm,n){return classifyWith(sampleIndex(),f,lm,n,S.builtin)}
+// Neyron model o'rgatilgan va tanlangan bo'lsa, u ham ishlatiladi (js/nn.js)
+function classify(f,lm,n){return classifyFull(sampleIndex(),nnActive(),f,lm,n,S.builtin)}
+let KNN_D=Infinity;   // oxirgi tekshiruvda eng yaqin namunagacha masofa (neyron model uchun "bu umuman ishorami?" tekshiruvi)
 function classifyWith(idx,f,lm,n,useBuiltin){
-  let best=null,sec=null;const L=f.length,list=idx.get(L);
+  let best=null,sec=null;KNN_D=Infinity;const L=f.length,list=idx.get(L);
   if(list){const norm=Math.sqrt(L/3);
     for(const e of list){
       // har bir ishora uchun eng yaqin 3 ta namuna (saralashsiz)
@@ -31,6 +33,7 @@ function classifyWith(idx,f,lm,n,useBuiltin){
         if(t<c){if(t<b){c=b;if(t<a){b=a;a=t}else b=t}else c=t}}
       const k=Math.min(3,e.a.length),m=(Math.sqrt(a)+(k>1?Math.sqrt(b):0)+(k>2?Math.sqrt(c):0))/k/norm;
       if(!best||m<best.d){sec=best;best={l:e.l,d:m}}else if(!sec||m<sec.d)sec={l:e.l,d:m}}
+    if(best)KNN_D=best.d;
     if(best&&sec&&best.d/sec.d>.93)return null;if(best&&best.d<=S.thr)return{l:best.l,c:Math.max(0,1-best.d/S.thr),src:'o\'rgatilgan'}}
   const bi=n===1&&useBuiltin&&lm?BUILTIN[fingers(lm)]:null;return bi?{l:bi,c:.7,src:'tayyor'}:null}
 

@@ -26,7 +26,8 @@ Maqsad: 3–5 kishi ilovadan haqiqiy hayotda foydalansin.
 
 ## 2-bosqich: "Yaxshi tanish" (1–3 oy)
 Maqsad: ilova ishorani yangi odamda ham to'g'ri tanisin.
-- [ ] **Neyron model (TF.js):** ko'p odamning ma'lumotidan o'rganadi, harakatli ishoralar uchun ketma-ketlik modeli
+- [x] **Neyron model, qo'l holati ishoralari:** telefonda o'rgatiladi, eski usul bilan yangi odamda solishtiriladi (`js/nn.js`)
+- [ ] **Neyron model, harakatli ishoralar:** ketma-ketlik modeli
 - [ ] **Tana nuqtalari (pose):** qo'lning tanaga nisbatan joyi (ko'krak, bosh yonida)
 - [x] **"Noto'g'ri tanildi" tugmasi:** bir bosishda tuzatish; rozilik bilan yangi namunaga aylanadi
 - [ ] ⭐ 1–6 guruhlarni (75 so'z) 3–5 odamdan yig'ish
