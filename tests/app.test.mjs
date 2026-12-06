@@ -206,3 +206,53 @@ test('suhbat: ovozdan, yozuvdan va ishoradan kelgan gaplar, katta ko\'rsatish', 
   assert.deepEqual(errors, []);
   await ctx.close();
 });
+
+test('"Noto\'g\'ri tanildi": so\'z almashtiriladi va ilova undan o\'rganadi', async () => {
+  const { ctx, page, errors } = await open();
+  const before = await page.evaluate(() => {
+    S.builtin = false; S.auto = false; S.thr = .8;
+    const mk = (base, noise) => Array.from({ length: 63 }, (_, i) => base[i % base.length] + (Math.random() - .5) * noise);
+    const A = [0, 0, 0, .5, -1, 0], B = [0, 0, 0, -.8, .6, .3];
+    // C: foydalanuvchi aslida RAHMAT ko'rsatdi, lekin qo'li SALOM'ga yaqinroq: ilova adashadi
+    window.C = A.map((x, i) => .7 * x + .3 * B[i]); window.mk = mk;
+    S.samples = [];
+    for (let i = 0; i < 10; i++) { S.samples.push({ id: 'a' + i, l: 'SALOM', f: mk(A, .02) }); S.samples.push({ id: 'b' + i, l: 'RAHMAT', f: mk(B, .02) }); }
+    S.ver++;
+    if (classify(mk(C, .02), null, 1)?.l !== 'SALOM') throw new Error('C avval SALOM deb tanilishi kerak');
+    // Kamera oqimini taqlid qilish: kadrlar keladi, ishora barqaror turib so'zga aylanadi
+    const t0 = performance.now();
+    for (let i = 0; i < 8; i++) fixFrame(mk(C, .02));
+    stabilize({ l: 'SALOM', c: .9 }, t0); stabilize({ l: 'SALOM', c: .9 }, t0 + S.hold + 10);
+    return S.samples.filter(q => q.l === 'RAHMAT').length;
+  });
+  assert.deepEqual(await page.evaluate(() => S.words), ['SALOM']);
+  assert.equal(await page.isVisible('#fix'), true);
+  await page.click('#fix');
+  assert.equal(await page.textContent('#fixw'), 'SALOM');
+  await page.click('#fixa button:has-text("RAHMAT")');
+  assert.deepEqual(await page.evaluate(() => S.words), ['RAHMAT']);
+  assert.equal(await page.isVisible('#fix'), false);
+  const after = await page.evaluate(() => S.samples.filter(q => q.l === 'RAHMAT').length);
+  assert.ok(after > before, 'yangi namunalar qo\'shilishi kerak');
+  // Endi o'sha qo'l holati RAHMAT deb taniladi: ilova tuzatishdan o'rgandi
+  assert.equal(await page.evaluate(() => { const f = mk(C, .02); return classify(f, null, 1)?.l || 'yo\'q'; }), 'RAHMAT');
+
+  // Harakatli ishora: "Bu ishora emas edi" so'zni o'chiradi, hech narsa saqlanmaydi
+  await page.evaluate(() => { addWord('NON'); fixNote('dyn', 'NON', Array(144).fill(.1)); });
+  const dyn0 = await page.evaluate(() => S.dyn.length);
+  await page.click('#fix'); await page.click('#fixx');
+  assert.deepEqual(await page.evaluate(() => S.words), ['RAHMAT']);
+  assert.equal(await page.evaluate(() => S.dyn.length), dyn0);
+
+  // Qo'lda yozilgan so'z bilan tuzatish, "o'rgansin" belgisi olib tashlangan
+  await page.evaluate(() => { addWord('SUV'); fixNote('static', 'SUV', [mk(C, .02)]); });
+  await page.click('#fix'); await page.uncheck('#fixs'); await page.fill('#fixi', 'Choy'); await page.click('#fixok');
+  assert.deepEqual(await page.evaluate(() => S.words), ['RAHMAT', 'Choy']);
+  assert.equal(await page.evaluate(() => S.samples.some(q => q.l === 'Choy')), false);
+
+  // Tez ibora bosilsa (tanilmagan so'z), tugma ko'rinmaydi
+  await page.evaluate(() => { addWord('SUV'); fixNote('static', 'SUV', [mk(C, .02)]); addWord('Rahmat'); });
+  assert.equal(await page.isVisible('#fix'), false);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});

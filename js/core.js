@@ -1,5 +1,5 @@
 const $=id=>document.getElementById(id);
-const S={spell:false,mode:'both',words:[],samples:[],hold:500,thr:.8,auto:true,mv:.1,dr:null,dyn:[],skel:true,rate:.9,voice:null,running:false,fps:false,ver:0,builtin:true,signers:[],signer:'self',vibrate:true,hc:false,ts:1,server:''};
+const S={spell:false,mode:'both',words:[],samples:[],hold:500,thr:.8,auto:true,mv:.1,dr:null,dyn:[],skel:true,rate:.9,voice:null,running:false,fps:false,ver:0,builtin:true,signers:[],signer:'self',vibrate:true,hc:false,ts:1,server:'',fixsave:true};
 let lastSpeakEnd=-Infinity;   // ilova ovozi tugagan vaqt: mikrofon o'z ovozimizni yozib olmasligi uchun
 // DOM'ga faqat qiymat o'zgarganda yoziladi (har kadrda qayta chizish bo'lmaydi)
 const _txt={};function setTxt(id,t){if(_txt[id]!==t){_txt[id]=t;$(id).textContent=t}}
@@ -70,7 +70,7 @@ function speak(t,q){if(!t)return;const viaSrv=srvTTS();if(!viaSrv&&!(TTS.key&&TT
   aq=aq.then(()=>viaSrv?serverTTS(t):azure(t)).then(u=>new Promise(res=>{aud=new Audio(u);aud.onended=aud.onerror=()=>{lastSpeakEnd=performance.now();res()};aud.play().catch(res)}))
     .catch(()=>{flash(viaSrv?'Server ovozi ishlamadi, qurilma ovozi ishlatildi.':'Azure ovozi ishlamadi (kalit yoki region), qurilma ovozi ishlatildi.');localSpeak(t,q)})}
 /* ---------- Matn ---------- */
-function render(){sugg();if(typeof gapShow==='function')gapShow();const o=$('out');
+function render(){sugg();if(typeof gapShow==='function')gapShow();if(typeof fixShow==='function')fixShow();const o=$('out');
   if(S.mode==='voice'){o.innerHTML='<em>Faqat ovoz rejimi: matn yashirilgan. So\'zlar: '+S.words.length+'</em>'}
   else if(S.words.length)o.textContent=S.words.join(S.spell?'':' ');
   else o.innerHTML='<em>Tarjima shu yerda chiqadi</em>'}

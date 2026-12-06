@@ -65,6 +65,7 @@
       <div class="row">
         <button class="btn" id="say">Ovozli o'qish</button>
         <button class="btn ghost" id="gapb" title="Ishoralarni to'g'ri o'zbekcha gapga aylantirish">✨ Gap tuzish</button>
+        <button class="btn ghost" id="fix" hidden title="Ilova ishorani xato tanidimi? Bir bosishda tuzating">✏ Noto'g'ri tanildi</button>
         <button class="btn ghost" id="undo">Oxirgisini o'chirish</button>
         <button class="btn ghost" id="clr">Tozalash</button>
         <button class="btn ghost" id="big">Katta shrift</button>
@@ -236,6 +237,20 @@
   </ul>
   <div class="row"><button class="btn" id="pvok">Tushundim</button><a class="btn ghost" href="privacy.html">Batafsil</a></div>
 </dialog>
+<dialog id="fixd" aria-labelledby="fixh">
+  <h2 id="fixh">Noto'g'ri tanildimi?</h2>
+  <p>Ilova <b id="fixw"></b> deb tanidi. To'g'risi qaysi?</p>
+  <p class="msg" id="fixan">Eng o'xshash variantlar:</p>
+  <div class="row" id="fixa"></div>
+  <form id="fixf" class="row">
+    <input type="text" id="fixi" list="fixl" maxlength="60" autocomplete="off" placeholder="Yoki to'g'ri so'zni yozing" aria-label="To'g'ri so'z">
+    <datalist id="fixl"></datalist>
+    <button class="btn" id="fixok">Tuzatish</button>
+  </form>
+  <label><input type="checkbox" id="fixs" checked> Ilova bundan o'rgansin (qo'l holati shu qurilmada to'g'ri nom bilan saqlanadi)</label>
+  <p class="msg" id="fixm" aria-live="polite"></p>
+  <div class="row"><button class="btn ghost danger" id="fixx" type="button">Bu ishora emas edi: o'chirish</button><button class="btn ghost" id="fixc" type="button">Bekor qilish</button></div>
+</dialog>
 <nav class="modes" aria-label="Tarjima yo'nalishi">
   <button data-m="a" aria-pressed="true"><b>🤟</b><span>Ishora → O'zbekcha</span></button>
   <button data-m="b" aria-pressed="false"><b>🗣</b><span>O'zbekcha → Ishora</span></button>
@@ -249,6 +264,7 @@
 <script src="js/vidtrain.js"></script>
 <script src="js/engine.js"></script>
 <script src="js/camera.js"></script>
+<script src="js/correct.js"></script>
 <script src="js/conversation.js"></script>
 <script src="js/chat.js"></script>
 <script src="js/a11y.js"></script>

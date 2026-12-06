@@ -17,7 +17,7 @@ Ilova ishora yig'ilmasidan oldin ham foydali: gapira olmaydigan odam yozadi, ilo
 
 ## 1-bosqich: "Haqiqiy odamlar qo'liga" (hozir → 1 oy)
 Maqsad: 3–5 kishi ilovadan haqiqiy hayotda foydalansin.
-- [ ] Bo'sh joylarni to'ldirish: `privacy.html`, `consent.html`, `js/feedback.js` (`FEEDBACK_EMAIL`)
+- [x] Bo'sh joylarni to'ldirish: `privacy.html`, `consent.html`, `js/feedback.js` (`FEEDBACK_EMAIL`)
 - [ ] Ilovani 3–5 nafar kar, eshitishi past yoki gapira olmaydigan odamga ko'rsatish, fikrlarini yig'ish
 - [ ] Fikrlar bo'yicha kamchiliklarni tuzatish
 - [ ] ⭐ 1 guruhni (20 so'z) 2–3 odamdan yig'ish (`docs/LUGAT.md`)
@@ -28,7 +28,7 @@ Maqsad: 3–5 kishi ilovadan haqiqiy hayotda foydalansin.
 Maqsad: ilova ishorani yangi odamda ham to'g'ri tanisin.
 - [ ] **Neyron model (TF.js):** ko'p odamning ma'lumotidan o'rganadi, harakatli ishoralar uchun ketma-ketlik modeli
 - [ ] **Tana nuqtalari (pose):** qo'lning tanaga nisbatan joyi (ko'krak, bosh yonida)
-- [ ] **"Noto'g'ri tanildi" tugmasi:** bir bosishda tuzatish; rozilik bilan yangi namunaga aylanadi
+- [x] **"Noto'g'ri tanildi" tugmasi:** bir bosishda tuzatish; rozilik bilan yangi namunaga aylanadi
 - [ ] ⭐ 1–6 guruhlarni (75 so'z) 3–5 odamdan yig'ish
 
 **O'lchov:** "yangi odam" aniqligi 75 so'z bo'yicha 85% dan yuqori.

@@ -28,6 +28,7 @@ function onRes(r){const L=smoothL(r.multiHandLandmarks||[]);draw(L);const lm=L[0
   const H=r.multiHandedness||[];const hs=L.map((q,i)=>({lm:q,h:H[i]?H[i].label:'Right'})).sort((a,b)=>a.lm[0].x-b.lm[0].x);const f=hs.length>1?feat(hs[0].lm,hs[0].h).concat(feat(hs[1].lm,hs[1].h)):feat(lm,hs[0].h);
   if(rec){rec.n++;rec.buf.push(f);rec.q.push(handQ(hs[0].lm));return}
   {const mv=motion(hs[0].lm,hs[0].h);if(mv||S.dr){hist.length=0;stabilize(null,0);setTxt('cur',mv?'Harakat aniqlanmoqda...':'Harakatli ishora yozilmoqda');return}}
+  if(typeof fixFrame==='function')fixFrame(f);
   stabilize(vote(classify(f,lm,hs.length)),performance.now())}
 
 // requestVideoFrameCallback: faqat kameradan YANGI kadr kelganda chaqiriladi (bo'sh ishlamaydi)
@@ -94,7 +95,7 @@ function segment(seg){const d=desc(seg),r=S.dr;
   const sc={};S.dyn.forEach(q=>(sc[q.l]=sc[q.l]||[]).push(distD(d,q.d)));let b=null,sd=null;
   for(const l in sc){const a=sc[l].sort((x,y)=>x-y),m=a.slice(0,3).reduce((x,y)=>x+y,0)/Math.min(3,a.length);
     if(!b||m<b.d){sd=b;b={l,d:m}}else if(!sd||m<sd.d)sd={l,d:m}}
-  if(b&&b.d<=S.thr*1.4&&!(sd&&b.d/sd.d>.9)){addWord(b.l);notifyHit()}}
+  if(b&&b.d<=S.thr*1.4&&!(sd&&b.d/sd.d>.9)){addWord(b.l);if(typeof fixNote==='function')fixNote('dyn',S.words[S.words.length-1],d);notifyHit()}}
 $('rdyn').onclick=()=>{const l=readLabel();if(!l)return;
   if(!l){$('recmsg').textContent='Avval ishora ma\'nosini yozing.';return}
   if(!S.running){$('recmsg').textContent='Avval kamerani yoqing.';return}
