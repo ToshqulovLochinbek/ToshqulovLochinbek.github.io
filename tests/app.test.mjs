@@ -344,3 +344,49 @@ test('neyron model: harakatli ishoralarni ham o\'rganadi va jonli tanishda ishla
   assert.deepEqual(errors, []);
   await ctx.close();
 });
+
+test('tana nuqtalari: bir xil qo\'l shakli, har xil joy farqlanadi; joy saqlanadi', async () => {
+  const { ctx, page, errors } = await open();
+  // Model yuklanmasa (internet yo'q): ilova yiqilmaydi, sozlama o'chadi
+  const failed = await page.evaluate(async () => { S.pose = true; $('pse').checked = true; await poseEnsure(); return { pose: S.pose, box: $('pse').checked, msg: $('msg').textContent }; });
+  assert.deepEqual([failed.pose, failed.box], [false, false]); assert.match(failed.msg, /Tana nuqtalari modeli yuklanmadi/);
+
+  const r = await page.evaluate(async () => {
+    S.pose = true; S.builtin = false; S.thr = .8;
+    // Yelkalar: (0.4, 0.5) va (0.6, 0.5) -> yelka kengligi 0.2, o'rtasi (0.5, 0.5)
+    const P = Array.from({ length: 33 }, () => ({ x: .5, y: .5, z: 0, visibility: 1 })); P[11] = { x: .6, y: .5, z: 0, visibility: 1 }; P[12] = { x: .4, y: .5, z: 0, visibility: 1 };
+    POSE.lm = P; POSE.t = performance.now();
+    const hand = (x, y) => Array.from({ length: 21 }, (_, i) => ({ x: x + (i % 5) * .01, y: y + Math.floor(i / 5) * .01, z: 0 }));
+    const loc = bodyLoc(hand(.48, .28), 'Right'), locL = bodyLoc(hand(.48, .28), 'Left');
+    // Bir xil qo'l shakli: YUZ oldida = SALOM, KO'KRAK oldida = RAHMAT
+    const mk = () => Array.from({ length: 63 }, (_, i) => [0, 0, 0, .5, -1, 0][i % 6] + (Math.random() - .5) * .02);
+    S.samples = [];
+    for (let i = 0; i < 10; i++) { S.samples.push({ id: uid(), l: 'SALOM', f: mk(), p: [0, -1 + (Math.random() - .5) * .1], sg: 'self', ss: 'a' });
+      S.samples.push({ id: uid(), l: 'RAHMAT', f: mk(), p: [0, .6 + (Math.random() - .5) * .1], sg: 'self', ss: 'b' }); }
+    S.ver++;
+    let face = 0, chest = 0;   // 20 martadan: joy bilan har safar to'g'ri tanilishi kerak
+    for (let i = 0; i < 20; i++) { if (classify(mk(), null, 1, [0, -.95])?.l === 'SALOM') face++; if (classify(mk(), null, 1, [.05, .55])?.l === 'RAHMAT') chest++; }
+    // Kamera kadri: yozib olish paytida joy ham yoziladi
+    rec = { l: 'X', n: 0, buf: [], q: [], pb: [] };
+    onRes({ multiHandLandmarks: [hand(.48, .28)], multiHandedness: [{ label: 'Right' }] });
+    const recP = rec.pb[0], st = $('st').textContent; rec = null;
+    // Bazaga yozib, qayta o'qish: joy saqlanadi
+    await saveSamples(S.samples.slice(0, 2), []);
+    return { loc, locL, face, chest, recP, st };
+  });
+  assert.deepEqual(r.loc.map(x => +x.toFixed(2)), [.1, -1.05]);   // kaft markazi (9-nuqta): (0.52, 0.29)
+  assert.deepEqual(r.locL.map(x => +x.toFixed(2)), [-.1, -1.05]);   // chapaqay: ko'zgudagidek
+  assert.equal(r.face, 20); assert.equal(r.chest, 20);
+  assert.deepEqual(r.recP.map(x => +x.toFixed(2)), [.1, -1.05]); assert.match(r.st, /tana ✓/);
+
+  // Neyron model ham joyni o'rganadi
+  const nn = await page.evaluate(async () => { const m = (await nnTrain(S.samples, [])); const mod = m[63];
+    const f = Array.from({ length: 63 }, (_, i) => [0, 0, 0, .5, -1, 0][i % 6]);
+    return { inp: mod.inp, hin: mod.hin, face: nnPredict(mod, f, [0, -1]).l, chest: nnPredict(mod, f, [0, .6]).l, valid: nnValid(mod) }; });
+  assert.deepEqual(nn, { inp: 65, hin: 63, face: 'SALOM', chest: 'RAHMAT', valid: true });
+
+  await page.reload(); await page.waitForFunction(() => typeof S !== 'undefined' && S.samples.length > 0, null, { timeout: 10000 });
+  assert.ok(await page.evaluate(() => S.samples.some(q => Array.isArray(q.p) && q.p.length === 2)), 'joy bazada saqlanishi kerak');
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});

@@ -30,8 +30,9 @@ function dbOpen(){return new Promise((ok,no)=>{
     if(!d.objectStoreNames.contains('signers'))d.createObjectStore('signers',{keyPath:'id'})};
   r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);r.onblocked=()=>no(new Error('Baza band (boshqa oynada ochiq)'))})}
 
-const toRow=(q,key)=>({id:q.id,l:q.l,[key]:Float32Array.from(q[key]),...ids(q)});
-const fromRow=(r,key)=>({id:r.id,l:r.l,[key]:Array.from(r[key]),...ids(r)});
+// p: qo'lning tanaga nisbatan joyi (ixtiyoriy, js/pose.js)
+const toRow=(q,key)=>({id:q.id,l:q.l,[key]:Float32Array.from(q[key]),...(key==='f'&&okLoc(q.p,q.f.length)?{p:Float32Array.from(q.p)}:{}),...ids(q)});
+const fromRow=(r,key)=>({id:r.id,l:r.l,[key]:Array.from(r[key]),...(r.p?{p:Array.from(r.p)}:{}),...ids(r)});
 
 function dbError(e){console.warn(e);
   const full=e&&(e.name==='QuotaExceededError');

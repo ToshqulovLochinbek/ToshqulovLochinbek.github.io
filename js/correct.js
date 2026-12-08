@@ -10,7 +10,7 @@ const FIX={last:null,frames:[],n:0};
 const FIX_MAXF=30;   // bitta tuzatishdan eng ko'pi 30 ta namuna
 
 // Kamera har kadrda chaqiradi: oxirgi kadrlar belgilari (2 soniyagacha) eslab turiladi
-function fixFrame(f){const t=performance.now();FIX.frames.push({f,t});
+function fixFrame(f,p){const t=performance.now();FIX.frames.push({f,p,t});
   while(FIX.frames.length&&t-FIX.frames[0].t>2000)FIX.frames.shift()}
 function fixReset(){FIX.frames=[]}
 
@@ -24,11 +24,11 @@ function rankDyn(d){const m={};S.dyn.forEach(q=>{const x=distD(d,q.d);if(!(q.l i
   return Object.keys(m).sort((a,b)=>m[a]-m[b])}
 
 /* Tanilgan so'z gapga qo'shilgandan keyin chaqiriladi.
-   kind: 'static' (qo'l holati) yoki 'dyn' (harakatli ishora); data: kadrlar belgilari yoki harakat izi */
+   kind: 'static' (qo'l holati) yoki 'dyn' (harakatli ishora); data: kadrlar ({f, p} yoki faqat f) yoki harakat izi */
 function fixNote(kind,word,data){
   const i=S.words.length-1;if(i<0||S.words[i]!==word){FIX.last=null;fixShow();return}
   let feats=null,d=null,alts=[];
-  if(kind==='static'){feats=data.slice(-FIX_MAXF);if(feats.length)alts=rankStatic(feats.slice(-5))}
+  if(kind==='static'){feats=data.slice(-FIX_MAXF).map(x=>Array.isArray(x)?{f:x,p:null}:x);if(feats.length)alts=rankStatic(feats.slice(-5).map(x=>x.f))}
   else{d=data;alts=rankDyn(d)}
   FIX.last={i,word,kind,feats,d,alts:alts.filter(l=>l!==word).slice(0,4)};fixShow()}
 
@@ -61,7 +61,7 @@ function fixApply(label){
   let saved=0;
   if($('fixs').checked){const sg=S.signer||'self',ss=uid();
     if(L.kind==='static'&&L.feats){
-      const added=L.feats.map(f=>({id:uid(),l,f,sg,ss}));S.samples=S.samples.concat(added);
+      const added=L.feats.map(({f,p})=>({id:uid(),l,f,...(okLoc(p,f.length)?{p}:{}),sg,ss}));S.samples=S.samples.concat(added);
       const mine=S.samples.filter(q=>q.l===l&&(q.sg||'self')===sg),removed=mine.length>MAXS?mine.slice(0,mine.length-MAXS):[];
       if(removed.length){const rs=new Set(removed);S.samples=S.samples.filter(q=>!rs.has(q))}
       const rs2=new Set(removed);saveSamples(added.filter(q=>!rs2.has(q)),removed);saved=added.length}

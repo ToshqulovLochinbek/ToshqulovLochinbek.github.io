@@ -22,6 +22,7 @@ So'ng brauzerda `http://localhost:8000` ni oching.
 | `js/recognize.js` | Belgilar, tanish (classify), yozib olish |
 | `js/train.js` | Tayyor so'zlar to'plami, lug'at, import/eksport |
 | `js/engine.js` | Qo'l aniqlash dvigateli: HandLandmarker (GPU → CPU) yoki eski Hands (zaxira) |
+| `js/pose.js` | Tana nuqtalari (ixtiyoriy): qo'lning yelkalarga nisbatan joyi, tanish va o'rgatishda ishlatiladi |
 | `js/dataset.js` | Ishtirokchilar va rozilik, avtomatik yozib olish sessiyasi, aniqlik hisoboti |
 | `js/vidtrain.js` | Videodan o'rgatish: video kadrlaridan qo'l holati / harakatli ishora namunalari |
 | `js/camera.js` | Kamera, tezlik boshqaruvi (FPS), harakatli ishoralar |
@@ -98,7 +99,7 @@ npm ci
 npx playwright install chromium
 npm test
 ```
-Haqiqiy brauzerda 15 ta sinov o'tadi: ilova xatosiz ochilishi, gap tuzish, tanish, IndexedDB, XSS himoyasi, server va uning zaxirasi, ma'lumotni o'chirish, internetsiz ishlash, fikr bildirish, suhbat oynasi, "Noto'g'ri tanildi" tuzatishi, neyron model.
+Haqiqiy brauzerda 16 ta sinov o'tadi: ilova xatosiz ochilishi, gap tuzish, tanish, IndexedDB, XSS himoyasi, server va uning zaxirasi, ma'lumotni o'chirish, internetsiz ishlash, fikr bildirish, suhbat oynasi, "Noto'g'ri tanildi" tuzatishi, neyron model, tana nuqtalari.
 `node tests/check-syntax.mjs` esa barcha js fayllar `index.html` va `sw.js` ro'yxatida borligini tekshiradi. Server sinovlari: `npm run test:server`.
 
 ## Telefonga o'rnatish

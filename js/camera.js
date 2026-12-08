@@ -17,19 +17,20 @@ function tunePerf(cost){
 function draw(list){
   // canvas o'lchami faqat o'zgarganda belgilanadi (har kadrda qayta yaratilmaydi)
   if(cv.width!==v.videoWidth||cv.height!==v.videoHeight){cv.width=v.videoWidth;cv.height=v.videoHeight}
-  ctx.clearRect(0,0,cv.width,cv.height);if(list&&S.skel)list.forEach(drawOne)}
+  ctx.clearRect(0,0,cv.width,cv.height);if(list&&S.skel)list.forEach(drawOne);poseDraw(ctx,cv.width,cv.height)}
 function drawOne(lm){
   if(!lm||!S.skel)return;const W=cv.width,H=cv.height;ctx.lineWidth=3;ctx.strokeStyle='#ffb703';ctx.fillStyle='#fff';
   ctx.beginPath();for(const [a,b] of CON){ctx.moveTo(lm[a].x*W,lm[a].y*H);ctx.lineTo(lm[b].x*W,lm[b].y*H)}ctx.stroke();
   ctx.beginPath();for(const p of lm){ctx.moveTo(p.x*W+4,p.y*H);ctx.arc(p.x*W,p.y*H,4,0,7)}ctx.fill()}
 function onRes(r){const L=smoothL(r.multiHandLandmarks||[]);draw(L);const lm=L[0];
   if(!lm){M.mv=false;M.buf=[];M.last=null;M.ev=0;hist.length=0;stabilize(null,0);setTxt('st','Qo\'l ko\'rinmayapti');return}
-  setTxt('st',L.length+' qo\'l aniqlandi');
+  setTxt('st',L.length+' qo\'l aniqlandi'+(S.pose?(poseFresh()?' · tana ✓':' · tana ko\'rinmayapti'):''));
   const H=r.multiHandedness||[];const hs=L.map((q,i)=>({lm:q,h:H[i]?H[i].label:'Right'})).sort((a,b)=>a.lm[0].x-b.lm[0].x);const f=hs.length>1?feat(hs[0].lm,hs[0].h).concat(feat(hs[1].lm,hs[1].h)):feat(lm,hs[0].h);
-  if(rec){rec.n++;rec.buf.push(f);rec.q.push(handQ(hs[0].lm));return}
+  const p=S.pose?bodyLocs(hs):null;
+  if(rec){rec.n++;rec.buf.push(f);rec.pb.push(p);rec.q.push(handQ(hs[0].lm));return}
   {const mv=motion(hs[0].lm,hs[0].h);if(mv||S.dr){hist.length=0;stabilize(null,0);setTxt('cur',mv?'Harakat aniqlanmoqda...':'Harakatli ishora yozilmoqda');return}}
-  if(typeof fixFrame==='function')fixFrame(f);
-  stabilize(vote(classify(f,lm,hs.length)),performance.now())}
+  fixFrame(f,p);
+  stabilize(vote(classify(f,lm,hs.length,p)),performance.now())}
 
 // requestVideoFrameCallback: faqat kameradan YANGI kadr kelganda chaqiriladi (bo'sh ishlamaydi)
 const hasRVFC='requestVideoFrameCallback' in HTMLVideoElement.prototype;
@@ -39,7 +40,7 @@ async function loop(){
   const now=performance.now();
   if(!paused&&!busy&&ENGINE&&v.readyState>=2&&now-PERF.last>=PERF.ms){
     busy=true;PERF.last=now;
-    try{const r=await ENGINE.detect(v);if(S.running)onRes(r)}catch(e){console.warn(e)}
+    try{const r=await ENGINE.detect(v);poseTick(v,performance.now());if(S.running)onRes(r)}catch(e){console.warn(e)}
     tunePerf(performance.now()-now);busy=false}
   schedule()}
 function cancelLoop(){if(hasRVFC&&v.cancelVideoFrameCallback)v.cancelVideoFrameCallback(raf);cancelAnimationFrame(raf)}
@@ -52,7 +53,7 @@ $('go').onclick=async()=>{
     stream=await navigator.mediaDevices.getUserMedia({video:{...size,frameRate:{ideal:30,max:30},facingMode:'user'},audio:false});
     v.srcObject=stream;await v.play();$('ph').hidden=true;
     setTxt('st','Model yuklanmoqda...');
-    await getEngine();
+    await Promise.all([getEngine(),poseEnsure()]);
     if(!stream)return;   // yuklanayotganda "To'xtatish" bosilgan bo'lsa
     PERF.ms=PERF.min;PERF.avg=0;PERF.t0=performance.now();PERF.n=0;
     S.running=true;$('go').hidden=true;$('stop').hidden=false;schedule()

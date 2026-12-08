@@ -133,7 +133,7 @@ function evaluate(){
     // har bir (ishora, seans) dan 8 ta kadr tekshiriladi: bitta uzun yozuv natijani buzib yubormasin
     const g={};f.test.forEach(q=>{const k=q.l+'|'+(q.ss||'');(g[k]=g[k]||[]).push(q)});
     for(const k in g){const qs=g[k],l=qs[0].l;if(!known.has(l)){untrained++;continue}
-      for(const q of pickEven(qs,8)){const r=classifyWith(idx,q.f,null,1,false),pred=r?r.l:null;add(l,pred);fn++;if(pred===l)fo++}}
+      for(const q of pickEven(qs,8)){const r=classifyWith(idx,q.f,null,1,false,q.p),pred=r?r.l:null;add(l,pred);fn++;if(pred===l)fo++}}
     for(const q of f.dtest){if(!known.has(q.l)){untrained++;continue}const pred=classifyDynWith(f.dtrain,q.d);add(q.l,pred);fn++;if(pred===q.l)fo++}
     if(fn)byFold.push({name:f.name,acc:fo/fn,n:fn})}
   // faqat bitta odam yozgan ishoralar (boshqa odamda sinab bo'lmaydi)

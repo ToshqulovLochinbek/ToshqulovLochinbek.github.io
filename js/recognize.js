@@ -16,20 +16,23 @@ let IDX=null,IDXv=-1;
 function buildIndex(list){
   const idx=new Map(),g=new Map();
   for(const q of list){const k=q.f.length+'|'+q.l;let o=g.get(k);
-    if(!o){g.set(k,o={l:q.l,a:[]});if(!idx.has(q.f.length))idx.set(q.f.length,[]);idx.get(q.f.length).push(o)}
-    o.a.push(q.f)}
+    if(!o){g.set(k,o={l:q.l,a:[],p:[]});if(!idx.has(q.f.length))idx.set(q.f.length,[]);idx.get(q.f.length).push(o)}
+    o.a.push(q.f);o.p.push(okLoc(q.p,q.f.length)?q.p:null)}
   return idx}
 function sampleIndex(){if(!IDX||IDXv!==S.ver){IDX=buildIndex(S.samples);IDXv=S.ver}return IDX}
 // Neyron model o'rgatilgan va tanlangan bo'lsa, u ham ishlatiladi (js/nn.js)
-function classify(f,lm,n){return classifyFull(sampleIndex(),nnActive(),f,lm,n,S.builtin)}
+function classify(f,lm,n,p){return classifyFull(sampleIndex(),nnActive(),f,lm,n,S.builtin,p)}
 let KNN_D=Infinity;   // oxirgi tekshiruvda eng yaqin namunagacha masofa (neyron model uchun "bu umuman ishorami?" tekshiruvi)
-function classifyWith(idx,f,lm,n,useBuiltin){
+// p: qo'lning tanaga nisbatan joyi (js/pose.js) yoki null. Bo'lsa, joyi boshqa namunalar uzoqroq hisoblanadi
+function classifyWith(idx,f,lm,n,useBuiltin,p){
   let best=null,sec=null;KNN_D=Infinity;const L=f.length,list=idx.get(L);
+  if(!okLoc(p,L))p=null;
   if(list){const norm=Math.sqrt(L/3);
     for(const e of list){
       // har bir ishora uchun eng yaqin 3 ta namuna (saralashsiz)
       let a=Infinity,b=Infinity,c=Infinity;
-      for(const r of e.a){let t=0;for(let i=0;i<L;i++){const x=f[i]-r[i];t+=x*x}
+      for(let ri=0;ri<e.a.length;ri++){const r=e.a[ri];let t=0;for(let i=0;i<L;i++){const x=f[i]-r[i];t+=x*x}
+        if(p){const lp=e.p[ri],D=lp?POSE_W*locDist(p,lp):POSE_MISS;t+=D*D*L/3}
         if(t<c){if(t<b){c=b;if(t<a){b=a;a=t}else b=t}else c=t}}
       const k=Math.min(3,e.a.length),m=(Math.sqrt(a)+(k>1?Math.sqrt(b):0)+(k>2?Math.sqrt(c):0))/k/norm;
       if(!best||m<best.d){sec=best;best={l:e.l,d:m}}else if(!sec||m<sec.d)sec={l:e.l,d:m}}
@@ -44,7 +47,7 @@ function stabilize(res,now){
   setTxt('cur','Ko\'rilmoqda: '+res.l);cap(res.l,false);setTxt('cf',Math.round(res.c*100)+'%');
   if(res.l!==cand){cand=res.l;since=now;setW('prog',0);return}
   const p=Math.min(1,(now-since)/S.hold);setW('prog',p);
-  if(p>=1&&locked!==cand){locked=cand;addWord(cand);if(typeof fixNote==='function')fixNote('static',S.words[S.words.length-1],FIX.frames.filter(x=>x.t>=since).map(x=>x.f));notifyHit();setW('prog',0)}}
+  if(p>=1&&locked!==cand){locked=cand;addWord(cand);if(typeof fixNote==='function')fixNote('static',S.words[S.words.length-1],FIX.frames.filter(x=>x.t>=since));notifyHit();setW('prog',0)}}
 
 /* ---------- Yozib olish ---------- */
 let rec=null,busy2=false,capT=[],capCb=null;const MAXS=150;
@@ -71,12 +74,12 @@ function capture(l,cb){
   let fin=false;const done=ok=>{if(fin)return;fin=true;if(capCb===done)capCb=null;cb&&cb(ok)};capCb=done;
   const tk=setInterval(()=>{if(!S.running){cancelCapture();return}
     if(c>0){$('recmsg').textContent='Tayyorlaning: '+c--;return}
-    clearInterval(tk);$('recmsg').textContent='Yozilmoqda: ishorani ushlab turing, qo\'lni sal siljiting';rec={l,n:0,buf:[],q:[]};
+    clearInterval(tk);$('recmsg').textContent='Yozilmoqda: ishorani ushlab turing, qo\'lni sal siljiting';rec={l,n:0,buf:[],q:[],pb:[]};
     capT.push(setTimeout(()=>{const r=rec;rec=null;busy2=false;if(!r)return;
       if(r.n<12){$('recmsg').textContent='Qo\'l yaxshi ko\'rinmadi, qayta urinib ko\'ring.';done(false);return}
       const qa=qualityCheck(r);if(qa.reject){$('recmsg').textContent=qa.msg;done(false);return}
       const sg=S.signer||'self',ss=uid();
-      const w=similar(l,r.buf),added=r.buf.map(f=>({id:uid(),l,f,sg,ss}));S.samples=S.samples.concat(added);
+      const w=similar(l,r.buf),added=r.buf.map((f,i)=>({id:uid(),l,f,...(okLoc(r.pb[i],f.length)?{p:r.pb[i]}:{}),sg,ss}));S.samples=S.samples.concat(added);
       // bitta ishora uchun, har bir ishtirokchidan eng ko'pi MAXS ta namuna: eng eskilari o'chiriladi
       const mine=S.samples.filter(q=>q.l===l&&(q.sg||'self')===sg),removed=mine.length>MAXS?mine.slice(0,mine.length-MAXS):[];
       if(removed.length){const rs=new Set(removed);S.samples=S.samples.filter(q=>!rs.has(q))}

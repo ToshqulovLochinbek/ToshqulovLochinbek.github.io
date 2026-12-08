@@ -55,7 +55,7 @@ $('exp').onclick=()=>{
   const links={};for(const w in VID)if(!VIDBLOB[w])links[w]=VID[w];
   const data={format:'ishora-tarjimon',version:3,exported:new Date().toISOString(),
     signers:S.signers.map(({id,code,hand,exp,consent})=>({id,code,hand,exp,consent})),
-    s:S.samples.map(({l,f,sg,ss})=>({l,f,sg,ss})),d:S.dyn.map(({l,d,sg,ss})=>({l,d,sg,ss})),v:links};
+    s:S.samples.map(({l,f,p,sg,ss})=>({l,f,...(p?{p}:{}),sg,ss})),d:S.dyn.map(({l,d,sg,ss})=>({l,d,sg,ss})),v:links};
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download='ishoralar.json';a.click();
   if(Object.keys(VIDBLOB).length)flash('Eslatma: yuklangan video fayllar eksportga kirmaydi (faqat havolalar).')};
 $('imp').onclick=()=>$('file').click();
