@@ -42,6 +42,7 @@ So'ng brauzerda `http://localhost:8000` ni oching.
 | `tests/`, `package.json` | Avtomatik sinovlar (Playwright) |
 | `.github/workflows/ci.yml` | GitHub'da sinov va GitHub Pages'ga joylash |
 | `docs/REJA.md` | Rivojlanish rejasi: 4 bosqich, vazifalar va o'lchovlar |
+| `docs/MASHGULOT.md` | Birinchi yozib olish mashg'uloti: qadamma-qadam qo'llanma va so'zlar jadvali |
 | `docs/LUGAT.md` | Lug'at yig'ish yo'riqnomasi: qaysi so'zlardan boshlash, qanday yozib olish |
 | `docs/PLAY_STORE.md` | Google Play'ga chiqarish yo'riqnomasi |
 | `server/` | Cloudflare Worker: maxfiy kalitlarni saqlaydi (o'rnatish: `server/README.md`) |

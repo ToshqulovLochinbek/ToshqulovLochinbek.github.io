@@ -2,6 +2,7 @@
 
 Ilovaning foydasi lug'atga bog'liq: ilova faqat o'rgatilgan ishoralarni taniydi va faqat videosi bor so'zlarni ishorada ko'rsatadi.
 Bu yo'riqnoma lug'atni qaysi tartibda va qanday yig'ishni tushuntiradi.
+Birinchi uchrashuv uchun qadamma-qadam qo'llanma va chop etiladigan so'zlar jadvali: [`MASHGULOT.md`](MASHGULOT.md).
 
 ## 1. Asosiy qoida: ishoralarni o'ylab topmang
 Har bir ishora **kar odam yoki surdotarjimon** ko'rsatgandek bo'lishi kerak. Noto'g'ri ishora o'rgatilsa, ilova kar odamni noto'g'ri tushunadi, bu esa yordam o'rniga zarar keltiradi.

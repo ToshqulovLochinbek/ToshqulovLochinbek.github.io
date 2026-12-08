@@ -20,7 +20,7 @@ Maqsad: 3–5 kishi ilovadan haqiqiy hayotda foydalansin.
 - [x] Bo'sh joylarni to'ldirish: `privacy.html`, `consent.html`, `js/feedback.js` (`FEEDBACK_EMAIL`)
 - [ ] Ilovani 3–5 nafar kar, eshitishi past yoki gapira olmaydigan odamga ko'rsatish, fikrlarini yig'ish
 - [ ] Fikrlar bo'yicha kamchiliklarni tuzatish
-- [ ] ⭐ 1 guruhni (20 so'z) 2–3 odamdan yig'ish (`docs/LUGAT.md`)
+- [ ] ⭐ 1 guruhni (20 so'z) 2–3 odamdan yig'ish (`docs/LUGAT.md`, birinchi uchrashuv uchun `docs/MASHGULOT.md`)
 
 **O'lchov:** kamida 3 kishi do'konda yoki shifoxonada ilova orqali suhbatlashib ko'rgan.
 
