@@ -112,6 +112,24 @@
       <label><input type="checkbox" id="vta" checked> Videoni so'zga ham biriktirish ("O'zbekcha → Ishora" uchun)</label>
       <p class="msg" id="vtmsg"></p><p class="msg" id="vtlog"></p>
       <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
+      <b>📺 Darsdan kesib olish</b>
+      <p class="msg">Uzun dars videosida (faqat <b>ruxsat olingan</b>) har bir so'z qayerda boshlanib, qayerda tugashini belgilang. Ilova har bir bo'lakdan o'rganadi. So'zni <b>faqat siz</b> belgilaysiz: o'qituvchi aytgan yoki yozgan so'zni yozing, taxmin qilmang. Avval yuqorida o'qituvchi uchun ishtirokchi qo'shing (masalan, YT01). Kompyuterda: <b>[</b> = Boshi, <b>]</b> = Oxiri.</p>
+      <div class="row"><button class="btn ghost" id="lcopen">📂 Dars videosini ochish</button><input type="file" id="lcf" accept="video/*" hidden></div>
+      <div id="lcbox" hidden>
+        <video id="lcv" controls playsinline preload="metadata" style="width:100%;margin-top:10px;border-radius:12px;background:#000" hidden></video>
+        <div class="row"><label style="margin:0">Tezlik <select id="lcr" style="width:auto"><option value="0.5">0.5x</option><option value="0.75">0.75x</option><option value="1" selected>1x</option></select></label></div>
+        <div class="row"><button class="btn ghost" id="lcs" type="button">⏵ Boshi</button><button class="btn ghost" id="lce" type="button">⏹ Oxiri</button></div>
+        <p class="msg" id="lcmark" aria-live="polite"></p>
+        <input type="text" id="lcw" list="lcl" maxlength="60" autocomplete="off" placeholder="Qaysi so'z? (masalan, Rahmat)" aria-label="So'z"><datalist id="lcl"></datalist>
+        <div class="row"><select id="lct" aria-label="Ishora turi" style="width:auto"><option value="dyn">Harakatli</option><option value="st">Qo'l holati</option></select>
+          <button class="btn" id="lcadd" type="button">➕ Bo'lakni qo'shish</button></div>
+        <label><input type="checkbox" id="lcm"> Video ko'zgudagidek yozilgan</label>
+        <ul class="list" id="lclist"></ul>
+        <div class="row"><button class="btn" id="lcgo" type="button">🧠 O'rgatish</button><button class="btn ghost" id="lcx" type="button" hidden>Bekor qilish</button>
+          <button class="btn ghost" id="lcexp" type="button" hidden>Belgilar ro'yxati (JSON)</button></div>
+        <p class="msg" id="lcmsg" aria-live="polite"></p>
+      </div>
+      <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
       <b>Tayyor so'zlar to'plami (200 dan ortiq so'z va harf)</b>
       <p class="msg"><b>Qayerdan boshlash:</b> ⭐ belgili guruhlar suhbat uchun eng kerakli so'zlar, muhimligi bo'yicha tartiblangan. Avval ⭐ 1 ni, keyin ⭐ 2, ⭐ 3 ... ni yig'ing.</p>
       <p class="msg">"Daktil alifbo" guruhi o'zbek ishora tilining 29 harfini o'z ichiga oladi. Maqola tajribasiga ko'ra har harf uchun turli fon, burchak va yorug'likda kamida 3-4 marta yozib oling.</p>
@@ -271,6 +289,7 @@
 <script src="js/train.js"></script>
 <script src="js/dataset.js"></script>
 <script src="js/vidtrain.js"></script>
+<script src="js/lesson.js"></script>
 <script src="js/engine.js"></script>
 <script src="js/pose.js"></script>
 <script src="js/camera.js"></script>

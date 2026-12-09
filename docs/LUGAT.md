@@ -48,6 +48,22 @@ Agar odam bilan birga o'tirish qiyin bo'lsa:
 2. **O'rgatish → Videodan o'rgatish** bo'limiga videolarni bir yo'la tanlang. Ilova so'zni fayl nomidan oladi.
 3. Shu videolarni **Lug'at** bo'limida so'zga biriktirsangiz, "O'zbekcha → Ishora" yo'nalishida ham ko'rsatiladi. Buning uchun ham odamning roziligi kerak.
 
+## 6a. Uzun dars videolaridan yig'ish (📺 Darsdan kesib olish)
+Faqat muallifdan **yozma ruxsat** olingan darslar uchun. Ruxsat xatini saqlab qo'ying.
+1. **Videoni oling.** Eng yaxshisi: muallifdan asl fayllarni so'rash, ular sifatliroq. Aks holda ruxsat bilan o'zingiz saqlang.
+2. **O'rgatish → Kim ko'rsatyapti? → + Ishtirokchi.** Kod: `YT01` (birinchi o'qituvchi), keyingi o'qituvchi `YT02`. Tajriba: "Tarjimon" yoki "Imo-ishora ona tili". Rozilik belgisi = muallif ruxsati.
+3. **📺 Darsdan kesib olish → Dars videosini ochish.**
+4. Har bir so'z uchun:
+   - video ishora boshlanadigan joyga kelganda **⏵ Boshi**, tugaganda **⏹ Oxiri** tugmasini bosing (kompyuterda `[` va `]` tugmalari);
+   - so'zni yozing: **faqat o'qituvchi aytgan yoki ekranda yozilgan so'zni**;
+   - turini tanlang: harakatli yoki qo'l holati;
+   - **➕ Bo'lakni qo'shish** ni bosing.
+5. Shubhali bo'lsa (so'z eshitilmadi, ishora aniq ko'rinmadi), **qo'shmang**.
+6. **▶** tugmasi bilan har bir bo'lakni tekshiring, keyin **🧠 O'rgatish** ni bosing.
+7. **Belgilar ro'yxati (JSON)** faylini ilmiy rahbar yoki imo-ishorani biladigan odamga tekshirtiring.
+
+Belgilar telefonda saqlanadi: darsni bir necha kunda belgilash mumkin. Bitta o'qituvchidan o'rganilgan ishoralar faqat boshlanish: keyin boshqa odamlardan ham yig'ing.
+
 ## 7. Saqlash va ulashish
 - **Eksport (JSON)** tugmasi hamma yozuvlarni faylga saqlaydi. Uni zaxira sifatida saqlab qo'ying.
 - Bir necha telefonda yig'ilgan ma'lumotni bitta joyga **Import** orqali birlashtirish mumkin.

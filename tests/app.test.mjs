@@ -390,3 +390,49 @@ test('tana nuqtalari: bir xil qo\'l shakli, har xil joy farqlanadi; joy saqlanad
   assert.deepEqual(errors, []);
   await ctx.close();
 });
+
+test('darsdan kesib olish: bo\'laklar belgilanadi, saqlanadi va o\'rgatiladi', async () => {
+  const { ctx, page, errors } = await open();
+  await page.click('[data-t="tn"]');
+  // 3 soniyalik sinov videosi (brauzerning o'zida yasaladi)
+  await page.evaluate(async () => {
+    const c = document.createElement('canvas'); c.width = 160; c.height = 120; const g = c.getContext('2d');
+    const rec = new MediaRecorder(c.captureStream(15), { mimeType: 'video/webm' }); const parts = [];
+    rec.ondataavailable = e => parts.push(e.data);
+    const done = new Promise(r => rec.onstop = r); rec.start(200);
+    const t0 = performance.now();
+    await new Promise(r => { const tick = () => { g.fillStyle = `hsl(${(performance.now() - t0) / 10},60%,50%)`; g.fillRect(0, 0, 160, 120);
+      if (performance.now() - t0 < 3000) requestAnimationFrame(tick); else r(); }; tick(); });
+    rec.stop(); await done;
+    window.lessonFile = new File(parts, 'dars-1.webm', { type: 'video/webm' });
+    lcOpen(lessonFile);
+  });
+  await page.waitForFunction(() => $('lcv').readyState >= 1);
+  const seek = t => page.evaluate(t => new Promise(r => { const v = $('lcv'); v.addEventListener('seeked', r, { once: true }); v.currentTime = t; }), t);
+  await seek(.4); await page.click('#lcs'); await seek(1.6); await page.click('#lce');
+  assert.match(await page.textContent('#lcmark'), /Boshi: 0:00\.4 · Oxiri: 0:01\.6 \(1\.2 s\)/);
+  await page.click('#lcadd'); assert.match(await page.textContent('#lcmsg'), /So'zni yozing/);
+  await page.fill('#lcw', 'Rahmat'); await page.selectOption('#lct', 'st'); await page.click('#lcadd');
+  assert.equal(await page.locator('#lclist li').count(), 1);
+  assert.match(await page.textContent('#lclist'), /1\. Rahmat · 0:00\.4–0:01\.6 · qo'l holati/);
+  // Belgilar saqlanadi: shu videoni qayta ochsa, qaytadi
+  assert.equal(await page.evaluate(() => { LC.clips = []; lcOpen(lessonFile); return LC.clips.length; }), 1);
+
+  // O'qituvchi uchun ishtirokchi tanlanmagan bo'lsa, o'rgatilmaydi
+  await page.click('#lcgo'); assert.match(await page.textContent('#msg'), /ishtirokchi qo'shing/);
+  // Soxta qo'l aniqlash modeli: har kadrda bir xil (qimirlamagan) qo'l
+  await page.evaluate(async () => {
+    S.signers.push({ id: 'yt1', code: 'YT01', hand: 'R', exp: 'tarj', consent: Date.now() }); S.signer = 'yt1';
+    const hand = Array.from({ length: 21 }, (_, i) => ({ x: .5 + (i % 5) * .02, y: .5 + Math.floor(i / 5) * .02, z: 0 }));
+    ENGINE = { name: 'soxta', detect: () => ({ multiHandLandmarks: [hand.map(p => ({ ...p }))], multiHandedness: [{ label: 'Right' }] }) };
+  });
+  await page.click('#lcgo');
+  await page.waitForFunction(() => /ta bo'lak o'rgatildi/.test($('lcmsg').textContent), null, { timeout: 30000 });
+  assert.match(await page.textContent('#lcmsg'), /1 \/ 1 ta bo'lak o'rgatildi/);
+  const got = await page.evaluate(() => ({ n: S.samples.filter(q => q.l === 'Rahmat' && q.sg === 'yt1').length, done: LC.clips[0].done }));
+  assert.ok(got.n >= 6, 'namunalar saqlanishi kerak: ' + got.n); assert.equal(got.done, true);
+  assert.match(await page.textContent('#lclist'), /✓ 1\. Rahmat/);
+  assert.match(await page.textContent('#lcgo'), /0 ta yangi/);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});

@@ -25,21 +25,22 @@ const mirrorRes=r=>({multiHandLandmarks:(r.multiHandLandmarks||[]).map(h=>h.map(
   multiHandedness:(r.multiHandedness||[]).map(x=>({label:x.label==='Left'?'Right':'Left'}))});
 
 /* 1) Kadrlarni o'qish: har bir kadr -> {f (qo'l holati belgilari), fr (harakat ma'lumoti)} yoki null (qo'l yo'q) */
-async function extractFrames(v,mirror,onProg){
-  const dur=Math.min(v.duration,VT_MAXSEC),out=[];let prev=null;
-  for(let t=0;t<=dur+1e-6;t+=1/VT_FPS){
+// t0, t1: faqat shu oraliq (soniya) o'qiladi; ko'rsatilmasa, videoning boshidan VT_MAXSEC soniya
+async function extractFrames(v,mirror,onProg,t0=0,t1=Math.min(v.duration,VT_MAXSEC)){
+  const dur=Math.max(1e-3,t1-t0),out=[];let prev=null;
+  for(let t=t0;t<=t1+1e-6;t+=1/VT_FPS){
     if(VT&&VT.cancel)throw new Error('cancel');
     await seekTo(v,Math.min(t,Math.max(0,v.duration-.01)));
     let r=await ENGINE.detect(v);if(mirror)r=mirrorRes(r);
     let L=r.multiHandLandmarks||[];
-    if(!L.length){prev=null;out.push(null);onProg(t/dur);continue}
+    if(!L.length){prev=null;out.push(null);onProg((t-t0)/dur);continue}
     // jonli rejimdagi kabi silliqlash (smoothL bilan bir xil)
     if(!prev||prev.length!==L.length)prev=L.map(h=>h.map(p=>({x:p.x,y:p.y,z:p.z})));
     else L.forEach((h,i)=>h.forEach((p,j)=>{const q=prev[i][j];q.x+=.6*(p.x-q.x);q.y+=.6*(p.y-q.y);q.z+=.6*(p.z-q.z)}));
     L=prev;const H=r.multiHandedness||[];
     const hs=L.map((q,i)=>({lm:q,h:H[i]?H[i].label:'Right'})).sort((a,b)=>a.lm[0].x-b.lm[0].x);
     const f=hs.length>1?feat(hs[0].lm,hs[0].h).concat(feat(hs[1].lm,hs[1].h)):feat(hs[0].lm,hs[0].h);
-    out.push({f,fr:motionFrame(hs[0].lm,hs[0].h)});onProg(t/dur)}
+    out.push({f,fr:motionFrame(hs[0].lm,hs[0].h)});onProg((t-t0)/dur)}
   return out}
 
 /* 2a) Qo'l holati: qo'l eng uzoq vaqt qimirlamay turgan qism olinadi */
