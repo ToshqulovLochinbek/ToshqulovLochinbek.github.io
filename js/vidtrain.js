@@ -5,7 +5,7 @@
    Video qurilmadan tashqariga yuborilmaydi. */
 const VT_FPS=15,VT_MAXSEC=20;
 let VT=null;   // {cancel:boolean} - jarayon ketayotganda
-const labelFromFile=n=>uzNorm(n.replace(/\.[^.]+$/,'').replace(/[_]+/g,' ')).trim().replace(/\s+/g,' ');
+const labelFromFile=n=>normLabel(n.replace(/\.[^.]+$/,'').replace(/[_]+/g,' '));
 
 function waitEv(el,ev,ms=10000){return new Promise((ok,no)=>{
   const h=()=>{clearTimeout(t);el.removeEventListener(ev,h);ok()};
@@ -70,28 +70,27 @@ function motionSegments(frames){
   const maxLen=Math.max(...segs.map(s=>s.length));
   return segs.filter(s=>s.length>=maxLen*.5).map(desc)}
 
-/* 3) Saqlash */
-async function saveFromVideo(l,type,frames){
-  const sg=S.signer||'self',ss=uid();
+/* 3) Saqlash. sg: videodagi ishtirokchi. U ish boshida belgilanadi: video o'qilayotganda tanlov o'zgarsa ham adashmaydi */
+async function saveFromVideo(l,type,frames,sg){
+  const ss=uid();
   if(type==='st'){
     const fs=stillFrames(frames);if(!fs)return{ok:false,msg:'qo\'l harakatsiz turgan qism topilmadi ("Harakatli" turini sinab ko\'ring)'};
-    const added=fs.map(f=>({id:uid(),l,f,sg,ss}));S.samples=S.samples.concat(added);
-    const mine=S.samples.filter(q=>q.l===l&&(q.sg||'self')===sg),removed=mine.length>MAXS?mine.slice(0,mine.length-MAXS):[];
-    if(removed.length){const rs=new Set(removed);S.samples=S.samples.filter(q=>!rs.has(q))}
-    const rs2=new Set(removed);await saveSamples(added.filter(q=>!rs2.has(q)),removed);
+    const added=fs.map(f=>({id:uid(),l,f,sg,ss}));
+    if(!await addSamples(added))return{ok:false,full:true,msg:NOSAVE};
     return{ok:true,msg:added.length+' ta qo\'l holati'}}
   const ds=motionSegments(frames);if(!ds)return{ok:false,msg:'harakat topilmadi ("Qo\'l holati" turini sinab ko\'ring)'};
-  const added=ds.map(d=>({id:uid(),l,d,sg,ss}));S.dyn=S.dyn.concat(added);await saveDyn(added,[]);
+  const added=ds.map(d=>({id:uid(),l,d,sg,ss}));
+  if(!await addDyn(added))return{ok:false,full:true,msg:NOSAVE};
   return{ok:true,msg:added.length+' ta harakat'}}
 
 async function processVideos(files){
   if(VT){flash('Videolar allaqachon qayta ishlanmoqda.');return}
-  const one=$('vtw').value.trim(),type=$('vtt').value,mirror=$('vtm').checked,attach=$('vta').checked;
+  const one=normLabel($('vtw').value),type=$('vtt').value,mirror=$('vtm').checked,attach=$('vta').checked,sg=S.signer||'self';
   if(files.length>1&&one){flash('Bir nechta video tanlanganda so\'z maydonini bo\'sh qoldiring: so\'z fayl nomidan olinadi.');return}
-  const jobs=files.map(f=>({f,l:files.length===1&&one?uzNorm(one).trim().replace(/\s+/g,' '):labelFromFile(f.name)}));
+  const jobs=files.map(f=>({f,l:files.length===1&&one?one:labelFromFile(f.name)}));
   const bad=jobs.filter(j=>!okLabel(j.l)||!/^video\//.test(j.f.type));
   if(bad.length){flash('Yaroqsiz fayl yoki so\'z: '+bad.map(j=>j.f.name).join(', '));return}
-  VT={cancel:false};$('vtgo').disabled=true;$('vtx').hidden=false;
+  VT={cancel:false};sgLock();$('vtgo').disabled=true;$('vtx').hidden=false;
   const wasPaused=paused;paused=true;   // kamera yoqilgan bo'lsa, u vaqtincha to'xtab turadi
   const log=[];let okN=0;
   try{
@@ -101,13 +100,14 @@ async function processVideos(files){
         const frames=await extractFrames(v,mirror,p=>setTxt('vtmsg',(i+1)+' / '+jobs.length+' · "'+l+'" · '+Math.round(p*100)+'%'));
         const seen=frames.filter(Boolean).length;
         if(seen<6){log.push('✗ '+l+': qo\'l deyarli ko\'rinmadi');continue}
-        const r=await saveFromVideo(l,type,frames);
-        if(r.ok){okN++;if(attach)await putVideo(l.toLowerCase(),f)}
-        log.push((r.ok?'✓ ':'✗ ')+l+': '+r.msg+(v.duration>VT_MAXSEC?' (faqat birinchi '+VT_MAXSEC+' soniya)':''))}
+        const r=await saveFromVideo(l,type,frames,sg);let note='';
+        if(r.ok){okN++;if(attach){const e=await attachVideo(l,f,sg);note=e?' · video saqlanmadi: '+e:' · 🎬 video saqlandi'}}
+        log.push((r.ok?'✓ ':'✗ ')+l+': '+r.msg+(v.duration>VT_MAXSEC?' (faqat birinchi '+VT_MAXSEC+' soniya)':'')+note);
+        if(r.full)break}   // joy yo'q: qolganlarini o'qib vaqt ketkazilmaydi
       catch(e){if(e.message==='cancel')break;console.warn(e);log.push('✗ '+l+': '+(e.message||'xato'))}
       finally{if(v)URL.revokeObjectURL(v.src)}}}
   catch(e){console.warn(e);log.push('✗ Model yuklanmadi: internetni tekshiring.')}
-  finally{const cancelled=VT.cancel;VT=null;paused=wasPaused;$('vtgo').disabled=false;$('vtx').hidden=true;
+  finally{const cancelled=VT.cancel;VT=null;sgLock();paused=wasPaused;$('vtgo').disabled=false;$('vtx').hidden=true;
     $('vtmsg').textContent=(cancelled?'Bekor qilindi. ':'')+okN+' / '+jobs.length+' ta video o\'rgatildi.';
     $('vtlog').innerHTML=log.map(esc).join('<br>');
     if(okN){showVidCount();sgInfo();if(!$('lex').closest('[data-p]').hidden)lex()}}}

@@ -1,29 +1,39 @@
 /* ---------- Matn -> ishora ---------- */
-let VID={},tpl=null;
-const okUrl=u=>typeof u==='string'&&/^(https:\/\/|data\/|\.\/|videos\/)/i.test(u);
-function addVid(j){const a=Array.isArray(j)?j.map(x=>[x.w||x.word||x.text,x.v||x.video||x.url]):Object.entries(j);
-  a.forEach(([w,u])=>{if(okLabel(w)&&okUrl(u))VID[uzNorm(w).toLowerCase().trim()]=u});showVidCount()}
-function showVidCount(){setTxt('vn','Video lug\'at: '+Object.keys(VID).length+' ta so\'z ('+Object.keys(VIDBLOB).length+' tasi qurilmada saqlangan)')}
-/* So'zga ishora videosini biriktirish (masalan, tarjimon yozib bergan video) */
-const MAXVID=60*1024*1024;
-$('vadd').onclick=()=>{const w=uzNorm($('vw').value).toLowerCase().trim().replace(/\s+/g,' ');
-  if(!okLabel(w)){flash('Avval so\'z yoki iborani yozing.');return}$('vf').click()};
-$('vf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
-  const w=uzNorm($('vw').value).toLowerCase().trim().replace(/\s+/g,' ');
+/* So'z -> video. Uch manba, ustunligi bo'yicha: VIDBLOB (qurilmada saqlangan fayl, js/db.js), LINKS (JSON orqali ulangan tashqi
+   havola), VIDBASE (ilova bilan birga keladigan data/signs.json) */
+const LINKS=dict(),VIDBASE=dict();let tpl=null;
+const vidOf=w=>VIDBLOB[w]||LINKS[w]||VIDBASE[w];
+const okUrl=u=>{if(typeof u!=='string'||u.length>500)return false;
+  if(/^(data|videos)\/|^\.\//i.test(u))return true;   // ilovaning o'z papkasi
+  try{const x=new URL(u);return x.protocol==='https:'&&!x.username&&!x.password}catch(e){return false}};
+// Videolar ro'yxati: {"so'z":"manzil"} yoki [{w,v}, ...]
+const vidPairs=j=>(Array.isArray(j)?j.map(x=>x&&[x.w||x.word||x.text,x.v||x.video||x.url]):j&&typeof j==='object'?Object.entries(j):[])
+  .filter(x=>x&&okLabel(x[0])&&okUrl(x[1])).map(([w,u])=>[normLabel(w).toLowerCase(),u]);
+function showVidCount(){const n=new Set([VIDBLOB,LINKS,VIDBASE].flatMap(m=>Object.keys(m))).size;
+  setTxt('vn','Video lug\'at: '+n+' ta so\'z ('+Object.keys(VIDBLOB).length+' tasi qurilmada saqlangan)')}
+/* So'zga ishora videosini biriktirish (masalan, tarjimon yozib bergan video).
+   Videoda kim ko'rinishi ham yoziladi: u rozilikni qaytarib olsa, videosi ham o'chiriladi */
+$('vadd').onclick=()=>{
+  if(!okLabel($('vw').value)){flash('Avval so\'z yoki iborani yozing.');return}
+  if(!$('vwho').value){flash('Avval videoda kim ko\'rinishini tanlang.');return}$('vf').click()};
+$('vf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const w=normLabel($('vw').value).toLowerCase();
   if(!/^video\//.test(f.type)){flash('Bu video fayl emas.');return}
-  if(f.size>MAXVID){flash('Video juda katta (eng ko\'pi 60 MB). Qisqaroq yoki siqilgan video tanlang.');return}
-  if(await putVideo(w,f)){showVidCount();lex();flash('"'+w+'" uchun video saqlandi.');$('vw').value=''}};
-fetch('data/signs.json').then(r=>r.ok?r.json():Promise.reject()).then(j=>addVid(j)).catch(()=>{});
-$('vimp').onclick=()=>$('vfile').click();
-$('vfile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
-  r.onload=()=>{try{addVid(JSON.parse(r.result));saveVidLinks()}catch(x){flash('JSON fayl noto\'g\'ri.')}};r.readAsText(f)};
-function labelMap(){const m={};S.samples.forEach(q=>m[q.l.toLowerCase()]=q.l);S.dyn.forEach(q=>m[q.l.toLowerCase()]=q.l);return m}
+  const err=await attachVideo(w,f,$('vwho').value);
+  if(err){flash('Video saqlanmadi: '+err+'.');return}
+  showVidCount();lex();flash('"'+w+'" uchun video saqlandi.');$('vw').value=''};
+// Videosini saqlash mumkin bo'lganlar: o'zi va video uchun alohida rozilik bergan ishtirokchilar
+function vwhoRender(){const s=$('vwho'),old=s.value;s.innerHTML='';
+  [['','Videoda kim ko\'rinadi?'],['self','Men (o\'zim)'],...S.signers.filter(x=>x.video===true).map(x=>[x.id,x.code])].forEach(([v,t])=>{
+    const o=document.createElement('option');o.value=v;o.textContent=t;s.appendChild(o)});
+  s.value=[...s.options].some(o=>o.value===old)?old:''}
+fetch('data/signs.json').then(r=>r.ok?r.json():Promise.reject()).then(j=>{vidPairs(j).forEach(([w,u])=>{VIDBASE[w]=u});showVidCount()}).catch(()=>{});
+function labelMap(){const m=dict();S.samples.forEach(q=>m[q.l.toLowerCase()]=q.l);S.dyn.forEach(q=>m[q.l.toLowerCase()]=q.l);return m}
 function meanSample(l){const A=S.samples.filter(q=>q.l===l);if(!A.length)return null;const n=A[A.length-1].f.length,B=A.filter(q=>q.f.length===n).slice(-30);
   return B[0].f.map((_,i)=>B.reduce((a,q)=>a+q.f[i],0)/B.length)}
 function plan(text){const w=uzNorm(text).toLowerCase().replace(/[^a-z'\s-]/g,' ').split(/\s+/).filter(Boolean),m=labelMap(),out=[];
   for(let i=0;i<w.length;){let ok=false;
     for(let n=Math.min(3,w.length-i);n>=1&&!ok;n--){const k=w.slice(i,i+n).join(' ');
-      if(VID[k]){out.push({t:'vid',u:VID[k],label:k});ok=true}
+      if(vidOf(k)){out.push({t:'vid',u:vidOf(k),label:k});ok=true}
       else if(m[k]&&meanSample(m[k])){out.push({t:'st',f:meanSample(m[k]),label:m[k]});ok=true}
       else if(m[k]&&S.dyn.some(q=>q.l===m[k])){out.push({t:'dy',d:S.dyn.find(q=>q.l===m[k]).d,label:m[k]});ok=true}
       if(ok)i+=n}
@@ -73,7 +83,11 @@ function tgo(){const it=plan($('tx').value);if(!it.length){flash('Avval matn kir
   $('tch').innerHTML=it.map(q=>'<span class="chip'+(q.t==='none'?'':' ok')+'">'+({vid:'🎬 ',st:'✋ ',dy:'↔ ',none:'✗ '}[q.t])+esc(q.label)+'</span>').join('');
   tplay(it,+$('tsp').value)}
 $('tgo').onclick=tgo;
-$('tmic').onclick=()=>{if(!SR){flash('Brauzer nutqni tanimaydi (Chrome kerak).');return}const r=new SR();r.lang=$('sl').value;r.onresult=e=>{$('tx').value=e.results[0][0].transcript;tgo()};r.start()};
-$('tk').value=TTS.key;$('tg').value=TTS.reg;$('tv').value=TTS.voice;
-['tk','tg','tv'].forEach(id=>$(id).addEventListener('change',()=>{TTS.key=$('tk').value.trim();TTS.reg=$('tg').value.trim().toLowerCase();TTS.voice=$('tv').value;store('ishora_tts',TTS);uzHint()}));
+$('tmic').onclick=()=>micOne(t=>{$('tx').value=t;tgo()});
+$('tv').value=TTS.voice;
+// Kalit faqat shu yerda, xotirada turadi (saqlanmaydi). Region ham tekshiriladi: kalit faqat Microsoft manziliga ketadi
+['tk','tg','tv'].forEach(id=>$(id).addEventListener('change',()=>{const reg=$('tg').value.trim().toLowerCase();
+  TTS.key=$('tk').value.trim();TTS.reg=okRegion(reg)?reg:'';TTS.voice=TTS_VOICES.includes($('tv').value)?$('tv').value:TTS_VOICES[0];
+  if(reg&&!TTS.reg)flash('Region noto\'g\'ri: faqat kichik lotin harflari va raqamlar, masalan westeurope.');
+  store('ishora_tts',{voice:TTS.voice});uzHint()}));
 $('tt').onclick=()=>speak('Assalomu alaykum. Men ishora tilini o\'zbek tilida ovoz chiqarib aytaman.');

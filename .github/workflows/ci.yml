@@ -1,10 +1,14 @@
 # Har bir push va pull request'da sinovlar ishlaydi.
 # main tarmog'iga push bo'lsa va sinovlar o'tsa, sayt GitHub Pages'ga joylanadi.
+# "sinov/..." tarmog'iga push qilinsa, faqat sinovlar o'tadi, sayt o'zgarmaydi.
+#
+# Tayyor amallar (uses:) versiya nomi bilan emas, aniq commit raqami bilan ko'rsatilgan: nomni (masalan, v4) egasi yoki
+# uning hisobini buzgan odam boshqa kodga ko'chira oladi, commit raqamini esa ko'chirib bo'lmaydi.
 name: Sinov va joylash
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'sinov/**']
   pull_request:
   workflow_dispatch:
 
@@ -16,21 +20,25 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
       - name: Sintaksis va fayllar ro'yxati
         run: node tests/check-syntax.mjs
+      - name: Tashqi kutubxona va modellar o'zgarmaganmi (SHA-256)
+        run: node tests/check-cdn.mjs
       - name: Ilova sinovlari (Chromium)
         run: |
-          npm ci --no-audit --no-fund
+          npm ci --ignore-scripts --no-audit --no-fund
           npx playwright install --with-deps chromium
           npm test
       - name: Server sinovlari
         working-directory: server
         run: |
-          npm ci --no-audit --no-fund
+          npm ci --ignore-scripts --no-audit --no-fund
           npm test
 
   deploy:
@@ -44,7 +52,9 @@ jobs:
       name: github-pages
       url: ${{ steps.pages.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
       - name: Faqat ilova fayllarini yig'ish (server, sinovlar va hujjatlar kirmaydi)
         run: |
           mkdir _site
@@ -52,9 +62,9 @@ jobs:
           [ -d data ] && cp -r data _site/ || true
           [ -d .well-known ] && cp -r .well-known _site/ || true
           touch _site/.nojekyll
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5.0.0
+      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
         with:
           path: _site
       - id: pages
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5

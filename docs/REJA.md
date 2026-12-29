@@ -9,7 +9,7 @@
 |---|---|
 | Ilova internetda (https://toshqulovlochinbek.github.io/), telefonga o'rnatiladi, Redmi Note 14 da sinalgan | Haqiqiy o'zbek imo-ishoralari (lug'at) |
 | **Yozuv ↔ ovoz suhbati** hozirning o'zida ishlaydi | Haqiqiy foydalanuvchilar fikri |
-| Qo'l tanish, gap tuzish, maxfiylik, 12 ta avtomatik sinov, avtomatik joylash | Ko'p odamni taniydigan model |
+| Qo'l tanish, gap tuzish, maxfiylik va xavfsizlik, avtomatik sinovlar, avtomatik joylash | Ko'p odamni taniydigan model |
 
 Ilova ishora yig'ilmasidan oldin ham foydali: gapira olmaydigan odam yozadi, ilova ovoz chiqarib aytadi; kar odam suhbatdoshining gapini matn sifatida o'qiydi.
 

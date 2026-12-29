@@ -6,7 +6,10 @@
    Server ko'rsatilmasa yoki ishlamasa, ilova avvalgidek ishlayveradi (qurilma ovozi, qoidalar bilan gap). */
 const SRV={ok:false,tts:false,sentence:false,checking:null};
 const srvBase=()=>String(S.server||'').trim().replace(/\/+$/,'');
-function okServerUrl(u){try{const x=new URL(u);return x.protocol==='https:'||(x.protocol==='http:'&&/^(localhost|127\.0\.0\.1)$/.test(x.hostname))}catch(e){return false}}
+/* Faqat Cloudflare Worker manzili. index.html dagi himoya qoidasi (CSP, connect-src) boshqa saytlarga ulanishni baribir to'xtatadi.
+   O'z domeningizni ishlatmoqchi bo'lsangiz, ikkala joyga ham qo'shing */
+const SRV_URL_MSG='Manzil https://….workers.dev ko\'rinishida bo\'lishi kerak.';
+function okServerUrl(u){try{const x=new URL(u);return x.protocol==='https:'&&x.hostname.endsWith('.workers.dev')&&!x.port&&!x.username&&!x.password}catch(e){return false}}
 
 function srvFetch(path,body,timeout=15000){
   const c=new AbortController(),t=setTimeout(()=>c.abort(),timeout);
@@ -22,7 +25,7 @@ function srvShow(msg){const e=$('srvst');if(!e)return;
 async function srvCheck(){
   Object.assign(SRV,{ok:false,tts:false,sentence:false});
   if(!srvBase()){srvShow();return}
-  if(!okServerUrl(srvBase())){srvShow('Manzil https:// bilan boshlanishi kerak.');return}
+  if(!okServerUrl(srvBase())){srvShow(SRV_URL_MSG);return}
   srvShow('Tekshirilmoqda...');
   try{const r=await srvFetch('/health',null,6000),j=await r.json();
     if(r.ok&&j&&j.app==='ishora-tarjimon')Object.assign(SRV,{ok:true,tts:!!j.tts,sentence:!!j.sentence})}
@@ -36,6 +39,6 @@ async function serverTTS(t){
   return URL.createObjectURL(await r.blob())}
 
 $('srv').addEventListener('change',()=>{const v=$('srv').value.trim();
-  if(v&&!okServerUrl(v)){srvShow('Manzil https:// bilan boshlanishi kerak.');return}
+  if(v&&!okServerUrl(v)){srvShow(SRV_URL_MSG);return}
   S.server=v;saveSet();srvCheck()});
 $('srvt').onclick=srvCheck;

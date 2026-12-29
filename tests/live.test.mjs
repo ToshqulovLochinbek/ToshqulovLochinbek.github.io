@@ -65,3 +65,21 @@ test('jonli kamera: ketma-ket xatolar jim yutilmaydi, foydalanuvchiga aytiladi',
   await page.waitForFunction(() => /tanishda xato: sinov xatosi/.test($('msg').textContent));
   await ctx.close();
 });
+
+test('jonli kamera: xotira to\'la bo\'lsa, "saqlandi" deyilmaydi', async () => {
+  const { ctx, page } = await openLive();
+  await page.click('#go'); await page.waitForFunction(() => S.running);
+  await page.click('[data-t="tn"]'); await page.fill('#ph2', 'Sinov');
+  await page.evaluate(() => { window.__put = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function () { throw new DOMException('joy yo\'q', 'QuotaExceededError'); }; });
+  await page.click('#rec'); await page.waitForFunction(() => /SAQLANMADI|saqlandi/.test($('recmsg').textContent));
+  assert.match(await page.textContent('#recmsg'), /^SAQLANMADI/);
+  assert.equal(await page.evaluate(() => S.samples.length), 0, 'ekrandagi holat bazadagi holatga teng bo\'lishi kerak');
+  // Joy bo'shagach, xuddi shu ishora saqlanadi va qayta ochilganda ham turadi
+  await page.evaluate(() => { IDBObjectStore.prototype.put = window.__put; $('recmsg').textContent = ''; });
+  await page.click('#rec'); await page.waitForFunction(() => /"Sinov" saqlandi/.test($('recmsg').textContent));
+  const n = await page.evaluate(() => S.samples.length); assert.ok(n >= 12);
+  await page.reload(); await page.waitForFunction(() => typeof DB !== 'undefined' && DB.ok && S.samples.length > 0);
+  assert.equal(await page.evaluate(() => S.samples.length), n);
+  await ctx.close();
+});

@@ -2,6 +2,11 @@
 <html lang="uz">
 <head>
 <meta charset="utf-8">
+<!-- Himoya qoidasi (CSP): brauzer faqat shu ro'yxatdagi manzillarga ulanadi va faqat ilovaning o'z dasturini ishlatadi.
+     Qo'l aniqlash kutubxonasi Google'ga statistika yubormoqchi bo'lsa ham, shu yerda to'xtaydi.
+     blob: - izi (SHA-256) tekshirilgan kutubxona fayllari (js/engine.js). Yangi tashqi manzil kerak bo'lsa, shu yerga qo'shiladi. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' blob:; connect-src 'self' blob: https://cdn.jsdelivr.net/npm/@mediapipe/ https://storage.googleapis.com/mediapipe-models/ https://*.workers.dev https://*.tts.speech.microsoft.com; img-src 'self' data: blob:; media-src 'self' blob: https:; style-src 'self' 'unsafe-inline'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ishora tarjimon</title>
 <meta name="description" content="Kar, eshitishi past yoki gapira olmaydigan odamlar va ularning suhbatdoshlari o'rtasidagi muloqotni yengillashtiradi: o'zbek imo-ishora tili, yozuv va ovoz orqali.">
@@ -23,6 +28,7 @@
     <button id="mVoice" aria-pressed="false">Ovoz</button>
     <button id="mBoth" aria-pressed="true">Matn + ovoz</button>
   </div>
+  <button class="btn" id="micon" type="button" hidden aria-label="Mikrofon yoqilgan. O'chirish uchun bosing">🔴 Mikrofon yoqilgan ✕</button>
   <button class="btn" id="inst" hidden>📲 O'rnatish</button>
   <button class="btn ghost" id="th" aria-label="Mavzuni o'zgartirish">🌓</button>
 </header>
@@ -85,15 +91,17 @@
 
     <div data-p="tn" hidden>
       <b>👤 Kim ko'rsatyapti?</b>
-      <div class="row"><select id="sgsel" aria-label="Ishtirokchi" style="flex:1"></select><button class="btn ghost" id="sgnew">+ Ishtirokchi</button></div>
+      <div class="row"><select id="sgsel" aria-label="Ishtirokchi" style="flex:1 1 170px"></select><button class="btn ghost" id="sgnew">+ Ishtirokchi</button></div>
       <div id="sgform" hidden style="margin-top:8px;padding:12px;border:1px solid var(--line);border-radius:12px">
         <label for="sgcode">Kod (ism yozmang)</label><input type="text" id="sgcode" maxlength="20" autocomplete="off">
         <label for="sghand">Asosiy qo'l</label><select id="sghand"><option value="R">O'ng qo'l</option><option value="L">Chap qo'l</option></select>
         <label for="sgexp">Imo-ishora tajribasi</label><select id="sgexp"><option value="ona">Imo-ishora ona tili</option><option value="tarj">Tarjimon</option><option value="org">O'rganuvchi</option></select>
-        <label><input type="checkbox" id="sgok"> Ishtirokchi (yoki uning vasiysi) rozilik berdi: uning qo'l harakatlari ilovani o'rgatish uchun yoziladi. Video saqlanmaydi, faqat qo'l nuqtalarining koordinatalari saqlanadi. U istalgan vaqtda rozilikni qaytarib olib, yozuvlarini o'chirtirishi mumkin. <a href="consent.html">Yozma rozilik varag'i</a></label>
+        <label><input type="checkbox" id="sgok"> <span>Ishtirokchi (yoki uning vasiysi) rozilik berdi: uning qo'l harakatlari ilovani o'rgatish uchun yoziladi. Faqat qo'l nuqtalarining koordinatalari saqlanadi. U istalgan vaqtda rozilikni qaytarib olib, yozuvlarini o'chirtirishi mumkin. <a href="consent.html">Yozma rozilik varag'i</a></span></label>
+        <label><input type="checkbox" id="sgvid"> <span>Ixtiyoriy, alohida rozilik: ishtirokchi ko'ringan <b>videolar</b> ham shu qurilmada saqlansin (videoda yuzi ko'rinadi). Belgilanmasa, videosi saqlanmaydi.</span></label>
         <div class="row"><button class="btn" id="sgsave">Saqlash</button><button class="btn ghost" id="sgcancel">Bekor qilish</button></div>
       </div>
       <p class="msg" id="sginfo"></p>
+      <label id="sgvl" hidden><input type="checkbox" id="sgv"> Videosini saqlashga ham rozi (belgi olib tashlansa, videolari o'chiriladi)</label>
       <div class="row"><button class="btn ghost" id="sgdel" hidden>Rozilik qaytarildi: ishtirokchini va yozuvlarini o'chirish</button></div>
       <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
       <p class="msg">Maxsus ishoralaringizni o'rgating (masalan, o'zbek ishora tili so'zlari). Bitta ishorani turli burchak va masofadan 2 marta yozib oling — aniqlik oshadi.</p>
@@ -109,7 +117,7 @@
         <button class="btn" id="vtgo">🎬 Video tanlash</button><input type="file" id="vtf" accept="video/*" multiple hidden>
         <button class="btn ghost" id="vtx" hidden>Bekor qilish</button></div>
       <label><input type="checkbox" id="vtm"> Video ko'zgudagidek (old kamerada, teskari) yozilgan</label>
-      <label><input type="checkbox" id="vta" checked> Videoni so'zga ham biriktirish ("O'zbekcha → Ishora" uchun)</label>
+      <label><input type="checkbox" id="vta"> Videoning o'zini ham saqlab, so'zga biriktirish ("O'zbekcha → Ishora" uchun). Boshqa odam ko'rinsa, uning video uchun alohida roziligi kerak.</label>
       <p class="msg" id="vtmsg"></p><p class="msg" id="vtlog"></p>
       <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
       <b>📺 Darsdan kesib olish</b>
@@ -179,8 +187,9 @@
       <button class="btn ghost" id="vimp">Ishora videolari (JSON)</button><input type="file" id="vfile" accept=".json" hidden></div>
       <p class="msg" id="vn">Video lug'at: 0 ta so'z</p>
       <b>So'zga ishora videosini qo'shish</b>
-      <p class="msg">Surdotarjimon yoki ishora tilida gaplashuvchi odam ko'rsatgan ishora videosini yuklang. "O'zbekcha → Ishora" rejimida shu so'z uchun aynan shu video ko'rsatiladi. Video faqat shu qurilmada saqlanadi. Boshqa odamni yozib olsangiz, undan ruxsat oling.</p>
-      <input type="text" id="vw" placeholder="So'z yoki ibora, masalan: rahmat">
+      <p class="msg">Surdotarjimon yoki ishora tilida gaplashuvchi odam ko'rsatgan ishora videosini yuklang. "O'zbekcha → Ishora" rejimida shu so'z uchun aynan shu video ko'rsatiladi. Video faqat shu qurilmada saqlanadi. Boshqa odam ko'rinsa, avval uni "O'rgatish" bo'limida ishtirokchi qilib qo'shing va video uchun roziligini belgilang: rozilikni qaytarib olsa, videosi ham o'chadi.</p>
+      <input type="text" id="vw" maxlength="60" placeholder="So'z yoki ibora, masalan: rahmat">
+      <select id="vwho" aria-label="Videoda kim ko'rinadi" style="margin-top:8px"></select>
       <div class="row"><button class="btn ghost" id="vadd">🎬 Video tanlash</button><input type="file" id="vf" accept="video/*" hidden></div>
       <input type="text" id="lq" placeholder="Lug'atdan qidirish..." style="margin-top:10px">
       <p class="msg" style="font-size:12.5px">Ishora namunalari rasmiy lug'atdagi ko'rinish bo'yicha o'zingiz tomondan yoziladi. Videolar ilovaga ko'chirib qo'yilmagan: ular faqat egalarining (Remu, Sharoit Plyus) ruxsati bilan JSON orqali ulanadi. O'zbekcha so'zlar bazasi: M. Kuvatov, GPLv2 (data/ATTRIBUTION.txt).</p>
@@ -189,6 +198,8 @@
         <button class="btn ghost" id="imp">Import</button>
         <input type="file" id="file" accept=".json" hidden>
       </div>
+      <p class="msg" style="font-size:12.5px">Importdan oldin fayl tekshiriladi va nima qo'shilishi ko'rsatiladi. Faqat o'zingiz ishongan odamning faylini oling.</p>
+      <div id="impbox" style="margin-top:14px" hidden><b>Importlar</b><ul class="list" id="implist"></ul></div>
     </div>
 
     <div data-p="hr" hidden>
@@ -207,6 +218,7 @@
 
     <div data-p="st" hidden>
       <label for="vo">Ovoz</label><select id="vo"></select>
+      <label><input type="checkbox" id="nvk"> 🌐 Onlayn ovozlardan ham foydalanish: aytiladigan matn ovoz egasining (masalan, Microsoft yoki Google) serveriga yuboriladi</label>
       <label for="rt">Gapirish tezligi</label><input type="range" id="rt" min="0.6" max="1.4" step="0.1" value="0.9">
       <label for="hd">Ishorani ushlab turish vaqti: <b id="hdv">0.5</b> s</label><input type="range" id="hd" min="0.2" max="2.5" step="0.1" value="0.5">
       <label for="sn">Aniqlash sezgirligi (o'ngga — yumshoqroq)</label><input type="range" id="sn" min="0.4" max="1.4" step="0.05" value="0.8">
@@ -248,7 +260,7 @@
       <label for="tg">Region</label><input type="text" id="tg" placeholder="westeurope">
       <label for="tv">Ovoz</label><select id="tv"><option value="uz-UZ-MadinaNeural">Madina (ayol)</option><option value="uz-UZ-SardorNeural">Sardor (erkak)</option></select>
       <div class="row"><button class="btn ghost" id="tt">Ovozni sinash</button></div>
-      <p class="msg" style="font-size:12.5px">Kalit shu brauzerda ochiq saqlanadi: boshqalar foydalanadigan telefonga kiritmang. Ko'pchilik uchun server orqali ulash xavfsiz. Kalit bo'lmasa qurilmadagi ovoz ishlatiladi.</p>
+      <p class="msg" style="font-size:12.5px">Kalit hech qayerga saqlanmaydi: sahifa yopilsa, o'chadi. Aytiladigan matn Microsoft serveriga yuboriladi. Ko'pchilik uchun server orqali ulash qulay va xavfsiz. Kalit bo'lmasa, qurilmadagi ovoz ishlatiladi.</p>
     </div>
   </section>
 </main>
@@ -258,9 +270,9 @@
   <ul>
     <li>📷 Kamera tasviri <b>faqat telefoningizda</b> qayta ishlanadi, hech qayerga yuborilmaydi.</li>
     <li>💾 O'rgatgan ishoralaringiz <b>faqat shu qurilmada</b> saqlanadi.</li>
-    <li>🎙 Mikrofonni yoqsangiz, nutqni brauzer taniydi (Chrome'da Google serverlari orqali).</li>
-    <li>🔊 Server ulansa, faqat o'qiladigan matn va tanilgan so'zlar yuboriladi, ular saqlanmaydi.</li>
-    <li>🚫 Ro'yxatdan o'tish, reklama va kuzatuv yo'q.</li>
+    <li>🎙 Mikrofonni yoqsangiz, nutqni brauzer taniydi (Chrome'da Google serverlari orqali). Yoqilgan mikrofon tepada ko'rinib turadi, ilova yopilsa yoki fonga o'tsa, o'chadi.</li>
+    <li>🔊 Onlayn ovoz yoki server faqat siz ruxsat bersangiz ishlatiladi: unda aytiladigan matn va tanilgan so'zlar yuboriladi.</li>
+    <li>🚫 Ro'yxatdan o'tish, reklama va kuzatuv yo'q. <b>Yangilik:</b> qo'l aniqlash kutubxonasi avval Google'ga texnik statistika yuborardi (rasm ham, ishora ham emas). Endi bu to'sib qo'yildi. Tafsiloti maxfiylik siyosatida.</li>
   </ul>
   <div class="row"><button class="btn" id="pvok">Tushundim</button><a class="btn ghost" href="privacy.html">Batafsil</a></div>
 </dialog>
@@ -278,6 +290,22 @@
   <p class="msg" id="fixm" aria-live="polite"></p>
   <div class="row"><button class="btn ghost danger" id="fixx" type="button">Bu ishora emas edi: o'chirish</button><button class="btn ghost" id="fixc" type="button">Bekor qilish</button></div>
 </dialog>
+<dialog id="nvd" aria-labelledby="nvh">
+  <h2 id="nvh">🌐 Onlayn ovoz ishlatilsinmi?</h2>
+  <p>Qurilmangizda o'zbekcha ovoz topilmadi. Onlayn ovoz bor, lekin u bilan <b>aytiladigan har bir gap <span id="nvo"></span> serveriga yuboriladi</b> va u yerda ovozga aylanadi.</p>
+  <p class="msg">Rozi bo'lmasangiz, matn yuborilmaydi: qurilmadagi ovoz ishlatiladi. Buni Sozlamalar → Ovoz bo'limida o'zgartirish mumkin.</p>
+  <div class="row"><button class="btn" id="nvy" type="button">Ha, onlayn ovoz</button><button class="btn ghost" id="nvn" type="button" autofocus>Yo'q, yuborilmasin</button></div>
+</dialog>
+<dialog id="impd" aria-labelledby="imph">
+  <h2 id="imph">Import: nima qo'shiladi?</h2>
+  <ul id="impsum" aria-live="polite"></ul>
+  <div id="impwhob" hidden><label for="impwho">Fayl boshqa qurilmadan. Undagi "Men (o'zim)" yozuvlarini kim ko'rsatgan? Boshqa odam bo'lsa, avval uni roziligi bilan ishtirokchi qilib qo'shing.</label><select id="impwho"></select></div>
+  <label id="impclashb" hidden><input type="checkbox" id="impclash"> <span id="impclasht"></span></label>
+  <label id="implinksb" hidden><input type="checkbox" id="implinks"> <span id="implinkst"></span></label>
+  <p class="msg">Qo'shilgandan keyin ham butun importni bekor qilish mumkin.</p>
+  <p class="msg" id="impmsg" role="alert"></p>
+  <div class="row"><button class="btn" id="impok" type="button">Qo'shish</button><button class="btn ghost" id="impno" type="button">Bekor qilish</button></div>
+</dialog>
 <nav class="modes" aria-label="Tarjima yo'nalishi">
   <button data-m="a" aria-pressed="true"><b>🤟</b><span>Ishora → O'zbekcha</span></button>
   <button data-m="b" aria-pressed="false"><b>🗣</b><span>O'zbekcha → Ishora</span></button>
@@ -288,6 +316,7 @@
 <script src="js/recognize.js"></script>
 <script src="js/train.js"></script>
 <script src="js/dataset.js"></script>
+<script src="js/import.js"></script>
 <script src="js/vidtrain.js"></script>
 <script src="js/lesson.js"></script>
 <script src="js/engine.js"></script>

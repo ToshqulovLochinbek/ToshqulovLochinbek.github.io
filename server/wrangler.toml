@@ -5,10 +5,34 @@ compatibility_date = "2026-11-01"
 compatibility_flags = ["nodejs_compat"]
 
 [vars]
-# Ilovangiz ochiladigan manzil(lar), vergul bilan. Boshqa saytlar serveringizdan foydalana olmaydi.
-ALLOWED_ORIGINS = "http://localhost:8765,https://toshqulovlochinbek.github.io"
+# Ilovangiz ochiladigan manzil(lar), vergul bilan. Boshqa saytlarning sahifalari serveringizdan foydalana olmaydi.
+# Kompyuterda sinash uchun http://localhost manzilini BU YERGA yozmang, .dev.vars fayliga yozing (README).
+ALLOWED_ORIGINS = "https://toshqulovlochinbek.github.io"
 # AI gap tuzish modeli (o'zgartirish ixtiyoriy)
 CLAUDE_MODEL = "claude-opus-5-5"
+# Kunlik umumiy chegara: hamma foydalanuvchilar uchun birga. Tugasa, ilova qurilma ovozi va oddiy qoidalarga o'tadi.
+DAILY_TTS_CHARS = "100000"
+DAILY_SENTENCES = "500"
+
+# Bitta manzil (IP) uchun daqiqalik chegara: Cloudflare o'zi hisoblaydi
+[[ratelimits]]
+name = "LIMIT_TTS"
+namespace_id = "1001"
+simple = { limit = 40, period = 60 }
+
+[[ratelimits]]
+name = "LIMIT_SENTENCE"
+namespace_id = "1002"
+simple = { limit = 20, period = 60 }
+
+# Kunlik umumiy hisob (src/worker.js, Kunlik)
+[[durable_objects.bindings]]
+name = "KUNLIK"
+class_name = "Kunlik"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Kunlik"]
 
 # MAXFIY KALITLAR bu faylga YOZILMAYDI. Ular buyruq bilan qo'shiladi:
 #   npx wrangler secret put AZURE_KEY

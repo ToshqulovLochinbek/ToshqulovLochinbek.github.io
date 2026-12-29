@@ -1,5 +1,6 @@
 /* ---------- 5-bosqich: ishoralar to'plamini (dataset) yig'ish ----------
    1) Ishtirokchilar: kim ishora ko'rsatayotgani (ism emas, faqat kod: S01, S02...) va uning roziligi.
+      Ikki xil rozilik bor: qo'l nuqtalari uchun (majburiy) va VIDEO saqlash uchun (alohida: videoda yuz ko'rinadi).
    2) Avtomatik sessiya: tanlangan guruhdagi so'zlar ketma-ket, har biri bir necha marta yoziladi.
    3) Aniqlik hisoboti: tizim BOSHQA odamning ishorasini qanchalik taniydi (eng muhim ko'rsatkich).
    Har bir namunada: sg = ishtirokchi id, ss = yozib olish seansi id. */
@@ -7,40 +8,55 @@
 /* ===== 1. Ishtirokchilar ===== */
 const EXP={ona:'Imo-ishora ona tili',tarj:'Tarjimon',org:'O\'rganuvchi'};
 const okSigner=s=>!!s&&okId(s.id)&&typeof s.code==='string'&&/^[\w-]{1,20}$/.test(s.code)
-  &&(s.hand==='R'||s.hand==='L')&&(s.exp in EXP)&&Number.isFinite(s.consent);
+  &&(s.hand==='R'||s.hand==='L')&&Object.keys(EXP).includes(s.exp)&&Number.isFinite(s.consent);
+const sgPlain=({id,code,hand,exp,consent,video})=>({id,code,hand,exp,consent,...(video===true?{video:true}:{})});   // faqat ma'lum maydonlar
 const signerName=id=>{if(!id||id==='self')return'Men (o\'zim)';const s=S.signers.find(x=>x.id===id);return s?s.code:'?'};
-function nextCode(){let n=1;const used=new Set(S.signers.map(s=>s.code));while(used.has('S'+String(n).padStart(2,'0')))n++;return'S'+String(n).padStart(2,'0')}
+function nextCode(used=new Set(S.signers.map(s=>s.code))){let n=1;while(used.has('S'+String(n).padStart(2,'0')))n++;return'S'+String(n).padStart(2,'0')}
 
 function sgRender(){const sel=$('sgsel');sel.innerHTML='';
   [{id:'self',code:'Men (o\'zim)'},...S.signers].forEach(s=>{const o=document.createElement('option');o.value=s.id;
     o.textContent=s.id==='self'?s.code:s.code+' · '+(s.hand==='L'?'chapaqay':'o\'naqay')+' · '+EXP[s.exp];sel.appendChild(o)});
   if(S.signer!=='self'&&!S.signers.some(s=>s.id===S.signer))S.signer='self';
-  sel.value=S.signer;$('sgdel').hidden=S.signer==='self';sgInfo()}
+  const s=S.signers.find(x=>x.id===S.signer);
+  sel.value=S.signer;$('sgdel').hidden=$('sgvl').hidden=!s;$('sgv').checked=!!s&&s.video===true;vwhoRender();sgInfo()}
 function sgInfo(){const sg=S.signer||'self',mine=q=>(q.sg||'self')===sg;
   const ls=new Set(S.samples.filter(mine).map(q=>q.l).concat(S.dyn.filter(mine).map(q=>q.l)));
-  const s=S.signers.find(x=>x.id===sg);
-  setTxt('sginfo',signerName(sg)+': '+ls.size+' ta ishora yozilgan.'+(s?' Rozilik: '+new Date(s.consent).toLocaleDateString('uz-UZ')+'.':''))}
+  const s=S.signers.find(x=>x.id===sg),nv=vidsOf(sg).length;
+  setTxt('sginfo',signerName(sg)+': '+ls.size+' ta ishora yozilgan'+(nv?', '+nv+' ta video saqlangan':'')+'.'+(s?' Rozilik: '+new Date(s.consent).toLocaleDateString('uz-UZ')+'.':''))}
 $('sgsel').onchange=e=>{S.signer=e.target.value;saveSet();sgRender();if(wz)wzRender()};
-$('sgnew').onclick=()=>{$('sgform').hidden=false;$('sgcode').value=nextCode();$('sgok').checked=false};
+$('sgnew').onclick=()=>{$('sgform').hidden=false;$('sgcode').value=nextCode();$('sgok').checked=$('sgvid').checked=false};
 $('sgcancel').onclick=()=>{$('sgform').hidden=true};
 $('sgsave').onclick=async()=>{
+  if(sgBusy()){flash('Avval yozib olishni tugating yoki to\'xtating.');return}
   const code=$('sgcode').value.trim().toUpperCase();
   if(!/^[\w-]{1,20}$/.test(code)){flash('Kod faqat harf, raqam va "-" dan iborat bo\'lsin (ism yozmang).');return}
   if(S.signers.some(s=>s.code===code)){flash('Bu kod band. Boshqa kod tanlang.');return}
   if(!$('sgok').checked){flash('Ishtirokchining roziligisiz yozib bo\'lmaydi.');return}
-  const sg={id:uid(),code,hand:$('sghand').value,exp:$('sgexp').value,consent:Date.now()};
+  const sg={id:uid(),code,hand:$('sghand').value,exp:$('sgexp').value,consent:Date.now(),...($('sgvid').checked?{video:true}:{})};
   S.signers.push(sg);if(!await saveSigner(sg)){S.signers.pop();return}
   S.signer=sg.id;saveSet();$('sgform').hidden=true;sgRender();flash(code+' qo\'shildi. Endi yozilgan ishoralar unga tegishli bo\'ladi.')};
-// Rozilikni qaytarib olish: ishtirokchi va uning BARCHA yozuvlari o'chiriladi
+// Video uchun rozilik: keyin ham berish yoki qaytarib olish mumkin. Qaytarib olinsa, shu odam ko'ringan videolar o'chadi
+$('sgv').onchange=async()=>{const s=S.signers.find(x=>x.id===S.signer),on=$('sgv').checked;if(!s)return;const vs=vidsOf(s.id);
+  if(!on&&vs.length){
+    if(!confirm(s.code+' ko\'ringan '+vs.length+' ta video o\'chiriladi: '+vs.slice(0,10).join(', ')+(vs.length>10?' ...':'')+'. Davom etasizmi?')){sgRender();return}
+    if(!await dbPurge(()=>false,{video:r=>r.sg===s.id})){sgRender();flash('Videolar o\'chirilmadi, rozilik belgisi o\'zgarmadi.');return}}
+  const was=s.video;s.video=on;if(!await saveSigner(sgPlain(s)))s.video=was;
+  sgRender();showVidCount();flash(s.code+(s.video?': video saqlashga ham rozi.':': videosi saqlanmaydi.'))};
+/* Rozilikni qaytarib olish: ishtirokchi, uning BARCHA yozuvlari, videolari va shulardan o'rgangan model o'chiriladi (eraseSigner, js/db.js) */
 $('sgdel').onclick=async()=>{const id=S.signer,s=S.signers.find(x=>x.id===id);if(!s)return;
-  const rs=S.samples.filter(q=>q.sg===id),rd=S.dyn.filter(q=>q.sg===id);
-  if(!confirm(s.code+' va uning barcha yozuvlari ('+(rs.length+rd.length)+' ta namuna) o\'chirilsinmi? Buni qaytarib bo\'lmaydi.'))return;
-  S.samples=S.samples.filter(q=>q.sg!==id);S.dyn=S.dyn.filter(q=>q.sg!==id);S.signers=S.signers.filter(x=>x.id!==id);
-  await Promise.all([saveSamples([],rs),saveDyn([],rd),removeSigner(id),nnDrop()]);
-  S.signer='self';saveSet();sgRender();flash(s.code+' o\'chirildi.')};
+  if(sgBusy()){flash('Avval yozib olish sessiyasini yoki videodan o\'rgatishni to\'xtating.');return}
+  const n=S.samples.filter(q=>q.sg===id).length+S.dyn.filter(q=>q.sg===id).length,vs=vidsOf(id),old=vidsOf(undefined);
+  if(!confirm(s.code+' va uning barcha yozuvlari ('+n+' ta namuna, '+vs.length+' ta video) o\'chirilsinmi? Buni qaytarib bo\'lmaydi.'))return;
+  // Eski versiya videoda kim ko'rinishini yozmagan: buni faqat foydalanuvchi biladi
+  const extra=old.length&&confirm('Egasi yozilmagan eski videolar ham bor: '+old.slice(0,20).join(', ')+(old.length>20?' ...':'')+'.\n\nUlarda '+s.code+' ko\'rinadimi? OK: ular ham o\'chiriladi. Bekor qilish: qoladi.')?old:[];
+  cancelCapture();fixForget();S.signer='self';   // yarim qolgan yozuv boshqa odamga yozilib qolmasin
+  if(!await eraseSigner(id,extra)){S.signer=id;sgRender();flash(s.code+' o\'chirilmadi. Qayta urinib ko\'ring.');return}
+  saveSet();sgRender();showVidCount();flash(s.code+' o\'chirildi: '+n+' ta namuna, '+(vs.length+extra.length)+' ta video. Eksport qilingan fayllarda nusxasi qolgan bo\'lsa, ularni ham o\'chiring.')};
 
 /* ===== 2. Avtomatik yozib olish sessiyasi ===== */
 let SESS=null;
+// Sessiya yoki videodan o'rgatish ketayotganda ishtirokchini almashtirib bo'lmaydi: yozuv boshqa odamga yozilib qolmasin
+const sgBusy=()=>!!(SESS||VT),sgLock=()=>{$('sgsel').disabled=$('sgnew').disabled=sgBusy()};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 // Shu ishtirokchi shu so'zni necha seansda yozgan
 function repsDone(w,sg){const ss=new Set();
@@ -50,7 +66,7 @@ function capStatic(w){return new Promise(res=>{capture(w,res);if(!busy2)res(fals
 // Harakatli ishora: S.dr tugaguncha kutiladi (segment() uni null qiladi)
 async function capDynamic(w,n){
   if(!S.running)return false;
-  S.dr={l:w,n:0,max:n,ss:uid()};const dr=S.dr;$('recmsg').textContent='Ishorani to\'xtab-to\'xtab '+n+' marta bajaring: 0/'+n;
+  S.dr={l:w,n:0,max:n,ss:uid(),sg:S.signer||'self'};const dr=S.dr;$('recmsg').textContent='Ishorani to\'xtab-to\'xtab '+n+' marta bajaring: 0/'+n;
   const t0=Date.now();
   while(S.dr===dr&&Date.now()-t0<12000*n&&SESS&&!SESS.stop)await sleep(200);
   const ok=dr.n>=n;if(S.dr===dr)S.dr=null;return ok}
@@ -71,7 +87,7 @@ async function runSession(){
   const k=$('pk').value,reps=+$('sreps').value,dyn=$('stype').value==='dyn',sg=S.signer||'self';
   const list=PACK[k].filter(w=>repsDone(w,sg)<reps);
   if(!list.length){flash('Bu guruhdagi barcha so\'zlar '+signerName(sg)+' uchun allaqachon yozilgan.');return}
-  SESS={list,i:0,r:0,reps,stop:false,skip:false,ok:0,fail:0};$('sstart').disabled=true;
+  SESS={list,i:0,r:0,reps,stop:false,skip:false,ok:0,fail:0};$('sstart').disabled=true;sgLock();
   try{
     for(SESS.i=0;SESS.i<list.length&&!SESS.stop;SESS.i++){
       const w=list[SESS.i];SESS.skip=false;SESS.r=repsDone(w,sg);let fails=0;
@@ -85,7 +101,7 @@ async function runSession(){
         await sleep(700)}}
     const msg='Sessiya tugadi: '+SESS.ok+' ta yozuv saqlandi'+(SESS.fail?', '+SESS.fail+' ta muvaffaqiyatsiz':'')+'.';
     $('recmsg').textContent=msg;flash(msg)}
-  finally{SESS=null;sessRender();$('sstart').disabled=false;sgInfo();if(wz)wzRender()}}
+  finally{SESS=null;sessRender();$('sstart').disabled=false;sgLock();sgInfo();if(wz)wzRender()}}
 $('sstart').onclick=runSession;
 
 /* ===== 3. Aniqlik hisoboti =====
@@ -95,7 +111,7 @@ $('sstart').onclick=runSession;
    Bitta ishtirokchi bo'lsa: har bir ishoraning oxirgi seansi sinov uchun ajratiladi (natija optimistik). */
 function pickEven(a,n){if(a.length<=n)return a;const r=[];for(let i=0;i<n;i++)r.push(a[Math.floor(i*a.length/n)]);return r}
 let DYN_D=Infinity;   // oxirgi tekshiruvda eng yaqin harakatli ishoragacha masofa (neyron model uchun "bu umuman ishorami?")
-function classifyDynWith(pool,d){const sc={};pool.forEach(q=>(sc[q.l]=sc[q.l]||[]).push(distD(d,q.d)));let b=null,sd=null;
+function classifyDynWith(pool,d){const sc=dict();pool.forEach(q=>(sc[q.l]=sc[q.l]||[]).push(distD(d,q.d)));let b=null,sd=null;
   for(const l in sc){const a=sc[l].sort((x,y)=>x-y),m=a.slice(0,3).reduce((x,y)=>x+y,0)/Math.min(3,a.length);
     if(!b||m<b.d){sd=b;b={l,d:m}}else if(!sd||m<sd.d)sd={l,d:m}}
   DYN_D=b?b.d:Infinity;
@@ -111,33 +127,33 @@ function makeFolds(){
       dtrain:dy.filter(q=>sgOf(q)!==p),dtest:dy.filter(q=>sgOf(q)===p)}))}
   else{
     // har bir ishora uchun oxirgi seans -> sinov, qolgani -> o'rgatish
-    const lastSess=arr=>{const m={};arr.forEach(q=>{if(q.ss)m[q.l]=q.ss});return m};   // namunalar vaqt tartibida
+    const lastSess=arr=>{const m=dict();arr.forEach(q=>{if(q.ss)m[q.l]=q.ss});return m};   // namunalar vaqt tartibida
     const ls=lastSess(all),ld=lastSess(dy);
-    const multi=arr=>{const c={};arr.forEach(q=>{(c[q.l]=c[q.l]||new Set()).add(q.ss||'-')});return c};
+    const multi=arr=>{const c=dict();arr.forEach(q=>{(c[q.l]=c[q.l]||new Set()).add(q.ss||'-')});return c};
     const ms=multi(all),md=multi(dy);
     folds.push({name:signerName(people[0]||'self'),
       train:all.filter(q=>!(ms[q.l].size>1&&q.ss===ls[q.l])),test:all.filter(q=>ms[q.l].size>1&&q.ss===ls[q.l]),
       dtrain:dy.filter(q=>!(md[q.l].size>1&&q.ss===ld[q.l])),dtest:dy.filter(q=>md[q.l].size>1&&q.ss===ld[q.l])})}
   return{folds,people}}
 // Sinov kadrlari: har bir (ishora, seans) dan 8 ta, bitta uzun yozuv natijani buzib yubormasin
-function testGroups(test){const g={};test.forEach(q=>{const k=q.l+'|'+(q.ss||'');(g[k]=g[k]||[]).push(q)});return Object.values(g).map(qs=>pickEven(qs,8))}
+function testGroups(test){const g=dict();test.forEach(q=>{const k=q.l+'|'+(q.ss||'');(g[k]=g[k]||[]).push(q)});return Object.values(g).map(qs=>pickEven(qs,8))}
 
 function evaluate(){
   const sgOf=q=>q.sg||'self',all=S.samples,dy=S.dyn;
   const{folds,people}=makeFolds();
-  const per={},conf={};let ok=0,tot=0,none=0,untrained=0;const byFold=[];
+  const per=dict(),conf=dict();let ok=0,tot=0,none=0,untrained=0;const byFold=[];
   const add=(truth,pred)=>{const p=per[truth]=per[truth]||{ok:0,n:0};p.n++;tot++;
     if(pred===truth){p.ok++;ok++}else if(!pred)none++;else{const k=truth+' → '+pred;conf[k]=(conf[k]||0)+1}};
   for(const f of folds){let fo=0,fn=0;
     const idx=buildIndex(f.train),known=new Set(f.train.map(q=>q.l).concat(f.dtrain.map(q=>q.l)));
     // har bir (ishora, seans) dan 8 ta kadr tekshiriladi: bitta uzun yozuv natijani buzib yubormasin
-    const g={};f.test.forEach(q=>{const k=q.l+'|'+(q.ss||'');(g[k]=g[k]||[]).push(q)});
+    const g=dict();f.test.forEach(q=>{const k=q.l+'|'+(q.ss||'');(g[k]=g[k]||[]).push(q)});
     for(const k in g){const qs=g[k],l=qs[0].l;if(!known.has(l)){untrained++;continue}
       for(const q of pickEven(qs,8)){const r=classifyWith(idx,q.f,null,1,false,q.p),pred=r?r.l:null;add(l,pred);fn++;if(pred===l)fo++}}
     for(const q of f.dtest){if(!known.has(q.l)){untrained++;continue}const pred=classifyDynWith(f.dtrain,q.d);add(q.l,pred);fn++;if(pred===q.l)fo++}
     if(fn)byFold.push({name:f.name,acc:fo/fn,n:fn})}
   // faqat bitta odam yozgan ishoralar (boshqa odamda sinab bo'lmaydi)
-  const who={};all.concat(dy).forEach(q=>{(who[q.l]=who[q.l]||new Set()).add(sgOf(q))});
+  const who=dict();all.concat(dy).forEach(q=>{(who[q.l]=who[q.l]||new Set()).add(sgOf(q))});
   const solo=Object.keys(who).filter(l=>who[l].size<2).sort((a,b)=>a.localeCompare(b,'uz'));
   return{solo,mode:people.length>=2?'cross':'self',people:people.length,acc:tot?ok/tot:null,tot,none,untrained,byFold,
     worst:Object.entries(per).map(([l,p])=>({l,acc:p.ok/p.n,n:p.n})).sort((a,b)=>a.acc-b.acc).slice(0,8),

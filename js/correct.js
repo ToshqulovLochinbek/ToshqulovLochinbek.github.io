@@ -13,14 +13,16 @@ const FIX_MAXF=30;   // bitta tuzatishdan eng ko'pi 30 ta namuna
 function fixFrame(f,p){const t=performance.now();FIX.frames.push({f,p,t});
   while(FIX.frames.length&&t-FIX.frames[0].t>2000)FIX.frames.shift()}
 function fixReset(){FIX.frames=[]}
+// Ishtirokchi rozilikni qaytarib oldi: xotirada turgan oxirgi qo'l kadrlari ham uniki bo'lishi mumkin
+function fixForget(){FIX.last=null;fixReset();fixShow()}
 
 // Har bir ishora nomi bo'yicha o'rtacha masofa: eng yaqinlari birinchi
-function rankStatic(fs){const idx=sampleIndex(),sum={};
+function rankStatic(fs){const idx=sampleIndex(),sum=dict();
   for(const f of fs){const list=idx.get(f.length);if(!list)continue;const norm=Math.sqrt(f.length/3);
     for(const e of list){let a=Infinity;for(const r of e.a){let t=0;for(let i=0;i<f.length;i++){const x=f[i]-r[i];t+=x*x}if(t<a)a=t}
       sum[e.l]=(sum[e.l]||0)+Math.sqrt(a)/norm}}
   return Object.keys(sum).sort((a,b)=>sum[a]-sum[b])}
-function rankDyn(d){const m={};S.dyn.forEach(q=>{const x=distD(d,q.d);if(!(q.l in m)||x<m[q.l])m[q.l]=x});
+function rankDyn(d){const m=dict();S.dyn.forEach(q=>{const x=distD(d,q.d);if(!(q.l in m)||x<m[q.l])m[q.l]=x});
   return Object.keys(m).sort((a,b)=>m[a]-m[b])}
 
 /* Tanilgan so'z gapga qo'shilgandan keyin chaqiriladi.
@@ -51,24 +53,20 @@ function fixOpen(){if(!fixOk())return;const L=FIX.last,dlg=$('fixd');
   if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','')}
 function fixClose(){const d=$('fixd');if(d.close)d.close();else d.removeAttribute('open')}
 
-function fixApply(label){
+async function fixApply(label){
   if(!fixOk()){fixClose();return}
-  const L=FIX.last,l=uzNorm(label).trim().replace(/\s+/g,' ');
+  const L=FIX.last,l=normLabel(label);
   if(!l){$('fixm').textContent='To\'g\'ri so\'zni yozing yoki tanlang.';return}
-  if(l.length>MAXLABEL){$('fixm').textContent='So\'z juda uzun (eng ko\'pi '+MAXLABEL+' belgi).';return}
+  if(!okLabel(l)){$('fixm').textContent='Bu so\'zni ishlatib bo\'lmaydi (eng ko\'pi '+MAXLABEL+' belgi).';return}
   if(l===L.word){fixClose();return}
-  S.words[L.i]=l;FIX.last=null;FIX.n++;render();cap(l,true);
-  let saved=0;
-  if($('fixs').checked){const sg=S.signer||'self',ss=uid();
-    if(L.kind==='static'&&L.feats){
-      const added=L.feats.map(({f,p})=>({id:uid(),l,f,...(okLoc(p,f.length)?{p}:{}),sg,ss}));S.samples=S.samples.concat(added);
-      const mine=S.samples.filter(q=>q.l===l&&(q.sg||'self')===sg),removed=mine.length>MAXS?mine.slice(0,mine.length-MAXS):[];
-      if(removed.length){const rs=new Set(removed);S.samples=S.samples.filter(q=>!rs.has(q))}
-      const rs2=new Set(removed);saveSamples(added.filter(q=>!rs2.has(q)),removed);saved=added.length}
-    else if(L.d){const q={id:uid(),l,d:L.d,sg,ss};S.dyn.push(q);saveDyn([q]);saved=1}}
-  fixClose();
-  flash('"'+L.word+'" o\'rniga "'+l+'" yozildi.'+(saved?' Ilova bundan o\'rgandi: keyingi safar yaxshiroq taniydi.':''));
-  if(S.auto&&S.mode!=='text'&&!S.spell)speak(l,true)}
+  S.words[L.i]=l;FIX.last=null;FIX.n++;render();cap(l,true);fixClose();
+  if(S.auto&&S.mode!=='text'&&!S.spell)speak(l,true);
+  const text='"'+L.word+'" o\'rniga "'+l+'" yozildi.';flash(text);
+  if(!$('fixs').checked)return;
+  const sg=S.signer||'self',ss=uid();let ok=null;
+  if(L.kind==='static'&&L.feats)ok=await addSamples(L.feats.map(({f,p})=>({id:uid(),l,f,...(okLoc(p,f.length)?{p}:{}),sg,ss})));
+  else if(L.d)ok=await addDyn([{id:uid(),l,d:L.d,sg,ss}]);
+  if(ok!==null)flash(text+(ok?' Ilova bundan o\'rgandi: keyingi safar yaxshiroq taniydi.':' '+NOSAVE))}
 
 function fixRemove(){if(!fixOk()){fixClose();return}
   const L=FIX.last;S.words.splice(L.i,1);FIX.last=null;FIX.n++;render();fixClose();

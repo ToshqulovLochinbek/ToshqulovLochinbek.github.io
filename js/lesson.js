@@ -32,7 +32,7 @@ function lcMark(which){const pl=$('lcv');if(!LC.file)return;
   LC[which]=pl.currentTime;if(which==='t0'&&LC.t1!=null&&LC.t1<=LC.t0)LC.t1=null;lcRender()}
 
 function lcAdd(){
-  const l=uzNorm($('lcw').value).trim().replace(/\s+/g,' '),c={id:uid(),l,t0:LC.t0,t1:LC.t1,type:$('lct').value,done:false};
+  const l=normLabel($('lcw').value),c={id:uid(),l,t0:LC.t0,t1:LC.t1,type:$('lct').value,done:false};
   if(LC.t0==null||LC.t1==null){setTxt('lcmsg','Avval "Boshi" va "Oxiri" ni belgilang.');return}
   if(LC.t1<=LC.t0){setTxt('lcmsg','Oxiri boshidan keyin bo\'lishi kerak.');return}
   if(LC.t1-LC.t0>LC_MAX){setTxt('lcmsg','Bo\'lak juda uzun: eng ko\'pi '+LC_MAX+' soniya. Faqat bitta so\'zni belgilang.');return}
@@ -62,18 +62,18 @@ function lcRender(){
 async function lcTrain(){
   if(VT){flash('Videolar allaqachon qayta ishlanmoqda.');return}
   if(!S.signer||S.signer==='self'){flash('Avval darsdagi o\'qituvchi uchun ishtirokchi qo\'shing va tanlang (masalan, YT01): bu boshqa odamning ishorasi.');return}
-  const todo=LC.clips.filter(c=>!c.done);if(!todo.length)return;
-  VT={cancel:false};$('lcx').hidden=false;lcRender();
+  const todo=LC.clips.filter(c=>!c.done),sg=S.signer;if(!todo.length)return;
+  VT={cancel:false};sgLock();$('lcx').hidden=false;lcRender();
   const wasPaused=paused;paused=true;let v=null,okN=0;
   try{setTxt('lcmsg','Qo\'l aniqlash modeli yuklanmoqda...');await getEngine();
     v=await loadVideo(LC.file);
     for(let i=0;i<todo.length&&!VT.cancel;i++){const c=todo[i];
       try{const frames=await extractFrames(v,$('lcm').checked,p=>setTxt('lcmsg',(i+1)+' / '+todo.length+' · "'+c.l+'" · '+Math.round(p*100)+'%'),c.t0,Math.min(c.t1,v.duration));
         if(frames.filter(Boolean).length<6){c.msg='qo\'l deyarli ko\'rinmadi';continue}
-        const r=await saveFromVideo(c.l,c.type,frames);c.msg=r.msg;if(r.ok){c.done=true;okN++}}
+        const r=await saveFromVideo(c.l,c.type,frames,sg);c.msg=r.msg;if(r.ok){c.done=true;okN++}else if(r.full)break}
       catch(e){if(e.message==='cancel')break;console.warn(e);c.msg=e.message||'xato'}}}
   catch(e){console.warn(e);flash('Model yoki video yuklanmadi: internetni tekshiring.')}
-  finally{if(v)URL.revokeObjectURL(v.src);const cancelled=VT.cancel;VT=null;paused=wasPaused;$('lcx').hidden=true;lcSave();lcRender();
+  finally{if(v)URL.revokeObjectURL(v.src);const cancelled=VT.cancel;VT=null;sgLock();paused=wasPaused;$('lcx').hidden=true;lcSave();lcRender();
     setTxt('lcmsg',(cancelled?'Bekor qilindi. ':'')+okN+' / '+todo.length+' ta bo\'lak o\'rgatildi.'+(okN?' Natijani Lug\'at → Aniqlik hisoboti va Neyron modelda tekshiring.':''));
     if(okN){sgInfo();if(!$('lex').closest('[data-p]').hidden)lex()}}}
 

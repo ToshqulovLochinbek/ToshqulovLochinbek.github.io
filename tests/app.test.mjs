@@ -9,6 +9,7 @@ import { chromium } from 'playwright';
 import { serve } from './serve.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const SRV_TEST = 'https://ishora.sinov.workers.dev';   // ilova faqat *.workers.dev serverga ulanadi (CSP va js/server.js)
 let site, browser;
 before(async () => { site = await serve(ROOT); browser = await chromium.launch(); });
 after(async () => { await browser?.close(); site?.close(); });
@@ -107,7 +108,7 @@ test('lug\'atda zararli nom kod sifatida ishlamaydi (XSS)', async () => {
 
 test('server: AI gap va ovoz server orqali, server buzilsa zaxira ishlaydi', async () => {
   let broken = false; const hits = [];
-  const { ctx, page } = await open({ setup: ctx => ctx.route('https://srv.test/**', r => {
+  const { ctx, page } = await open({ setup: ctx => ctx.route(SRV_TEST + '/**', r => {
     const u = new URL(r.request().url()); hits.push(u.pathname);
     const H = { 'Access-Control-Allow-Origin': new URL(site.url).origin, 'Content-Type': 'application/json' };
     if (u.pathname === '/health') return r.fulfill({ headers: H, body: '{"app":"ishora-tarjimon","tts":true,"sentence":true}' });
@@ -115,7 +116,7 @@ test('server: AI gap va ovoz server orqali, server buzilsa zaxira ishlaydi', asy
     if (u.pathname === '/sentence') return r.fulfill({ headers: H, body: '{"sentence":"Men maktabga boraman, albatta."}' });
     return r.fulfill({ headers: { ...H, 'Content-Type': 'audio/mpeg' }, body: Buffer.alloc(8) });
   }) });
-  await page.click('[data-t="st"]'); await page.fill('#srv', 'https://srv.test'); await page.dispatchEvent('#srv', 'change');
+  await page.click('[data-t="st"]'); await page.fill('#srv', SRV_TEST); await page.dispatchEvent('#srv', 'change');
   await page.waitForFunction(() => SRV.ok);
   await page.click('[data-t="tr"]');
   await page.evaluate(() => { S.words = ['MEN', 'MAKTAB', 'BORMOQ']; S.mode = 'both'; render(); });
@@ -153,11 +154,14 @@ test('PWA: ikkinchi ochilishda internetsiz ham ishlaydi', async () => {
 });
 
 test('hujjat sahifalari ochiladi', async () => {
-  const ctx = await browser.newContext(); const page = await ctx.newPage();
+  const ctx = await browser.newContext(); await ctx.addInitScript(() => { window.__chop = 0; window.print = () => { window.__chop++; }; });
+  const page = await ctx.newPage(), errors = []; page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
   for (const p of ['privacy.html', 'consent.html']) {
     const r = await page.goto(site.url + p); assert.equal(r.status(), 200);
     assert.ok(await page.locator('h1').count());
   }
+  await page.click('#pr'); assert.equal(await page.evaluate(() => window.__chop), 1, 'rozilik varag\'ini chop etish tugmasi');
+  assert.deepEqual(errors, []);   // CSP hech narsani to'smasligi kerak
   await ctx.close();
 });
 

@@ -21,7 +21,7 @@
    Tana nuqtalari (js/pose.js) yoqilgan holda yozilgan namunalar ko'p bo'lsa (yarmidan ko'pi), qo'l holati
    modeliga qo'lning tanaga nisbatan joyi ham beriladi (har qo'lga 2 son). Joyi yozilmagan namunalarda
    va tana ko'rinmagan paytda o'rniga o'rtacha qiymat qo'yiladi. */
-const NN={models:null,info:null,busy:false};
+const NN={models:null,info:null,busy:false,gen:0};   // gen: ma'lumot o'chirilganda oshadi (js/db.js)
 const NN_MIN=.6;             // shundan kam ishonch bo'lsa, javob berilmaydi
 const NN_MARGIN=.02;         // "Avtomatik": neyron model kamida 2% yaxshi bo'lsagina tanlanadi (kichik farq tasodif bo'lishi mumkin)
 const NN_CFG={hidden:64,epochs:30,dynEpochs:60,batch:32,lr:.003,l2:1e-4,perGroup:10,minSteps:400};
@@ -39,7 +39,8 @@ function nnNew(inp,out,h){
 function nnValid(m){const hin=m&&(m.hin||m.inp);return!!m&&[63,126,DYN_LEN].includes(hin)&&(m.inp===hin||(hin!==DYN_LEN&&m.inp===hin+hin/63*2))&&m.h>0&&m.h<=512&&Array.isArray(m.labels)&&m.labels.length===m.out&&m.out>=2
   &&m.labels.every(okLabel)&&m.W1 instanceof Float32Array&&m.W1.length===m.h*m.inp&&m.W2 instanceof Float32Array&&m.W2.length===m.out*m.h
   &&m.b1 instanceof Float32Array&&m.b1.length===m.h&&m.b2 instanceof Float32Array&&m.b2.length===m.out
-  &&m.mu instanceof Float32Array&&m.mu.length===m.inp&&m.sd instanceof Float32Array&&m.sd.length===m.inp}
+  &&m.mu instanceof Float32Array&&m.mu.length===m.inp&&m.sd instanceof Float32Array&&m.sd.length===m.inp
+  &&[m.W1,m.W2,m.b1,m.b2,m.mu,m.sd].every(a=>a.every(Number.isFinite))}   // bitta NaN ham butun modelni ishdan chiqaradi
 
 function nnNorm(m,f,xb){for(let i=0;i<m.inp;i++)xb[i]=(f[i]-m.mu[i])/m.sd[i];return xb}
 function nnForward(m,x,hb,pb){const{inp,h,out,W1,b1,W2,b2}=m;
@@ -81,7 +82,7 @@ async function nnTrainOne(list,len,opt={}){
   const key=opt.key||'f',hl=len,aug=key==='d'?nnAugDyn:(f,o)=>nnAug(f,o,hl);   // hl: qo'l sonlari, joy sonlari undan keyin
   const epochs=opt.epochs||(key==='d'?NN_CFG.dynEpochs:NN_CFG.epochs),H=NN_CFG.hidden,B=NN_CFG.batch;
   // Bitta yozuvdan ko'pi bilan 10 kadr: ketma-ket kadrlar deyarli bir xil, ko'pi faqat vaqtni oladi
-  const g={};list.forEach(q=>{if(q[key].length!==len)return;const k=q.l+'|'+(q.sg||'self')+'|'+(q.ss||q.id);(g[k]=g[k]||[]).push(q)});
+  const g=dict();list.forEach(q=>{if(q[key].length!==len)return;const k=q.l+'|'+(q.sg||'self')+'|'+(q.ss||q.id);(g[k]=g[k]||[]).push(q)});
   const data=Object.values(g).flatMap(a=>pickEven(a,NN_CFG.perGroup));
   const labels=[...new Set(data.map(q=>q.l))].sort();
   if(labels.length<2)return null;
@@ -119,7 +120,7 @@ async function nnTrainOne(list,len,opt={}){
       // ilova qotib qolmasin: har ~30 ms da brauzerga navbat beriladi
       if(performance.now()-last>30){await nnYield();last=performance.now()}}
     if(opt.onEpoch)opt.onEpoch((e+1)/E)}
-  return m}
+  return nnValid(m)?m:null}   // o'rganish "portlab ketgan" bo'lsa, model ishlatilmaydi
 // Hamma modellar: '63' va '126' (qo'l holati), 'dyn' (harakatli)
 async function nnTrain(list,dyn,opt={}){const out={};let any=false;
   for(const len of[63,126]){const m=await nnTrainOne(list,len,opt.static||{});if(m){out[len]=m;any=true}}
@@ -167,15 +168,12 @@ async function nnCompare(onProgress){
 async function nnSave(){if(!DB.ok)return;
   try{await idbTx(['meta'],'readwrite',t=>NN.models?t.objectStore('meta').put({k:'nn',v:{info:NN.info,models:NN.models}}):t.objectStore('meta').delete('nn'))}
   catch(e){dbError(e)}}
-async function nnLoad(){
+async function nnLoad(){NN.models=NN.info=null;
   if(DB.ok)try{const r=await idbTx(['meta'],'readonly',t=>idbReq(t.objectStore('meta').get('nn')));
     const v=r&&r.v,ms=v&&v.models;
     if(ms&&Object.keys(ms).length&&Object.entries(ms).every(([k,m])=>nnValid(m)&&(k==='dyn'?(m.hin||m.inp)===DYN_LEN:+k===(m.hin||m.inp)))){NN.models=ms;NN.info=v.info||null}}
     catch(e){console.warn('Model yuklanmadi:',e)}
   $('nnm').value=S.rec;nnStatus()}
-// Ishtirokchi o'chirilganda: model uning ma'lumotidan o'rgangan, shuning uchun u ham o'chiriladi
-async function nnDrop(){if(!NN.models&&!NN.info)return;NN.models=null;NN.info=null;await nnSave();nnStatus()}
-
 const nLabels=a=>new Set(a.map(q=>q.l)).size;
 function nnStatus(){const el=$('nnr');if(!el)return;
   if(NN.busy)return;
@@ -194,12 +192,14 @@ function nnStatus(){const el=$('nnr');if(!el)return;
 async function nnRun(){
   if(NN.busy)return;
   if(nLabels(S.samples)<2&&nLabels(S.dyn)<2){flash('Neyron model uchun kamida 2 xil ishorani yozing.');return}
-  NN.busy=true;$('nnb').disabled=true;$('nnbar').hidden=false;setW('nnp',0);$('nnr').textContent='O\'rgatilmoqda... (telefonda bir necha soniya)';
+  const gen=NN.gen;NN.busy=true;$('nnb').disabled=true;$('nnbar').hidden=false;setW('nnp',0);$('nnr').textContent='O\'rgatilmoqda... (telefonda bir necha soniya)';
   try{
     const cmp=await nnCompare(p=>setW('nnp',p));
     const fold=Math.max(1,makeFolds().folds.length),F=fold+1;
     const models=await nnTrain(S.samples,S.dyn,{static:{onEpoch:p=>setW('nnp',(fold+p*.5)/F)},dyn:{onEpoch:p=>setW('nnp',(fold+.5+p*.5)/F)}});
     if(!models){flash('O\'rgatish uchun ma\'lumot yetarli emas.');return}
+    // O'rgatish ketayotganda ishtirokchi yoki so'z o'chirilgan bo'lsa, model o'chirilgan ma'lumotdan ham o'rgangan: u saqlanmaydi
+    if(gen!==NN.gen){flash('O\'rgatish paytida ma\'lumot o\'chirildi, shuning uchun model saqlanmadi. Qayta o\'rgating.');return}
     NN.models=models;
     NN.info={date:Date.now(),count:S.samples.length,labels:nLabels(S.samples),dcount:S.dyn.length,dlabels:nLabels(S.dyn),...cmp,
       better:cmp.tot>0&&cmp.nn>=cmp.knn+NN_MARGIN,betterDyn:cmp.dtot>0&&cmp.dnn>=cmp.dknn+NN_MARGIN};

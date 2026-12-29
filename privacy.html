@@ -2,6 +2,8 @@
 <html lang="uz">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Maxfiylik siyosati · Ishora tarjimon</title>
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
@@ -11,15 +13,15 @@
 <main>
 <p class="no-print"><a href="./">← Ilovaga qaytish</a></p>
 <h1>Maxfiylik siyosati</h1>
-<p class="mut">Ishora tarjimon · Kuchga kirgan sana: 2026-yil 6-dekabr · Versiya 1</p>
+<p class="mut">Ishora tarjimon · Kuchga kirgan sana: 2026-yil 29-dekabr · Versiya 2 (<a href="#ozgarishlar">nima o'zgardi</a>)</p>
 
 <div class="box"><b>Qisqacha:</b>
 <ul>
 <li>Kamera tasviri <b>faqat telefoningizda</b> qayta ishlanadi va hech qayerga yuborilmaydi.</li>
 <li>Siz o'rgatgan ishoralar <b>faqat shu qurilmada</b> saqlanadi. Ularni istalgan vaqtda o'chira olasiz.</li>
-<li>Ro'yxatdan o'tish, reklama va kuzatuv (analytics) yo'q.</li>
-<li>Ovoz yoki AI xizmati yoqilsa, faqat <b>o'qiladigan matn</b> yoki <b>tanilgan so'zlar</b> serverga yuboriladi va saqlanmaydi.</li>
-<li>Mikrofon yoqilsa, nutqni brauzerning o'z xizmati taniydi (Chrome'da bu Google serverlari).</li>
+<li>Ro'yxatdan o'tish va reklama yo'q. Ilova sizni kuzatmaydi va statistika yig'maydi.</li>
+<li>Matn faqat siz yoqqan xizmatga ketadi: onlayn ovoz yoki ilova serveri. Ruxsat bermasangiz, yuborilmaydi.</li>
+<li>Mikrofon yoqilsa, nutqni brauzerning o'z xizmati taniydi (Chrome'da bu Google serverlari). Mikrofon yoqilgani doim tepada ko'rinib turadi.</li>
 </ul></div>
 
 <p>Ishora tarjimon kar, eshitishi past yoki gapira olmaydigan odamlar va ularning suhbatdoshlari o'rtasidagi muloqotni yengillashtiradi: ishora, yozuv va ovoz orqali. Bu sahifa ilova qanday ma'lumot ishlatishini tushuntiradi.</p>
@@ -34,35 +36,41 @@ Bog'lanish: <a href="mailto:toshqulovlochinbek92@gmail.com">toshqulovlochinbek92
 <tr><th>Ma'lumot</th><th>Qayerda</th><th>Nima uchun</th></tr>
 <tr><td>Kamera tasviri</td><td>Faqat qurilma xotirasida, bir lahzaga</td><td>Qo'l holatini aniqlash. Tasvir yozilmaydi va yuborilmaydi.</td></tr>
 <tr><td>Qo'l nuqtalari (21 ta nuqtaning koordinatalari) va ishora nomi. Tana nuqtalari yoqilgan bo'lsa, qo'lning yelkalarga nisbatan joyi ham (har qo'lga 2 ta son). Tana tasviri va yuz saqlanmaydi.</td><td>Qurilmadagi brauzer ombori (IndexedDB)</td><td>Siz o'rgatgan ishoralarni tanish</td></tr>
-<tr><td>So'zga biriktirilgan videolar</td><td>Qurilmadagi brauzer ombori</td><td>"O'zbekcha → Ishora" yo'nalishida ko'rsatish</td></tr>
-<tr><td>Ishtirokchi kodi (masalan, P01), qaysi qo'l, tajriba, rozilik sanasi</td><td>Qurilmadagi brauzer ombori</td><td>Ishoralar to'plamini yig'ish (faqat 5-bosqich rejimida). <b>Ism, telefon va manzil kiritilmaydi.</b></td></tr>
+<tr><td>So'zga biriktirilgan videolar va videoda kim ko'ringani (kod)</td><td>Qurilmadagi brauzer ombori</td><td>"O'zbekcha → Ishora" yo'nalishida ko'rsatish. Boshqa odamning videosi faqat uning <b>alohida roziligi</b> bilan saqlanadi.</td></tr>
+<tr><td>Ishtirokchi kodi (masalan, P01), qaysi qo'l, tajriba, rozilik sanasi, video uchun rozi yoki rozi emasligi</td><td>Qurilmadagi brauzer ombori</td><td>Ishoralar to'plamini yig'ish (faqat ishtirokchi qo'shilsa). <b>Ism, telefon va manzil kiritilmaydi.</b></td></tr>
+<tr><td>Rozilikni qaytarib olgan ishtirokchining tasodifiy raqami</td><td>Qurilmadagi brauzer ombori</td><td>Uning yozuvlari eski zaxira fayldan qaytib kelmasligi uchun. Kodi va boshqa ma'lumotlari qolmaydi.</td></tr>
+<tr><td>Qurilma belgisi (tasodifiy son) va importlar ro'yxati (fayl nomi, sanasi)</td><td>Qurilmadagi brauzer ombori; belgi Eksport fayliga ham yoziladi</td><td>Import qilinayotgan fayl shu qurilmanikimi yoki boshqa odamnikimi, shuni bilish va importni bekor qila olish. Hech qayerga yuborilmaydi.</td></tr>
 <tr><td>Suhbat oynasidagi xabarlar</td><td>Faqat ochiq sahifa xotirasida</td><td>Suhbatni ko'rsatish. Saqlanmaydi: sahifa yopilsa o'chadi.</td></tr>
-<tr><td>Sozlamalar</td><td>Qurilmadagi brauzer ombori (localStorage)</td><td>Tanlovlaringizni eslab qolish</td></tr>
-<tr><td>O'qiladigan matn</td><td>Ilova serveri → Microsoft Azure Speech</td><td>Neyron ovozda o'qish (faqat server ulangan bo'lsa)</td></tr>
+<tr><td>Sozlamalar va dars belgilari (video fayl nomi, so'zlar, vaqtlar)</td><td>Qurilmadagi brauzer ombori (localStorage)</td><td>Tanlovlaringizni va belgilab chiqqan joylaringizni eslab qolish</td></tr>
+<tr><td>O'qiladigan matn (onlayn ovoz)</td><td>Ovoz egasining serveri (masalan, Microsoft yoki Google)</td><td>Qurilmada o'zbekcha ovoz bo'lmasa, gapni ovozga aylantirish (faqat siz onlayn ovozga <b>ruxsat bersangiz</b>)</td></tr>
+<tr><td>O'qiladigan matn (server ovozi)</td><td>Ilova serveri → Microsoft Azure Speech</td><td>Neyron ovozda o'qish (faqat server ulangan bo'lsa). Sinov uchun o'z Azure kalitingizni kiritsangiz, matn to'g'ridan-to'g'ri Microsoft'ga ketadi; kalit saqlanmaydi.</td></tr>
 <tr><td>Tanilgan so'zlar ketma-ketligi</td><td>Ilova serveri → Anthropic (Claude)</td><td>Ulardan to'g'ri gap tuzish (faqat server ulangan bo'lsa va "Gap tuzish" bosilsa)</td></tr>
 <tr><td>Mikrofondagi nutq</td><td>Brauzerning nutqni tanish xizmati</td><td>Ovoz bilan gapirayotgan odamning gapini matnga aylantirish (faqat mikrofon tugmasi bosilsa)</td></tr>
 </table>
 
 <h2>3. Uchinchi tomon xizmatlari</h2>
 <ul>
-<li><b>jsDelivr va Google Cloud Storage</b>: qo'l aniqlash dasturi va modeli shu yerdan yuklanadi. Ular sizning IP manzilingizni ko'radi, lekin kamera tasvirini olmaydi.</li>
-<li><b>Brauzerning nutqni tanish xizmati</b>: Chrome va Android'da ovoz Google serverlariga yuboriladi; boshqa brauzerlarda o'z xizmati ishlatiladi. Buni ilova boshqara olmaydi. Mikrofon faqat siz tugmani bosganda yoqiladi.</li>
+<li><b>GitHub Pages</b>: ilova sahifasi shu yerda joylashgan. GitHub har bir tashrif buyuruvchining IP manzilini xavfsizlik uchun yozib boradi.</li>
+<li><b>jsDelivr va Google Cloud Storage</b>: qo'l aniqlash dasturi va modeli shu yerdan yuklanadi. Ular IP manzilingizni ko'radi, lekin kamera tasvirini olmaydi. Har bir fayl ishga tushishidan oldin tekshiriladi: almashtirilgan fayl ishlamaydi.</li>
+<li><b>Brauzerning nutqni tanish xizmati</b>: Chrome va Android'da ovoz Google serverlariga yuboriladi; boshqa brauzerlarda o'z xizmati ishlatiladi. Buni ilova boshqara olmaydi. Mikrofon faqat siz tugmani bosganda yoqiladi. Ilova fonga o'tsa, u o'chadi (bir daqiqa ichida qaytsangiz, suhbat davom etadi).</li>
+<li><b>Onlayn ovozlar</b>: ba'zi ovozlar qurilmada emas, egasining serverida ishlaydi. Ilova bir marta so'raydi va javobingizni eslab qoladi. Fikringizni istalgan vaqtda o'zgartirishingiz mumkin: Sozlamalar → Ovoz.</li>
+<li><b>Tashqi saytlardagi videolar</b>: faqat siz import qilgan faylda shunday havolalar bo'lsa va ularni alohida belgilasangiz. Video ko'rsatilganda o'sha sayt IP manzilingizni va qaysi video ochilganini ko'radi.</li>
 <li><b>Cloudflare</b> (ilova serveri joylashgan joy), <b>Microsoft Azure</b> (ovoz), <b>Anthropic</b> (AI gap): faqat server ulangan bo'lsa. Server matnni saqlamaydi va jurnalga (log) yozmaydi. Bu xizmatlar so'rovni o'z qoidalari bo'yicha qisqa muddat saqlashi mumkin.</li>
 </ul>
-<p>Server ulanmagan bo'lsa, ilova hech qanday matnni tashqariga yubormaydi.</p>
+<p>Mikrofon, onlayn ovoz va serverni yoqmasangiz, ilova hech qanday matn yoki ovozni tashqariga yubormaydi. Kamera tasviri esa hech qachon yuborilmaydi. Bundan tashqari, ilova brauzerga ruxsat etilgan manzillar ro'yxatini beradi: brauzer boshqa manzillarga ulanishni to'sadi.</p>
 
 <h2>4. Saqlash muddati va o'chirish</h2>
 <ul>
 <li>Qurilmadagi ma'lumot siz o'chirmaguningizcha saqlanadi.</li>
 <li><b>Sozlamalar → Maxfiylik → Barcha ma'lumotlarimni o'chirish</b> tugmasi hamma ishoralar, videolar, ishtirokchilar va sozlamalarni bir marta bosishda o'chiradi.</li>
-<li>Ishtirokchi rozilikni qaytarib olsa, uning barcha yozuvlari o'chiriladi (<b>Ishtirokchilar</b> bo'limi).</li>
+<li>Ishtirokchi rozilikni qaytarib olsa, uning barcha yozuvlari va u ko'ringan videolar o'chiriladi (<b>O'rgatish → Kim ko'rsatyapti? → Rozilik qaytarildi</b>). Faqat video uchun berilgan rozilikni qaytarib olish ham mumkin.</li>
 <li>Ishoralar to'plami (ishtirokchi kodlari va qo'l nuqtalari) loyiha davom etar ekan saqlanadi. Ishtirokchi istalgan vaqtda o'chirishni so'rashi mumkin.</li>
 <li>Neyron model ishoralardan shu qurilmada o'rgatiladi va shu yerda saqlanadi. Ishtirokchi o'chirilsa, model ham o'chiriladi, chunki u uning ma'lumotidan o'rgangan.</li>
-<li>Eksport qilingan fayl (JSON) sizning qurilmangizga tushadi. Uni kimga berishni o'zingiz hal qilasiz.</li>
+<li>Eksport qilingan fayl (JSON) sizning qurilmangizga tushadi. Unda ishtirokchi kodlari va qo'l nuqtalari bor, videolar yo'q. Uni kimga berishni o'zingiz hal qilasiz. Ilova bu fayllarga yeta olmaydi: ishtirokchi rozilikni qaytarib olsa, <b>ularni o'zingiz o'chirishingiz kerak</b>.</li>
 </ul>
 
 <h2>5. Ishoralar to'plamini yig'ish</h2>
-<p>Agar ilova orqali boshqa odamlarning ishoralari yig'ilsa, har bir ishtirokchidan avval <a href="consent.html">yozma rozilik</a> olinadi. 18 yoshga to'lmaganlar uchun ota-ona yoki vasiy rozilik beradi. Rozilik varag'i ishtirokchiga imo-ishora tilida ham tushuntiriladi.</p>
+<p>Agar ilova orqali boshqa odamlarning ishoralari yig'ilsa, har bir ishtirokchidan avval <a href="consent.html">yozma rozilik</a> olinadi. Videosini saqlash uchun alohida rozilik so'raladi, chunki videoda yuz ko'rinadi. 18 yoshga to'lmaganlar uchun ota-ona yoki vasiy rozilik beradi. Rozilik varag'i ishtirokchiga imo-ishora tilida ham tushuntiriladi.</p>
 
 <h2>6. Huquqlaringiz</h2>
 <p>O'zbekiston Respublikasining "Shaxsga doir ma'lumotlar to'g'risida"gi Qonuniga ko'ra siz:</p>
@@ -76,8 +84,15 @@ Bog'lanish: <a href="mailto:toshqulovlochinbek92@gmail.com">toshqulovlochinbek92
 <h2>7. Bolalar</h2>
 <p>Ilovadan bolalar ham foydalanishi mumkin. Ilova bola haqida hech qanday ma'lumot so'ramaydi. Ishoralar to'plamini yig'ishda bola faqat ota-ona yoki vasiy roziligi bilan qatnashadi.</p>
 
-<h2>8. O'zgarishlar</h2>
+<h2 id="ozgarishlar">8. O'zgarishlar</h2>
 <p>Siyosat o'zgarsa, yangi versiya shu sahifada chiqadi va ilova ochilganda qisqacha xabar beriladi.</p>
+<p><b>2-versiya (2026-yil 29-dekabr).</b></p>
+<ul>
+<li><b>Xatomizni tuzatdik.</b> Kamerada qo'lni aniqlaydigan kutubxona (Google MediaPipe) shu versiyagacha Google serveriga texnik statistika yuborgan: operatsion tizim turi, kutubxona versiyasi, yuklanish va ishlash tezligi, kadrlar soni. Internetdagi har qanday so'rovdagidek, IP manzil, brauzer nomi va ilova manzili ham ko'ringan. Kamera tasviri, qo'l nuqtalari, matn va ovoz <b>yuborilmagan</b>. 1-versiyada bu yozilmagan edi. Endi ilova bu ulanishni to'sib qo'yadi.</li>
+<li>Onlayn ovoz endi faqat ruxsatingiz bilan ishlatiladi. Avval qurilmada o'zbekcha ovoz bo'lmasa, brauzer taklif qilgan onlayn ovoz so'ramasdan ishlatilishi mumkin edi.</li>
+<li>Videolar uchun alohida rozilik qo'shildi. Rozilik qaytarilganda videolar ham o'chadi: avval ular qolib ketardi.</li>
+<li>Mikrofon yoqilgani doim ko'rinadi va ilova fonga o'tsa, o'chadi.</li>
+</ul>
 </main>
 </body>
 </html>

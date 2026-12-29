@@ -94,16 +94,20 @@ function motion(lm,h){
 function desc(seg){const N=12,sc=seg.reduce((a,f)=>a+f.sc,0)/seg.length,o=seg[0],d=[];
   for(let i=0;i<N;i++){const f=seg[Math.round(i*(seg.length-1)/(N-1))];d.push(f.m*(f.x-o.x)/sc,(f.y-o.y)/sc,...f.s.map(x=>x*.5))}return d}
 const distD=(a,b)=>{let t=0;for(let i=0;i<a.length;i++){const e=a[i]-b[i];t+=e*e}return Math.sqrt(t/12)};
+// Yozilgan harakat faqat bazaga saqlangandan keyin hisobga olinadi
+async function segSave(r,q){
+  if(!await addDyn([q])){if(S.dr===r)S.dr=null;$('recmsg').textContent=NOSAVE;return}
+  r.n++;
+  if(r.n>=r.max){if(S.dr===r)S.dr=null;$('recmsg').textContent='"'+r.l+'" harakatli ishorasi saqlandi.'}
+  else if(S.dr===r)$('recmsg').textContent='Yozildi '+r.n+'/'+r.max+'. To\'xtab, yana takrorlang.'}
 function segment(seg){const d=desc(seg),r=S.dr;
-  if(r){const q={id:uid(),l:r.l,d,sg:S.signer||'self',ss:r.ss};S.dyn.push(q);r.n++;saveDyn([q]);
-    if(r.n>=r.max){S.dr=null;$('recmsg').textContent='"'+r.l+'" harakatli ishorasi saqlandi.'}else $('recmsg').textContent='Yozildi '+r.n+'/'+r.max+'. To\'xtab, yana takrorlang.';return}
+  if(r){segSave(r,{id:uid(),l:r.l,d,sg:r.sg||S.signer||'self',ss:r.ss});return}
   // eski usul + (tanlangan bo'lsa) neyron model: js/nn.js
   const l=classifyDynFull(S.dyn,nnActive('dyn'),d);
   if(l){addWord(l);if(typeof fixNote==='function')fixNote('dyn',S.words[S.words.length-1],d);notifyHit()}}
 $('rdyn').onclick=()=>{const l=readLabel();if(!l)return;
-  if(!l){$('recmsg').textContent='Avval ishora ma\'nosini yozing.';return}
   if(!S.running){$('recmsg').textContent='Avval kamerani yoqing.';return}
-  S.dr={l,n:0,max:6,ss:uid()};$('recmsg').textContent='Ishorani to\'xtab-to\'xtab 6 marta bajaring: 0/6';
+  S.dr={l,n:0,max:6,ss:uid(),sg:S.signer||'self'};$('recmsg').textContent='Ishorani to\'xtab-to\'xtab 6 marta bajaring: 0/6';
   setTimeout(()=>{if(S.dr&&S.dr.l===l){S.dr=null;$('recmsg').textContent='Vaqt tugadi, qayta urinib ko\'ring.'}},25000)};
 
 /* ---------- Silliqlash ---------- */

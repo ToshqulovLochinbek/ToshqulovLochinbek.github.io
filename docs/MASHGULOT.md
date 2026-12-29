@@ -20,7 +20,7 @@ Qayerdan topish mumkin:
 - tanishlar orqali.
 
 **Qanday tushuntirish kerak** (qisqa, halol):
-> "Kar va gapira olmaydigan odamlar uchun bepul ilova qilyapmiz. Ilova ishorani kamera orqali taniydi. Buning uchun bizga haqiqiy ishoralar kerak. Video saqlanmaydi, faqat qo'l nuqtalarining raqamlari yoziladi. Ismingiz ilovaga kiritilmaydi."
+> "Kar, eshitishi past yoki gapira olmaydigan odamlar va ularning suhbatdoshlari oson gaplashishi uchun bepul ilova qilyapmiz. Ilova ishorani kamera orqali taniydi. Buning uchun bizga haqiqiy ishoralar kerak. Faqat qo'l nuqtalarining raqamlari yoziladi. Video o'zingiz alohida rozi bo'lmasangiz, saqlanmaydi. Ismingiz ilovaga kiritilmaydi."
 
 Odamning vaqtini hurmat qiling. Kichik sovg'a, yo'l haqi yoki tushlik qilib berish yaxshi odat. Pul to'lasangiz, buni rozilik varag'iga yozib qo'ying.
 
@@ -55,7 +55,7 @@ Odamning vaqtini hurmat qiling. Kichik sovg'a, yo'l haqi yoki tushlik qilib beri
 2. **Kod**: ilova o'zi taklif qiladi (masalan, S01). **Ism yozmang!** Kodni rozilik varag'iga ham yozing: kod va odamni faqat shu qog'oz bog'laydi.
 3. **Asosiy qo'l**: odam qaysi qo'li bilan ishora qilsa.
 4. **Imo-ishora tajribasi**: "Imo-ishora ona tili", "Tarjimon" yoki "O'rganuvchi".
-5. Rozilik belgisini qo'ying → **Saqlash**.
+5. Rozilik belgisini qo'ying. Odam varaqda **videosini saqlashga ham** rozi bo'lgan bo'lsa, ikkinchi belgini ham qo'ying, aks holda bo'sh qoldiring → **Saqlash**.
 6. Ixtiyoriy: **⚙️ Sozlamalar → Tana nuqtalari** ni yoqing. Bunda odamning yelkalari ham kadrga tushishi kerak.
 7. **Kamerani yoqing.** Odamning qo'llari (va yelkalari) kadrda to'liq ko'rinishini tekshiring.
 
@@ -131,4 +131,4 @@ Ishtirokchi kodi: __________ &nbsp;&nbsp; Sana: __________
 - ❌ Ilovaga **ism yozmang**. Faqat kod.
 - ❌ Odamni **majburlamang**. Istalgan payt to'xtatishi mumkin.
 - ✅ Rozilik **imzodan oldin** tushuntiriladi.
-- ✅ Odam keyin rozilikni qaytarib olsa: **O'rgatish → Rozilik qaytarildi** tugmasi uning hamma yozuvlarini (va neyron modelni) o'chiradi.
+- ✅ Odam keyin rozilikni qaytarib olsa: **O'rgatish → Rozilik qaytarildi** tugmasi uning hamma yozuvlarini, videolarini va neyron modelni o'chiradi. Eksport qilingan zaxira fayllarni o'zingiz o'chiring.

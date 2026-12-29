@@ -11,16 +11,16 @@
 
    Ixtiyoriy (Sozlamalar), boshida o'chiq. Tasvir hech qayerga yuborilmaydi, faqat shu 2 ta son saqlanadi. */
 const POSE_URL='https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
+SRI[POSE_URL]='sha256-WZKeHR7pUodzXd2DOxnPSsRtKbx6/du/Z1PEWWkNV0o=';   // js/engine.js: tashqi fayllar yaxlitligi
 const POSE={lm:null,t:0,last:0,eng:null,loading:null,every:250,cost:0};
 const POSE_W=.5;      // eski usulda joy farqining og'irligi (1 yelka kengligi farqi = 0.5 masofa)
 const POSE_MISS=.15;  // namunada joy yozilmagan bo'lsa qo'shiladigan o'rtacha jarima
 
 async function makePoseEngine(){
-  const tv=await import(TASKS_URL+'/vision_bundle.mjs');
-  const files=await tv.FilesetResolver.forVisionTasks(TASKS_URL+'/wasm');
+  const[{tv,files},model]=await Promise.all([tasksLib(),trusted(POSE_URL)]);
   let pl=null,err;
   for(const delegate of['GPU','CPU']){
-    try{pl=await tv.PoseLandmarker.createFromOptions(files,{baseOptions:{modelAssetPath:POSE_URL,delegate},runningMode:'VIDEO',
+    try{pl=await tv.PoseLandmarker.createFromOptions(files,{baseOptions:{modelAssetBuffer:new Uint8Array(model),delegate},runningMode:'VIDEO',
       numPoses:1,minPoseDetectionConfidence:.5,minPosePresenceConfidence:.5,minTrackingConfidence:.5});break}
     catch(e){err=e}}
   if(!pl)throw err;

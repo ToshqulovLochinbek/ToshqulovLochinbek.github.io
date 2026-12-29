@@ -4,17 +4,21 @@
      eng yangi versiya keladi; internet sekin yoki yo'q bo'lsa, saqlangan nusxa ochiladi.
    - MediaPipe kutubxonasi va qo'l modeli (versiyasi URL ichida, hech qachon o'zgarmaydi):
      AVVAL KESHDAN (cache-first). ~10 MB faqat bir marta yuklanadi, keyin kamera tez yoqiladi.
-   - Qolganlari (Azure ovozi, tashqi videolar): service worker aralashmaydi.
+   - Qolganlari (Azure ovozi, tashqi videolar, ro'yxatda yo'q fayllar): service worker aralashmaydi.
+   Keshga faqat quyidagi ro'yxatdagi fayllar tushadi va manzildagi "?..." qismi hisobga olinmaydi: aks holda
+   har xil "?x=1", "?x=2" havolalar bilan telefon xotirasini keraksiz nusxalarga to'ldirib yuborish mumkin edi.
    Fayllar ro'yxati o'zgarsa yoki keshni tozalash kerak bo'lsa, VERSION ni oshiring. */
-const VERSION = 'v16';
+const VERSION = 'v17';
 const APP = 'ishora-app-' + VERSION;
 const MODELS = 'ishora-models-v1';
 const SHELL = [
   './', 'index.html', 'privacy.html', 'consent.html', 'manifest.webmanifest', 'css/style.css', 'css/doc.css',
-  'js/core.js', 'js/db.js', 'js/recognize.js', 'js/train.js', 'js/dataset.js', 'js/vidtrain.js', 'js/lesson.js', 'js/engine.js', 'js/pose.js', 'js/camera.js', 'js/correct.js', 'js/nn.js',
-  'js/conversation.js', 'js/chat.js', 'js/a11y.js', 'js/ui.js', 'js/text2sign.js', 'js/server.js', 'js/grammar.js', 'js/privacy.js', 'js/feedback.js', 'js/pwa.js', 'js/main.js',
+  'js/core.js', 'js/db.js', 'js/recognize.js', 'js/train.js', 'js/dataset.js', 'js/import.js', 'js/vidtrain.js', 'js/lesson.js', 'js/engine.js', 'js/pose.js', 'js/camera.js', 'js/correct.js', 'js/nn.js',
+  'js/conversation.js', 'js/chat.js', 'js/a11y.js', 'js/ui.js', 'js/text2sign.js', 'js/server.js', 'js/grammar.js', 'js/privacy.js', 'js/feedback.js', 'js/pwa.js', 'js/main.js', 'js/doc.js',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'
 ];
+const OWN = new Set(SHELL.map(p => new URL(p, self.registration.scope).href));
+const DATA = new URL('data/', self.registration.scope).href;   // lug'at fayllari (bo'lsa)
 const IMMUTABLE = [
   /^https:\/\/cdn\.jsdelivr\.net\/npm\/@mediapipe\/[a-z-]+@[\d.]+\//,
   /^https:\/\/storage\.googleapis\.com\/mediapipe-models\//
@@ -36,7 +40,8 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
 
   if (IMMUTABLE.some(r => r.test(req.url))) { e.respondWith(cacheFirst(req)); return; }
-  if (url.origin === location.origin && !req.headers.has('range')) { e.respondWith(networkFirst(req)); return; }
+  const key = url.origin + url.pathname;
+  if ((OWN.has(key) || key.startsWith(DATA)) && !req.headers.has('range')) { e.respondWith(networkFirst(req, key)); return; }
 });
 
 async function cacheFirst(req) {
@@ -44,18 +49,18 @@ async function cacheFirst(req) {
   const hit = await c.match(req);
   if (hit) return hit;
   const res = await fetch(req);
-  if (res.ok) c.put(req, res.clone());
+  if (res.ok) c.put(req, res.clone()).catch(() => {});   // joy yetmasa ham fayl ishlatiladi
   return res;
 }
 
-async function networkFirst(req) {
+async function networkFirst(req, key) {
   const c = await caches.open(APP);
   try {
     const res = await fetchWithTimeout(req, 4000);
-    if (res.ok) c.put(req, res.clone());
+    if (res.ok) c.put(key, res.clone()).catch(() => {});
     return res;
   } catch (err) {
-    const hit = await c.match(req, { ignoreSearch: req.mode === 'navigate' });
+    const hit = await c.match(key);
     if (hit) return hit;
     throw err;
   }

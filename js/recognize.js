@@ -52,38 +52,37 @@ function stabilize(res,now){
 /* ---------- Yozib olish ---------- */
 let rec=null,busy2=false,capT=[],capCb=null;const MAXS=150;
 // Ishora nomini o'qish: o'zbekcha tutuq belgisini bir xil qilish va uzunlikni tekshirish
-function readLabel(){const l=uzNorm($('ph2').value).trim().replace(/\s+/g,' ');
+function readLabel(){const l=normLabel($('ph2').value);
   if(!l){$('recmsg').textContent='Avval ishora ma\'nosini yozing.';return null}
   if(l.length>MAXLABEL){$('recmsg').textContent='Nom juda uzun (eng ko\'pi '+MAXLABEL+' belgi).';return null}
+  if(!okLabel(l)){$('recmsg').textContent='Bu nomni ishlatib bo\'lmaydi, boshqa so\'z yozing.';return null}
   return l}
 // Kamera o'chirilganda yozib olishni to'liq bekor qilish
 function cancelCapture(){const was=busy2||!!S.dr;capT.forEach(clearTimeout);capT.forEach(clearInterval);capT=[];rec=null;busy2=false;S.dr=null;
   if(was){$('recmsg').textContent='Yozib olish bekor qilindi.'}
   if(capCb)capCb(false)}
 const hist=[];function vote(r){hist.push(r?r.l:null);if(hist.length>7)hist.shift();
-  const c={};hist.forEach(x=>{if(x)c[x]=(c[x]||0)+1});const t=Object.keys(c).sort((x,y)=>c[y]-c[x])[0];
+  const c=dict();hist.forEach(x=>{if(x)c[x]=(c[x]||0)+1});const t=Object.keys(c).sort((x,y)=>c[y]-c[x])[0];
   return t&&c[t]>=4&&r?{l:t,c:r.c}:null}
 function similar(l,buf){const m=buf[0].map((_,i)=>buf.reduce((a,f)=>a+f[i],0)/buf.length);let b=null;
-  S.samples.forEach(q=>{if(q.l===l||q.f.length!==m.length)return;const d=dist(m,q.f);if(!b||d<b.d)b=
-{l:q.l,d}});
+  S.samples.forEach(q=>{if(q.l===l||q.f.length!==m.length)return;const d=dist(m,q.f);if(!b||d<b.d)b={l:q.l,d}});
   return b&&b.d<S.thr*.6?' Diqqat: "'+b.l+'" ishorasiga juda o\'xshash, farqliroq ishora tanlang.':''}
 function capture(l,cb){
   if(!S.running){$('recmsg').textContent='Avval kamerani yoqing.';return}
-  if(busy2)return;busy2=true;let c=3;
+  if(busy2)return;busy2=true;let c=3;const sg=S.signer||'self';   // kim ko'rsatayotgani boshida belgilanadi
   // natija (true/false) aniq bir marta qaytariladi, kamera o'chirilganda ham
   let fin=false;const done=ok=>{if(fin)return;fin=true;if(capCb===done)capCb=null;cb&&cb(ok)};capCb=done;
   const tk=setInterval(()=>{if(!S.running){cancelCapture();return}
     if(c>0){$('recmsg').textContent='Tayyorlaning: '+c--;return}
     clearInterval(tk);$('recmsg').textContent='Yozilmoqda: ishorani ushlab turing, qo\'lni sal siljiting';rec={l,n:0,buf:[],q:[],pb:[]};
-    capT.push(setTimeout(()=>{const r=rec;rec=null;busy2=false;if(!r)return;
+    capT.push(setTimeout(async()=>{const r=rec;rec=null;busy2=false;if(!r)return;
       if(r.n<12){$('recmsg').textContent='Qo\'l yaxshi ko\'rinmadi, qayta urinib ko\'ring.';done(false);return}
       const qa=qualityCheck(r);if(qa.reject){$('recmsg').textContent=qa.msg;done(false);return}
-      const sg=S.signer||'self',ss=uid();
-      const w=similar(l,r.buf),added=r.buf.map((f,i)=>({id:uid(),l,f,...(okLoc(r.pb[i],f.length)?{p:r.pb[i]}:{}),sg,ss}));S.samples=S.samples.concat(added);
-      // bitta ishora uchun, har bir ishtirokchidan eng ko'pi MAXS ta namuna: eng eskilari o'chiriladi
-      const mine=S.samples.filter(q=>q.l===l&&(q.sg||'self')===sg),removed=mine.length>MAXS?mine.slice(0,mine.length-MAXS):[];
-      if(removed.length){const rs=new Set(removed);S.samples=S.samples.filter(q=>!rs.has(q))}
-      const rs2=new Set(removed);saveSamples(added.filter(q=>!rs2.has(q)),removed);const tot=S.samples.filter(q=>q.l===l).length;
+      const ss=uid();
+      const w=similar(l,r.buf),added=r.buf.map((f,i)=>({id:uid(),l,f,...(okLoc(r.pb[i],f.length)?{p:r.pb[i]}:{}),sg,ss}));
+      // "saqlandi" faqat bazaga yozilgandan keyin aytiladi
+      if(!await addSamples(added)){$('recmsg').textContent=NOSAVE;done(false);return}
+      const tot=S.samples.filter(q=>q.l===l).length;
       $('recmsg').textContent='"'+l+'" saqlandi ('+tot+' namuna).'+(tot<60?' Aniqlik uchun yana 1-2 marta, boshqa masofa va burchakdan yozing.':' Yetarli.')+w+qa.msg;
       if(typeof sgInfo==='function')sgInfo();
       done(true)},2200))},900);capT.push(tk)}

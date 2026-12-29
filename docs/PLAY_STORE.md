@@ -58,14 +58,14 @@ Tekshirish: `https://login.github.io/.well-known/assetlinks.json` brauzerda ochi
 6. **Ads**: reklama yo'q.
 7. **Target audience**: yosh guruhlarini to'g'ri belgilang. Bolalarni ham tanlasangiz, "Families" qoidalari qo'shimcha talab qo'yadi.
 8. **Data safety** (pastdagi jadvalga qarang).
-9. **Testing**: yangi shaxsiy hisoblar uchun ilovani production'ga chiqarishdan oldin belgilangan miqdordagi testerlar bilan ma'lum muddat yopiq sinov (closed testing) o'tkazish talab qilinadi. Hozirgi talabni Console'da ko'ring. Kar, eshitishi past va gapira olmaydigan foydalanuvchilarni tester qilib oling: ularning fikri eng muhim.
+9. **Testing**: yangi shaxsiy hisoblar uchun ilovani production'ga chiqarishdan oldin belgilangan miqdordagi testerlar bilan ma'lum muddat yopiq sinov (closed testing) o'tkazish talab qilinadi. Hozirgi talabni Console'da ko'ring. Kar, eshitishi past yoki gapira olmaydigan foydalanuvchilarni tester qilib oling: ularning fikri eng muhim.
 
 ## 5. Data safety: qanday javob berish
 `privacy.html` ga mos javoblar (server ulangan holat uchun):
 
 | Savol | Javob |
 |---|---|
-| Ma'lumot yig'iladimi yoki ulashiladimi? | Ha, server ulangan bo'lsa |
+| Ma'lumot yig'iladimi yoki ulashiladimi? | Ha: server ulangan bo'lsa yoki foydalanuvchi onlayn ovozga ruxsat bersa |
 | Qanday ma'lumot? | "App activity → Other user-generated content": o'qiladigan matn va tanilgan so'zlar |
 | Nima uchun? | App functionality |
 | Saqlanadimi? | Yo'q, faqat vaqtincha qayta ishlanadi (processed ephemerally) |
@@ -73,8 +73,10 @@ Tekshirish: `https://login.github.io/.well-known/assetlinks.json` brauzerda ochi
 | O'chirishni so'rash mumkinmi? | Ha: hamma narsa qurilmada, "Barcha ma'lumotlarimni o'chirish" tugmasi |
 | Kamera va mikrofon | Kamera tasviri qurilmadan chiqmaydi. Mikrofonni brauzer xizmati taniydi; buni ham yozing |
 | Ishoralar to'plami | Qurilmada saqlanadi, avtomatik yuborilmaydi |
+| Diagnostika yoki statistika | Yo'q. Qo'l aniqlash kutubxonasining Google'ga yuboradigan statistikasi to'silgan (`index.html`, CSP) |
 
-Server ulanmagan versiyada matn umuman yuborilmaydi.
+Server ulanmagan versiyada matn faqat foydalanuvchi **onlayn ovozga ruxsat bersa**, ovoz egasining serveriga yuboriladi.
+Javoblarni topshirishdan oldin Play Console'dagi hozirgi savollar bilan solishtiring: ular o'zgarib turadi.
 
 ## 6. Yangilash
 - Sayt fayllari o'zgarsa, Play'ga hech narsa yuklash shart emas: ilova saytni ochadi.
