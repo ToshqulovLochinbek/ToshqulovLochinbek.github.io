@@ -153,6 +153,18 @@ test('PWA: ikkinchi ochilishda internetsiz ham ishlaydi', async () => {
   await ctx.close();
 });
 
+test('yangilanish: yangi sahifa eski dastur fayllari bilan aralashib qolmaydi', async t => {
+  // GitHub Pages kabi: fayllarni brauzer 10 daqiqa keshlaydi. Shu 10 daqiqa ichida saytga yangi versiya chiqadi
+  let v = '1'; const changed = { '/index.html': b => String(b).replace('<body', `<body data-v="${v}"`), '/js/core.js': b => b + `\nwindow.__v='${v}';` };
+  const s = await serve(ROOT, 0, { headers: { 'Cache-Control': 'max-age=600' }, change: (p, b) => changed[p] ? changed[p](b) : b });
+  const ctx = await browser.newContext(), page = await ctx.newPage(), look = () => page.evaluate(() => [document.body.dataset.v, window.__v]);
+  t.after(async () => { await ctx.close(); s.close(); });
+  await page.goto(s.url); await page.evaluate(() => navigator.serviceWorker.ready); await page.reload();
+  assert.ok(await page.evaluate(() => !!navigator.serviceWorker.controller)); assert.deepEqual(await look(), ['1', '1']);
+  v = '2'; await page.goto('about:blank'); await page.goto(s.url);
+  assert.deepEqual(await look(), ['2', '2'], 'sahifa va dastur bitta versiyada');
+});
+
 test('hujjat sahifalari ochiladi', async () => {
   const ctx = await browser.newContext(); await ctx.addInitScript(() => { window.__chop = 0; window.print = () => { window.__chop++; }; });
   const page = await ctx.newPage(), errors = []; page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });

@@ -7,6 +7,9 @@
    - Qolganlari (Azure ovozi, tashqi videolar, ro'yxatda yo'q fayllar): service worker aralashmaydi.
    Keshga faqat quyidagi ro'yxatdagi fayllar tushadi va manzildagi "?..." qismi hisobga olinmaydi: aks holda
    har xil "?x=1", "?x=2" havolalar bilan telefon xotirasini keraksiz nusxalarga to'ldirib yuborish mumkin edi.
+   GitHub Pages har faylni brauzerga 10 daqiqaga keshlatadi (max-age=600). Shuning uchun fayllar har safar serverdan
+   "o'zgardimi?" deb so'raladi ('no-cache'; o'zgarmagan fayl qayta yuklanmaydi) va sahifaga ham shu belgi bilan beriladi
+   (live): aks holda yangilanishdan keyin yangi sahifa eski dastur fayllari bilan aralashib qolishi mumkin edi.
    Fayllar ro'yxati o'zgarsa yoki keshni tozalash kerak bo'lsa, VERSION ni oshiring. */
 const VERSION = 'v17';
 const APP = 'ishora-app-' + VERSION;
@@ -25,7 +28,8 @@ const IMMUTABLE = [
 ];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(APP).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  const fresh = SHELL.map(u => new Request(u, { cache: 'reload' }));   // brauzer keshidagi eski nusxalar emas
+  e.waitUntil(caches.open(APP).then(c => c.addAll(fresh)).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
@@ -56,19 +60,26 @@ async function cacheFirst(req) {
 async function networkFirst(req, key) {
   const c = await caches.open(APP);
   try {
-    const res = await fetchWithTimeout(req, 4000);
+    const res = await fetchWithTimeout(req.url, { cache: 'no-cache', redirect: req.redirect }, 4000);
     if (res.ok) c.put(key, res.clone()).catch(() => {});
-    return res;
+    return live(res);
   } catch (err) {
     const hit = await c.match(key);
-    if (hit) return hit;
+    if (hit) return live(hit);
     throw err;
   }
 }
 
-function fetchWithTimeout(req, ms) {
+// "10 daqiqa yangi" belgisi olib tashlanadi: aks holda brauzer keyingi ochilishda faylni o'z xotirasidan olib, bu yerga murojaat ham qilmaydi
+function live(res) {
+  if (res.type !== 'basic') return res;   // masalan, boshqa manzilga yo'naltirish: brauzer o'zi hal qiladi
+  const headers = new Headers(res.headers); headers.set('Cache-Control', 'no-cache');
+  return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
+}
+
+function fetchWithTimeout(url, opt, ms) {
   return new Promise((ok, no) => {
     const t = setTimeout(() => no(new Error('timeout')), ms);
-    fetch(req).then(r => { clearTimeout(t); ok(r); }, e => { clearTimeout(t); no(e); });
+    fetch(url, opt).then(r => { clearTimeout(t); ok(r); }, e => { clearTimeout(t); no(e); });
   });
 }

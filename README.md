@@ -105,7 +105,7 @@ npx playwright install chromium
 npm test
 ```
 Sinovlar haqiqiy brauzerda (Chromium) o'tadi, uchta faylga bo'lingan:
-- `tests/app.test.mjs`: ilova xatosiz ochilishi, gap tuzish, tanish, ombor, server va uning zaxirasi, internetsiz ishlash, suhbat, tuzatish, neyron model, tana nuqtalari, darsdan kesib olish;
+- `tests/app.test.mjs`: ilova xatosiz ochilishi, gap tuzish, tanish, ombor, server va uning zaxirasi, internetsiz ishlash, yangilanish, suhbat, tuzatish, neyron model, tana nuqtalari, darsdan kesib olish;
 - `tests/live.test.mjs`: soxta kamera bilan jonli tanish va yozib olish;
 - `tests/security.test.mjs`: xavfsizlik (pastdagi "Xavfsizlik" bo'limi).
 
