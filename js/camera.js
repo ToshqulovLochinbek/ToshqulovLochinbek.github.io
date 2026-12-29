@@ -35,12 +35,16 @@ function onRes(r){const L=smoothL(r.multiHandLandmarks||[]);draw(L);const lm=L[0
 // requestVideoFrameCallback: faqat kameradan YANGI kadr kelganda chaqiriladi (bo'sh ishlamaydi)
 const hasRVFC='requestVideoFrameCallback' in HTMLVideoElement.prototype;
 function schedule(){if(!S.running)return;raf=hasRVFC?v.requestVideoFrameCallback(loop):requestAnimationFrame(loop)}
+// Bitta kadrdagi xato zarar qilmaydi, lekin ketma-ket xatolar tanish ishlamayotganini bildiradi: jim yutilmaydi, aytiladi
+let loopErr=0;
+function loopFail(e){if(++loopErr===5)flash('Ishorani tanishda xato: '+(e&&e.message||e)+'. Sahifani yangilang; takrorlansa, Sozlamalar → Fikr bildirish orqali yozing.')}
 async function loop(){
   if(!S.running)return;
   const now=performance.now();
   if(!paused&&!busy&&ENGINE&&v.readyState>=2&&now-PERF.last>=PERF.ms){
     busy=true;PERF.last=now;
-    try{const r=await ENGINE.detect(v);poseTick(v,performance.now());if(S.running)onRes(r)}catch(e){console.warn(e)}
+    try{const r=await ENGINE.detect(v);poseTick(v,performance.now());if(S.running)onRes(r);loopErr=0}
+    catch(e){console.warn(e);loopFail(e)}
     tunePerf(performance.now()-now);busy=false}
   schedule()}
 function cancelLoop(){if(hasRVFC&&v.cancelVideoFrameCallback)v.cancelVideoFrameCallback(raf);cancelAnimationFrame(raf)}
@@ -82,7 +86,7 @@ function motionFrame(lm,h){const w=lm[0],sc=Math.hypot(w.x-lm[9].x,w.y-lm[9].y)|
 function motion(lm,h){
   const fr=motionFrame(lm,h);
   const pv=M.last;M.last=fr;
-  M.ev=.5*M.ev+.5*(pv?Math.hypot(fr.x-pv.x,fr.y-pv.y)/sc:0);
+  M.ev=.5*M.ev+.5*(pv?Math.hypot(fr.x-pv.x,fr.y-pv.y)/fr.sc:0);
   if(!M.mv){if(M.ev>S.mv){M.mv=true;M.still=0;M.buf=[pv||fr,fr]}return M.mv}
   M.buf.push(fr);M.still=M.ev<S.mv*.5?M.still+1:0;
   if(M.still>=5||M.buf.length>70){const seg=M.buf.slice(0,M.buf.length-M.still);M.mv=false;M.still=0;M.ev=0;M.buf=[];if(seg.length>=8)segment(seg)}
